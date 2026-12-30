@@ -1,0 +1,312 @@
+# Вкладки и главный экран
+ui.tab.goods | Товары | Goods | Zboží
+ui.tab.upgrades | Улучшения | Upgrades | Vylepšení
+ui.tab.staff | Сотрудники | Staff | Personál
+ui.tab.build | Стройка | Build | Stavba
+ui.scan | ПРОБИТЬ | SCAN | NAMARKOVAT
+ui.combo | серия {0} | streak {0} | série {0}
+ui.combo_step | КОМБО {0}! | COMBO {0}! | KOMBO {0}!
+ui.turbo_on | TURBO {0} с | TURBO {0} s | TURBO {0} s
+ui.per_second | /с | /s | /s
+ui.goal | Магазин {0} ур. | Shop level {0} | Obchod, úroveň {0}
+ui.goal_ready | Расширить до {0} ур.! | Expand to level {0}! | Rozšířit na úroveň {0}!
+ui.level | Уровень {0} | Level {0} | Úroveň {0}
+ui.level_short | Ур. {0} | Lv. {0} | Úr. {0}
+ui.level_up | Уровень {0}! | Level {0}! | Úroveň {0}!
+ui.tip | чаевые +{0}$ | tip +{0}$ | spropitné +{0}$
+ui.skip | Пропустить | Skip | Přeskočit
+ui.photo_hint | Коснись экрана, чтобы вернуться | Tap the screen to go back | Klepni na obrazovku a vrátíš se
+
+# Общие подписи
+ui.cancel | Отмена | Cancel | Zrušit
+ui.great | Отлично! | Awesome! | Paráda!
+ui.max | МАКС | MAX | MAX
+ui.locked | Пока недоступно | Not available yet | Zatím nedostupné
+ui.need_coins | Не хватает монет | Not enough coins | Nemáš dost mincí
+ui.need_shop | Нужен магазин {0} уровня | Shop level {0} required | Je potřeba obchod úrovně {0}
+ui.no_space | Склад заполнен | The storage is full | Sklad je plný
+ui.nobody | У кассы пока никого нет | Nobody at the register yet | U pokladny zatím nikdo není
+ui.unlock_at_shop | Откроется на {0} уровне магазина | Unlocks at shop level {0} | Odemkne se na úrovni obchodu {0}
+ui.plus_levels | +{0} ур. | +{0} lv. | +{0} úr.
+ui.new_look | новый вид: {0} | new look: {0} | nový vzhled: {0}
+ui.new_look_now | Новый вид! | New look! | Nový vzhled!
+ui.value.units | {0} шт. | {0} pcs | {0} ks
+ui.value.seconds | {0} с | {0} s | {0} s
+ui.value.per_second | {0} тов./с | {0} items/s | {0} ks/s
+
+# Товары
+ui.goods.title | Товары и склад | Goods & storage | Zboží a sklad
+ui.goods.storage | Склад: {0} / {1} | Storage: {0} / {1} | Sklad: {0} / {1}
+ui.goods.storage_way | Склад: {0} / {1}, в пути {2} | Storage: {0} / {1}, {2} on the way | Sklad: {0} / {1}, na cestě {2}
+ui.goods.stored | {0} на складе | {0} stored | {0} ve skladu
+ui.goods.on_shelf | на полках {0}/{1} | on shelves {0}/{1} | v regálech {0}/{1}
+ui.goods.no_shelf | нет на полках | not on shelves | není v regálech
+ui.goods.on_way | едет {0} шт. — {1} | {0} pcs coming — {1} | na cestě {0} ks — {1}
+ui.goods.order | Заказать {0} шт. | Order {0} pcs | Objednat {0} ks
+ui.demand.best | Очень высокий спрос | Huge demand | Obrovská poptávka
+ui.demand.high | Высокий спрос | High demand | Vysoká poptávka
+ui.demand.normal | Обычный спрос | Normal demand | Běžná poptávka
+ui.demand.low | Спрос падает | Demand is falling | Poptávka klesá
+ui.demand.none | Почти не берут | Hardly anyone buys | Skoro nikdo nekupuje
+
+# Улучшения
+ui.upgrades.title | Улучшения | Upgrades | Vylepšení
+ui.shelf_of | Полка: {0} | Shelf: {0} | Regál: {0}
+ui.effect.price | Цена товара | Item price | Cena zboží
+
+# Полка
+ui.shelf.title | Полка | Shelf | Regál
+ui.shelf.fill | Пополнить | Restock | Doplnit
+ui.shelf.is_full | Полка уже полная | The shelf is already full | Regál je už plný
+ui.shelf.no_stock | На складе нет этого товара | None of these in storage | Tohle zboží ve skladu není
+ui.shelf.choose | Что продавать на этой полке | What to sell on this shelf | Co prodávat v tomto regálu
+
+# Сотрудники
+ui.staff.title | Команда и гости | Team & guests | Tým a hosté
+ui.staff.hire | Нанять | Hire | Najmout
+ui.staff.hired | Теперь в команде! Касса работает сама. | Joined the team! The register now runs itself. | Je v týmu! Pokladna teď pracuje sama.
+ui.staff.speed | Скорость работы | Work speed | Rychlost práce
+ui.staff.guests | Знакомые покупатели | Guests you have met | Známí zákazníci
+ui.role.cashier | Кассир | Cashier | Pokladní
+ui.guest_at_shop | Заглянет, когда магазин вырастет до {0} уровня | Will visit once the shop reaches level {0} | Přijde, až obchod dosáhne úrovně {0}
+ui.guest_soon | Скоро заглянет | Will drop by soon | Brzy se zastaví
+ui.visits.one | {0} визит | {0} visit | {0} návštěva
+ui.visits.few | {0} визита | {0} visits | {0} návštěvy
+ui.visits.many | {0} визитов | {0} visits | {0} návštěv
+
+# Стройка
+ui.build.title | Стройка | Construction | Stavba
+ui.build.now | Сейчас: {0} уровень — {1} | Now: level {0} — {1} | Teď: úroveň {0} — {1}
+ui.build.next | {0} уровень — {1} | Level {0} — {1} | Úroveň {0} — {1}
+ui.build.opens | Откроется: | Unlocks: | Odemkne se:
+ui.build.expand | Расширить | Expand | Rozšířit
+ui.build.full | Весь квартал уже завидует!\nСледующие этажи — в новых обновлениях. | The whole block is jealous!\nMore floors are coming in future updates. | Celá čtvrť ti závidí!\nDalší patra přijdou v příštích aktualizacích.
+ui.build.shelves | Места для полок | Shelf spots | Místa pro regály
+ui.build.shelf | Полка {0} | Shelf {0} | Regál {0}
+ui.build.sells | Продаёт: {0} | Sells: {0} | Prodává: {0}
+ui.build.free_place | Свободное место — можно строить | Free spot — ready to build | Volné místo — můžeš stavět
+
+# Праздничные окна
+ui.rank_title | Новый ранг! | New rank! | Nová hodnost!
+ui.rank_text | Уровень {0}. Весь квартал говорит о тебе! | Level {0}. The whole block is talking about you! | Úroveň {0}. Mluví o tobě celá čtvrť!
+ui.shop_title | Магазин растёт! | The shop is growing! | Obchod roste!
+ui.shop_text | Уровень магазина — {0}. Теперь доступно: | Shop level {0}. Now available: | Úroveň obchodu {0}. Nově k dispozici:
+ui.gift_title | Подарок | A gift | Dárek
+ui.gift_name | Магазин открыт! | Open for business! | Otevřeno!
+ui.gift_text | Ты освоил всё главное. Держи кристаллы на счастье! | You have learned the basics. Here are some lucky crystals! | To hlavní už umíš. Tady máš krystaly pro štěstí!
+ui.new_guest | Новый гость | New guest | Nový host
+ui.new_place | Новое место | New spot | Nové místo
+ui.new_upgrades | Улучшения | Upgrades | Vylepšení
+ui.new_guest_toast | Новый гость: {0}! | New guest: {0}! | Nový host: {0}!
+
+# Профиль
+ui.profile.title | Профиль | Profile | Profil
+ui.profile.next_rank | Следующий ранг — {0}, с {1} уровня | Next rank: {0}, from level {1} | Další hodnost: {0}, od úrovně {1}
+ui.profile.top_rank | Выше только звёзды! | Only the stars are higher! | Výš už jsou jen hvězdy!
+ui.stat.time | Время в игре | Time played | Doba hraní
+ui.stat.served | Обслужено гостей | Guests served | Obsloužení hosté
+ui.stat.sold | Продано товаров | Items sold | Prodané zboží
+ui.stat.earned | Заработано монет | Coins earned | Vydělané mince
+ui.stat.receipt | Самый большой чек | Biggest receipt | Největší účtenka
+ui.stat.combo | Лучшая серия | Best streak | Nejlepší série
+ui.stat.turbo | Включений TURBO | TURBO started | Spuštění TURBO
+ui.stat.lost | Ушли без покупки | Left empty-handed | Odešli bez nákupu
+
+# Настройки
+ui.set.title | Настройки | Settings | Nastavení
+ui.set.audio | Звук | Sound | Zvuk
+ui.set.master | Общая громкость | Master volume | Celková hlasitost
+ui.set.sound | Звуки | Effects | Zvuky
+ui.set.music | Музыка | Music | Hudba
+ui.set.vibration | Вибрация | Vibration | Vibrace
+ui.set.graphics | Графика | Graphics | Grafika
+ui.set.quality | Качество | Quality | Kvalita
+ui.set.quality.low | Экономное | Low | Nízká
+ui.set.quality.medium | Среднее | Medium | Střední
+ui.set.quality.high | Высокое | High | Vysoká
+ui.set.fps | Кадров в секунду | Frames per second | Snímků za sekundu
+ui.set.shadows | Тени | Shadows | Stíny
+ui.set.particles | Частицы | Particles | Částice
+ui.set.reduced | Меньше эффектов | Fewer effects | Méně efektů
+ui.set.shake | Тряска камеры | Camera shake | Otřesy kamery
+ui.set.game | Игра | Game | Hra
+ui.set.language | Язык | Language | Jazyk
+ui.set.size | Размер кнопок | Button size | Velikost tlačítek
+ui.set.size.small | Мелкий | Small | Malá
+ui.set.size.normal | Обычный | Normal | Běžná
+ui.set.size.large | Крупный | Large | Velká
+ui.set.hints | Реплики Байта | Byte's remarks | Poznámky Byta
+ui.set.data | Прогресс | Progress | Postup
+ui.set.save | Сохранить | Save now | Uložit
+ui.set.saved | Сохранено {0} назад | Saved {0} ago | Uloženo před {0}
+ui.set.saved_now | Всё сохранено | Everything is saved | Vše je uloženo
+ui.set.not_saved | Ещё не сохранялось | Not saved yet | Zatím neuloženo
+ui.set.reset | Сбросить | Reset | Smazat
+ui.set.reset_note | Начать игру заново | Start the game over | Začít hru znovu
+ui.set.about | Об игре | About | O hře
+ui.set.version | Версия {0} | Version {0} | Verze {0}
+ui.set.about_text | NOVA Games. Small Studio. Big Worlds.\nИгра работает без интернета и не собирает личные данные. | NOVA Games. Small Studio. Big Worlds.\nThe game works offline and collects no personal data. | NOVA Games. Small Studio. Big Worlds.\nHra funguje bez internetu a nesbírá osobní údaje.
+ui.set.privacy | Конфиденциальность | Privacy policy | Ochrana údajů
+ui.set.open | Открыть | Open | Otevřít
+
+# Сброс и выход
+ui.reset.title | Сбросить прогресс? | Reset progress? | Smazat postup?
+ui.reset.text | Ты потеряешь всё: уровень {0}, монеты ({1}), кристаллы ({2}), полки, улучшения и сотрудников. Вернуть их будет нельзя. | You will lose everything: level {0}, coins ({1}), crystals ({2}), shelves, upgrades and staff. This cannot be undone. | Přijdeš o všechno: úroveň {0}, mince ({1}), krystaly ({2}), regály, vylepšení i personál. Nejde to vrátit.
+ui.reset.continue | Продолжить | Continue | Pokračovat
+ui.reset.title2 | Точно-точно? | Really sure? | Opravdu?
+ui.reset.text2 | Последний шаг. Магазин снова станет заброшенным гаражом, а сохранение и его копия будут удалены навсегда. | Last step. The shop becomes an abandoned garage again, and the save and its backup are deleted forever. | Poslední krok. Z obchodu bude zase opuštěná garáž a uložená hra i její záloha se navždy smažou.
+ui.reset.yes | Удалить всё | Delete all | Smazat vše
+ui.quit.title | Уже уходишь? | Leaving already? | Už odcházíš?
+ui.quit.text | Прогресс сохранится. Байт присмотрит за магазином. | Your progress will be saved. Byte will keep an eye on the shop. | Postup se uloží. Byte na obchod dohlédne.
+ui.quit.yes | Выйти | Quit | Odejít
+
+# Сохранения
+ui.save.restored | Прогресс восстановлен | Progress restored | Postup obnoven
+ui.save.restored_text | Основной файл был повреждён — игра взяла резервную копию. | The main file was damaged, so the backup was used. | Hlavní soubor byl poškozený, hra použila zálohu.
+ui.save.corrupted | Сохранение повреждено | The save is damaged | Uložená hra je poškozená
+ui.save.corrupted_text | Начата новая игра. Старые файлы оставлены в папке игры. | A new game has started. The old files are kept in the game folder. | Začala nová hra. Staré soubory zůstaly ve složce hry.
+
+# Обучение
+tutorial.step | ШАГ {0} ИЗ {1} | STEP {0} OF {1} | KROK {0} Z {1}
+tutorial.stock | Нажми на пустую полку — выложи желейные мозги | Tap the empty shelf to put out jelly brains | Klepni na prázdný regál a vylož želé mozečky
+tutorial.serve | Нажимай большую зелёную кнопку, чтобы пробить товар | Tap the big green button to scan the goods | Klepej na velké zelené tlačítko a markuj zboží
+tutorial.upgrade | Нажми золотую стрелку — старая полка станет новой | Tap the golden arrow to replace the old shelf | Klepni na zlatou šipku a starý regál bude jako nový
+tutorial.combo | Нажимай быстро: 5 нажатий подряд — это комбо! | Tap fast: 5 taps in a row make a combo! | Klepej rychle: 5 klepnutí po sobě je kombo!
+tutorial.hire | Открой «Сотрудники» и найми кассира Октавию | Open Staff and hire Octavia the cashier | Otevři Personál a najmi pokladní Oktávii
+tutorial.earn | Заработай {0} монет, чтобы нанять кассира | Earn {0} coins to hire a cashier | Vydělej {0} mincí a najmi pokladní
+
+# Байт: обучение
+byte.intro | Босс, кажется, мы открылись! | Boss, I think we're open! | Šéfe, myslím, že máme otevřeno!
+byte.tutorial.stock | Быстрее! Наш первый покупатель! | Quick! Our very first customer! | Rychle! Náš první zákazník!
+byte.tutorial.serve | Он уже несёт товар! Касса, приготовься! | He's bringing it over! Register, get ready! | Už to nese! Pokladno, připrav se!
+byte.tutorial.upgrade | Первые деньги! Давай обновим эту старую полку! | Our first money! Let's replace that old shelf! | První peníze! Pojď vyměnit ten starý regál!
+byte.tutorial.combo | Смотри, целая толпа! Жми быстрее! | Look, a whole crowd! Tap faster! | Koukej, celý dav! Klepej rychleji!
+byte.tutorial.hire | Мои руки устали. То есть твои. Нужен кассир! | My arms are tired. I mean, yours. We need a cashier! | Bolí mě ruce. Teda tebe. Potřebujeme pokladní!
+byte.tutorial.done | Готово, босс! Теперь это настоящий магазин! | Done, boss! Now it's a real shop! | Hotovo, šéfe! Teď je to opravdový obchod!
+byte.remind.shelf | Босс, полка пустая! Нажми на неё. | Boss, the shelf is empty! Tap it. | Šéfe, regál je prázdný! Klepni na něj.
+byte.remind.checkout | Покупатель ждёт! Жми на зелёную кнопку. | The customer is waiting! Hit the green button. | Zákazník čeká! Klepni na zelené tlačítko.
+byte.remind.upgrade | Вот эта золотая стрелка. Прямо над полкой! | That golden arrow. Right above the shelf! | Ta zlatá šipka. Přímo nad regálem!
+byte.remind.staff | Загляни в «Сотрудники», босс! | Have a look at Staff, boss! | Mrkni do Personálu, šéfe!
+
+# Байт: события
+byte.hello | Доброй ночи, босс! Магазин открыт! | Good evening, boss! The shop is open! | Dobrý večer, šéfe! Máme otevřeno!
+byte.back | Пока тебя не было, я следил за магазином. | I watched the shop while you were away. | Hlídal jsem obchod, když jsi tu nebyl.
+byte.woke | А? Что? Я не спал! Я проверял подушку. | Huh? What? I wasn't asleep! I was testing the pillow. | Co? Kdo? Já nespal! Zkoušel jsem polštář.
+byte.shelf_empty | Полка «{0}» опустела! На складе ещё есть. | {0}: the shelf is empty! There's more in storage. | {0}: regál je prázdný! Ve skladu ještě něco je.
+byte.no_goods | Босс, у нас закончились {0}! Пора заказать. | Boss, we're out of {0}! Time to order. | Šéfe, došlo nám zboží: {0}! Je čas objednat.
+byte.can_expand | Кажется, нам нужен магазин побольше! | I think we need a bigger shop! | Myslím, že potřebujeme větší obchod!
+byte.queue | Ого, какая очередь! Помогай на кассе! | Whoa, what a queue! Help at the register! | Páni, to je fronta! Pomoz u pokladny!
+byte.rich_customer | У этого покупателя больше денег, чем у нас! | That customer has more money than we do! | Tenhle zákazník má víc peněz než my!
+byte.turbo | ТУРБО! Надеюсь, эта касса выдержит! | TURBO! I hope the register survives! | TURBO! Snad to ta pokladna vydrží!
+byte.level_up | Босс, мы богатеем! | Boss, we're getting rich! | Šéfe, bohatneme!
+byte.expanded | Стены раздвинулись! Почти без магии. | The walls moved apart! Almost no magic involved. | Zdi se rozestoupily! Skoro bez kouzel.
+byte.new_shelf | Новая полка! Пахнет успехом. И краской. | A new shelf! Smells like success. And paint. | Nový regál! Voní úspěchem. A barvou.
+byte.hired | Восемь щупалец — и ни одного перерыва! | Eight tentacles and not a single break! | Osm chapadel a ani jedna přestávka!
+byte.emergency | Монеты кончились? Я нашёл запасную коробку. Не спрашивай где. | Out of coins? I found a spare box. Don't ask where. | Došly mince? Našel jsem záložní krabici. Neptej se kde.
+byte.angry | Кто-то ушёл сердитым… Давай пошустрее, босс! | Somebody left angry… Let's hurry up, boss! | Někdo odešel naštvaný… Přidáme, šéfe!
+
+# Байт: болтовня
+byte.poke.1 | Хи-хи! Щекотно! | Hee-hee! That tickles! | Chi chi! To lechtá!
+byte.poke.2 | Я всё вижу, босс… | I see everything, boss… | Všechno vidím, šéfe…
+byte.poke.3 | Ещё раз — и я начну брать за это монеты! | Once more and I'll start charging for that! | Ještě jednou a začnu za to brát mince!
+byte.poke.4 | Я ничего не трогал. Почти. | I didn't touch anything. Almost. | Na nic jsem nesahal. Skoro.
+byte.poke.5 | Мои батарейки в полном порядке. Спасибо, что спросил! | My batteries are just fine. Thanks for asking! | Baterky mám v pořádku. Díky za optání!
+byte.poke.6 | Осторожно, я тут самое дорогое оборудование! | Careful, I'm the most expensive thing in here! | Opatrně, jsem tu nejdražší vybavení!
+byte.idle.1 | Удержи кнопку кассы — она будет пробивать сама. | Hold the scan button and it keeps scanning. | Podrž tlačítko pokladny a bude markovat pořád.
+byte.idle.2 | Снизишь цену — придёт больше желающих. Поднимешь — заработаешь с каждого. | Lower the price and more guests buy. Raise it and each one pays more. | Snížíš cenu — přijde víc zájemců. Zvýšíš — vyděláš na každém.
+byte.idle.3 | Кажется, кто-то съел витрину. Шучу. Наверное. | I think somebody ate the display. Just kidding. Probably. | Myslím, že někdo snědl výlohu. Žertuju. Asi.
+byte.idle.4 | Довольные гости оставляют чаевые. Не заставляй их ждать! | Happy guests leave tips. Don't keep them waiting! | Spokojení hosté nechávají spropitné. Nenech je čekat!
+byte.idle.5 | Слизень опять оставил липкую монетку. Она твоя, если успеешь! | The slime dropped a sticky coin again. It's yours if you're quick! | Sliz zase nechal lepkavou minci. Je tvoje, když ji stihneš!
+byte.idle.6 | Сто нажатий — и включится TURBO. Я считал! | A hundred taps and TURBO kicks in. I counted! | Sto klepnutí a naskočí TURBO. Počítal jsem to!
+byte.idle.7 | Ночью магазин красивее. Поэтому у нас всегда ночь. | The shop looks best at night. That's why it's always night. | V noci je obchod nejhezčí. Proto je u nás pořád noc.
+byte.idle.8 | Сдвигай камеру пальцем, приближай двумя. Я люблю крупный план! | Drag to move the camera, pinch to zoom. I love close-ups! | Kameru posuneš prstem, přiblížíš dvěma. Detaily miluju!
+
+# Товары
+product.jelly_brains.name | Желейные мозги | Jelly Brains | Želé mozečky
+product.jelly_brains.desc | Вишнёвое желе в форме мозга. Думает только о том, чтобы его съели. | Cherry jelly shaped like a brain. It only thinks about being eaten. | Višňové želé ve tvaru mozku. Myslí jen na to, až ho sníš.
+product.space_soda.name | Космическая газировка | Space Soda | Vesmírná limonáda
+product.space_soda.desc | Пузырьки с орбиты. Пить только в шлеме. | Bubbles from orbit. Drink with your helmet on. | Bublinky z oběžné dráhy. Pít jen s helmou.
+product.ghost_ice_cream.name | Призрачное мороженое | Ghost Ice Cream | Přízračná zmrzlina
+product.ghost_ice_cream.desc | Иногда исчезает раньше, чем успеешь лизнуть. | Sometimes vanishes before the first lick. | Občas zmizí dřív, než ji olízneš.
+product.moon_cookies.name | Лунное печенье | Moon Cookies | Měsíční sušenky
+product.moon_cookies.desc | С настоящими кратерами и звёздной крошкой. | With real craters and star crumbs. | S pravými krátery a hvězdnou drobenkou.
+product.batteries.name | Батарейки | Batteries | Baterky
+product.batteries.desc | Для роботов это десерт. | Dessert, if you are a robot. | Pro roboty je to dezert.
+
+# Покупатели
+customer.zombie.name | Зомби | Zombie | Zombík
+customer.zombie.desc | Ходит медленно, ест много, улыбается широко. | Walks slowly, eats a lot, smiles wide. | Chodí pomalu, jí hodně, usmívá se od ucha k uchu.
+customer.skeleton.name | Скелет | Skeleton | Kostlivec
+customer.skeleton.desc | Вечно спешит: ждать ему буквально нечем. | Always in a hurry: has no stomach for waiting. | Pořád spěchá: na čekání nemá žaludek.
+customer.slime.name | Слизень | Slime | Sliz
+customer.slime.desc | Мягкий характер. И всё остальное тоже. | A soft character. The rest is soft too. | Měkká povaha. A všechno ostatní taky.
+customer.little_ghost.name | Маленький призрак | Little Ghost | Malý duch
+customer.little_ghost.desc | Пугается сам, если сказать «бу». | Gets scared if you say "boo". | Když řekneš „baf“, lekne se sám.
+customer.robot.name | Робот | Robot | Robot
+customer.robot.desc | Пришёл за батарейками. И за дружбой. | Came for batteries. And for friendship. | Přišel pro baterky. A pro přátelství.
+
+# Сотрудники
+employee.octavia.name | Октавия | Octavia | Oktávie
+employee.octavia.desc | Восемь щупалец, ноль ошибок. Пробивает товары сама, пока ты строишь империю. | Eight tentacles, zero mistakes. She scans while you build an empire. | Osm chapadel, nula chyb. Markuje sama, zatímco ty buduješ impérium.
+
+# Оборудование
+upgrade.checkout.name | Касса | Register | Pokladna
+upgrade.checkout.desc | Кассир работает быстрее | The cashier works faster | Pokladní pracuje rychleji
+upgrade.tap_power.name | Сила нажатия | Tap power | Síla klepnutí
+upgrade.tap_power.desc | Одно нажатие пробивает больше | Each tap scans more | Jedno klepnutí namarkuje víc
+upgrade.signboard.name | Вывеска | Signboard | Vývěsní štít
+upgrade.signboard.desc | Приводит больше гостей | Brings in more guests | Přiláká víc hostů
+upgrade.lighting.name | Освещение | Lighting | Osvětlení
+upgrade.lighting.desc | Гости терпеливее ждут | Guests wait more patiently | Hosté trpělivěji čekají
+upgrade.storage.name | Склад | Storage | Sklad
+upgrade.storage.desc | Помещается больше товара | Holds more goods | Vejde se víc zboží
+upgrade.delivery.name | Дроны доставки | Delivery drones | Doručovací drony
+upgrade.delivery.desc | Заказы приезжают быстрее | Orders arrive faster | Objednávky dorazí rychleji
+upgrade.baskets.name | Большие корзины | Bigger baskets | Větší košíky
+upgrade.baskets.desc | Шанс, что возьмут ещё один товар | Chance to take one more item | Šance, že vezmou ještě jeden kus
+upgrade.combo.name | Сила комбо | Combo power | Síla komba
+upgrade.combo.desc | Серии приносят больше монет | Streaks earn more coins | Série vydělají víc mincí
+upgrade.turbo.name | Заряд TURBO | TURBO charge | Náboj TURBO
+upgrade.turbo.desc | TURBO длится дольше | TURBO lasts longer | TURBO trvá déle
+
+# Этапы магазина
+shop.stage.garage | Заброшенный гараж | Abandoned Garage | Opuštěná garáž
+shop.stage.small_store | Маленькая лавка | Small Store | Malý krámek
+shop.stage.night_kiosk | Ночной ларёк | Night Kiosk | Noční stánek
+
+# Ранги
+rank.novice | Новичок | Rookie | Nováček
+rank.seller | Продавец | Seller | Prodavač
+rank.entrepreneur | Предприниматель | Entrepreneur | Podnikatel
+rank.manager | Управляющий | Manager | Manažer
+rank.businessman | Бизнесмен | Tycoon in Training | Byznysmen
+rank.millionaire | Миллионер | Millionaire | Milionář
+rank.magnate | Магнат | Magnate | Magnát
+rank.billionaire | Миллиардер | Billionaire | Miliardář
+rank.trade_emperor | Император торговли | Trade Emperor | Císař obchodu
+rank.space_magnate | Космический магнат | Space Magnate | Vesmírný magnát
+rank.legend | Легенда | Legend | Legenda
+rank.galaxy_lord | Повелитель галактики | Lord of the Galaxy | Pán galaxie
+rank.nova_god | Бог NOVA | NOVA God | Bůh NOVA
+
+# Политика конфиденциальности. Из этих же строк собирается страница для Google Play: Tools/Store/privacy.py
+privacy.title | Политика конфиденциальности | Privacy policy | Zásady ochrany osobních údajů
+privacy.date | Действует с 30 декабря 2026 года | Effective 30 December 2026 | Platí od 30. prosince 2026
+privacy.1.head | Коротко | In short | Stručně
+privacy.1.text | Monster Mart: Idle Tycoon — игра студии NOVA Games. Она не собирает, не передаёт и не продаёт личные данные. Регистрация не нужна. | Monster Mart: Idle Tycoon is a game by NOVA Games. It does not collect, share or sell personal data. No account is needed. | Monster Mart: Idle Tycoon je hra studia NOVA Games. Neshromažďuje, nesdílí ani neprodává osobní údaje. Registrace není potřeba.
+privacy.2.head | Что хранится на телефоне | What stays on your phone | Co zůstává v telefonu
+privacy.2.text | Прогресс игры и настройки. Они лежат только на этом телефоне, студия их не получает. | Your game progress and settings. They are stored only on this phone, and the studio never receives them. | Herní postup a nastavení. Jsou uložené jen v tomto telefonu, studio je nedostává.
+privacy.3.head | Интернет и разрешения | Internet and permissions | Internet a oprávnění
+privacy.3.text | Игра работает без интернета и не просит разрешений. В ней нет рекламы, покупок и сбора статистики. | The game works offline and asks for no permissions. It has no ads, no purchases and no analytics. | Hra funguje bez internetu a nežádá o žádná oprávnění. Nejsou v ní reklamy, nákupy ani sběr statistik.
+privacy.4.head | Резервная копия | Backup | Záloha
+privacy.4.text | Если на телефоне включено резервное копирование Android, система может сохранить копию прогресса в вашем аккаунте Google. Это включается и выключается в настройках телефона. | If Android backup is turned on, the system may keep a copy of your progress in your Google account. You can turn this on or off in the phone settings. | Pokud máte v telefonu zapnuté zálohování Androidu, systém může uložit kopii postupu do vašeho účtu Google. Zapnout nebo vypnout to můžete v nastavení telefonu.
+privacy.5.head | Google Play | Google Play | Google Play
+privacy.5.text | Игру устанавливает Google Play. Google может обрабатывать данные по своим правилам, например отчёты о сбоях, если вы разрешили их отправлять. | The game is installed by Google Play. Google may process data under its own rules, for example crash reports if you allowed sending them. | Hru instaluje Google Play. Google může zpracovávat údaje podle vlastních pravidel, například hlášení o pádech, pokud jste jejich odesílání povolili.
+privacy.6.head | Как удалить данные | How to delete your data | Jak údaje smazat
+privacy.6.text | Нажмите «Сбросить» в настройках игры или удалите игру. Прогресс сразу исчезнет с телефона. Серверов у игры нет, поэтому удалять там нечего. Резервную копию Android можно удалить в своём аккаунте Google. | Tap Reset in the game settings or uninstall the game. Your progress disappears from the phone right away. The game has no servers, so there is nothing to delete there. You can delete the Android backup in your Google account. | V nastavení hry klepněte na Smazat, nebo hru odinstalujte. Postup z telefonu hned zmizí. Hra nemá žádné servery, takže tam není co mazat. Zálohu Androidu můžete smazat ve svém účtu Google.
+privacy.7.head | Дети | Children | Děti
+privacy.7.text | Игра не собирает данные ни у кого, в том числе у детей. | The game collects no data from anyone, including children. | Hra neshromažďuje údaje od nikoho, ani od dětí.
+privacy.8.head | Изменения | Changes | Změny
+privacy.8.text | Если в игре появятся покупки, реклама или сетевые функции, мы сначала обновим этот текст и дату вверху. | If the game gets purchases, ads or online features, we will first update this text and the date at the top. | Pokud ve hře přibudou nákupy, reklamy nebo online funkce, nejdřív upravíme tento text a datum nahoře.
+privacy.9.head | Вопросы | Questions | Dotazy
+privacy.9.text | Напишите нам. Адрес почты указан на странице игры в Google Play, в контактах разработчика. | Write to us. Our email address is on the game page in Google Play, in the developer contacts. | Napište nám. E-mail najdete na stránce hry v Google Play, v kontaktech na vývojáře.

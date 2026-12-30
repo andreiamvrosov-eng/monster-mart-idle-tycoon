@@ -1,0 +1,122 @@
+# Облики и оформление
+look.byte_classic | Базовый Байт | Classic Byte | Klasický Byte | 经典拜特
+look.byte_shades | Байт в очках | Byte in Shades | Byte v brýlích | 墨镜拜特
+look.byte_mint | Мятный Байт | Mint Byte | Mátový Byte | 薄荷拜特
+look.byte_pink | Розовый Байт | Pink Byte | Růžový Byte | 粉红拜特
+look.byte_sky | Небесный Байт | Sky Byte | Nebeský Byte | 天空拜特
+look.byte_chef | Байт-повар | Chef Byte | Byte kuchař | 厨师拜特
+look.byte_detective | Байт-сыщик | Detective Byte | Byte detektiv | 侦探拜特
+look.byte_party | Праздничный Байт | Party Byte | Párty Byte | 派对拜特
+look.byte_space | Космический Байт | Space Byte | Vesmírný Byte | 太空拜特
+look.byte_pirate | Байт-пират | Pirate Byte | Byte pirát | 海盗拜特
+look.byte_wizard | Байт-волшебник | Wizard Byte | Byte čaroděj | 巫师拜特
+look.byte_ninja | Байт-ниндзя | Ninja Byte | Byte nindža | 忍者拜特
+look.byte_ice | Ледяной Байт | Ice Byte | Ledový Byte | 冰雪拜特
+look.byte_lava | Огненный Байт | Fire Byte | Ohnivý Byte | 火焰拜特
+look.byte_knight | Байт-рыцарь | Knight Byte | Byte rytíř | 骑士拜特
+look.byte_king | Королевский Байт | Royal Byte | Královský Byte | 皇家拜特
+look.byte_golden | Золотой Байт | Golden Byte | Zlatý Byte | 黄金拜特
+look.byte_winter | Новогодний Байт | Holiday Byte | Vánoční Byte | 新年拜特
+look.byte_pumpkin | Хэллоуинский Байт | Halloween Byte | Halloweenský Byte | 万圣节拜特
+look.byte_dragon | Драконий Байт | Dragon Byte | Dračí Byte | 巨龙拜特
+look.byte_cyber | Байт-киберпанк | Cyberpunk Byte | Kyberpunkový Byte | 赛博朋克拜特
+look.byte_galaxy | Галактический Байт | Galaxy Byte | Galaktický Byte | 银河拜特
+look.byte_neon | Неоновый Байт | Neon Byte | Neonový Byte | 霓虹拜特
+look.byte_crystal | Кристальный Байт | Crystal Byte | Křišťálový Byte | 水晶拜特
+look.byte_ghost | Призрачный Байт | Ghost Byte | Přízračný Byte | 幽灵拜特
+look.byte_rainbow | Радужный Байт | Rainbow Byte | Duhový Byte | 彩虹拜特
+look.byte_mech | Механический Байт | Clockwork Byte | Mechanický Byte | 机械拜特
+look.byte_holo | Голографический Байт | Holo Byte | Holografický Byte | 全息拜特
+look.byte_retro | Ретро-Байт | Retro Byte | Retro Byte | 复古拜特
+look.byte_vip | VIP-Байт | VIP Byte | VIP Byte | VIP拜特
+look.byte_ultimate | Байт ULTIMATE | ULTIMATE Byte | Byte ULTIMATE | 终极拜特
+look.byte_void | Байт «Тёмная материя» | Dark Matter Byte | Byte Temná hmota | 暗物质拜特
+look.byte_legend | Байт NOVA LEGEND | NOVA LEGEND Byte | Byte NOVA LEGEND | NOVA LEGEND 拜特
+look.byte_secret | Секретный Байт | Secret Byte | Tajný Byte | 秘密拜特
+look.byte_nova_god | Байт NOVA GOD | NOVA GOD Byte | Byte NOVA GOD | NOVA GOD 拜特
+look.floor_standard | Обычный пол | Standard Floor | Obyčejná podlaha | 普通地板
+look.floor_wood | Деревянный пол | Wooden Floor | Dřevěná podlaha | 木地板
+look.floor_checker | Шахматный пол | Checkered Floor | Šachovnicová podlaha | 棋盘地板
+look.floor_candy | Конфетный пол | Candy Floor | Bonbonová podlaha | 糖果地板
+look.floor_marble | Мраморный пол | Marble Floor | Mramorová podlaha | 大理石地板
+look.floor_neon | Неоновый пол | Neon Floor | Neonová podlaha | 霓虹地板
+look.floor_stars | Звёздный пол | Starry Floor | Hvězdná podlaha | 星空地板
+look.floor_gold | Золотой пол | Golden Floor | Zlatá podlaha | 黄金地板
+look.floor_void | Пол пустоты | Void Floor | Podlaha prázdnoty | 虚空地板
+look.wall_standard | Обычные стены | Standard Walls | Obyčejné stěny | 普通墙面
+look.wall_brick | Кирпичные стены | Brick Walls | Cihlové stěny | 砖墙
+look.wall_mint | Мятные стены | Mint Walls | Mátové stěny | 薄荷墙
+look.wall_night | Стены «Ночное небо» | Night Sky Walls | Stěny Noční obloha | 夜空墙
+look.wall_candy | Конфетные стены | Candy Walls | Bonbonové stěny | 糖果墙
+look.wall_cyber | Стены «Киберпанк» | Cyberpunk Walls | Kyberpunkové stěny | 赛博朋克墙
+look.wall_gold | Позолоченные стены | Gilded Walls | Pozlacené stěny | 镀金墙
+look.wall_dragon | Драконьи стены | Dragon Walls | Dračí stěny | 龙鳞墙
+look.wall_void | Стены пустоты | Void Walls | Stěny prázdnoty | 虚空墙
+look.light_standard | Обычный свет | Standard Light | Obyčejné světlo | 普通灯光
+look.light_warm | Тёплый свет | Warm Light | Teplé světlo | 暖光
+look.light_moon | Лунный свет | Moonlight | Měsíční světlo | 月光
+look.light_neon | Неоновый свет | Neon Light | Neonové světlo | 霓虹灯光
+look.light_disco | Диско | Disco | Disko | 迪斯科
+look.light_fire | Огненный свет | Fire Light | Ohnivé světlo | 火光
+look.light_void | Свет портала | Portal Light | Světlo portálu | 传送门之光
+look.sign_standard | Обычная вывеска | Standard Sign | Obyčejný štít | 普通招牌
+look.sign_neon | Неоновая вывеска | Neon Sign | Neonový štít | 霓虹招牌
+look.sign_special | Особая вывеска | Special Sign | Speciální štít | 特别招牌
+look.sign_vip | Вывеска VIP | VIP Sign | VIP štít | VIP招牌
+look.sign_holo | Голографическая вывеска | Holographic Sign | Holografický štít | 全息招牌
+look.sign_dragon | Драконья вывеска | Dragon Sign | Dračí štít | 巨龙招牌
+look.sign_legend | Вывеска NOVA LEGEND | NOVA LEGEND Sign | Štít NOVA LEGEND | NOVA LEGEND 招牌
+look.checkout_standard | Обычная касса | Standard Checkout | Obyčejná pokladna | 普通收银台
+look.checkout_special | Особая касса | Special Checkout | Speciální pokladna | 特别收银台
+look.checkout_violet | Фиолетовая касса | Violet Checkout | Fialová pokladna | 紫色收银台
+look.checkout_golden | Золотая касса | Golden Checkout | Zlatá pokladna | 黄金收银台
+look.checkout_legend | Касса NOVA LEGEND | NOVA LEGEND Checkout | Pokladna NOVA LEGEND | NOVA LEGEND 收银台
+look.shelves_standard | Обычные полки | Standard Shelves | Obyčejné regály | 普通货架
+look.shelves_special | Особые полки | Special Shelves | Speciální regály | 特别货架
+look.shelves_neon | Неоновые полки | Neon Shelves | Neonové regály | 霓虹货架
+look.shelves_space | Космическая мебель | Space Furniture | Vesmírný nábytek | 太空家具
+look.shelves_golden | Золотые полки | Golden Shelves | Zlaté regály | 黄金货架
+look.shelves_robot | Роботизированные полки | Robotic Shelves | Robotické regály | 机器人货架
+look.shelves_dragon | Драконья мебель | Dragon Furniture | Dračí nábytek | 巨龙家具
+look.shelves_void | Мебель пустоты | Void Furniture | Nábytek prázdnoty | 虚空家具
+look.sale_standard | Обычные монетки | Standard Coins | Obyčejné mince | 普通金币
+look.sale_hearts | Продажа с сердечками | Hearts on Sale | Srdíčka při prodeji | 爱心特效
+look.sale_stars | Звёздная продажа | Starry Sale | Hvězdný prodej | 星星特效
+look.sale_gold | Золотой дождь | Golden Rain | Zlatý déšť | 黄金雨特效
+look.sale_galaxy | Анимация галактики | Galaxy Animation | Animace galaxie | 银河动画
+look.sale_fire | Огненная продажа | Fire Sale Effect | Ohnivý prodej | 火焰特效
+look.sale_void | Эффект портала | Portal Effect | Efekt portálu | 传送门特效
+look.frame_standard | Обычная рамка | Standard Frame | Obyčejný rámeček | 普通边框
+look.frame_neon | Неоновая рамка | Neon Frame | Neonový rámeček | 霓虹边框
+look.frame_vip | Золотая рамка VIP | Golden VIP Frame | Zlatý rámeček VIP | VIP黄金边框
+look.frame_galaxy | Рамка «Галактика» | Galaxy Frame | Rámeček Galaxie | 银河边框
+look.frame_nova_god | Рамка NOVA GOD | NOVA GOD Frame | Rámeček NOVA GOD | NOVA GOD 边框
+look.title_none | Без титула | No Title | Bez titulu | 无称号
+look.title_legend | NOVA LEGEND | NOVA LEGEND | NOVA LEGEND | NOVA LEGEND
+look.title_vip | VIP | VIP | VIP | VIP
+look.title_monster_friend | Друг монстров | Friend of Monsters | Přítel monster | 怪物之友
+look.title_battery | Король батареек | Battery King | Král baterií | 电池之王
+look.title_dragon_tamer | Укротитель драконов | Dragon Tamer | Krotitel draků | 驯龙者
+look.title_nova_god | NOVA GOD | NOVA GOD | NOVA GOD | NOVA GOD
+look.cart_standard | Обычные корзины | Standard Baskets | Obyčejné košíky | 普通购物篮
+look.cart_golden | Золотые корзины | Golden Baskets | Zlaté košíky | 黄金购物篮
+look.sticker_none | Без наклейки | No Sticker | Bez samolepky | 无贴纸
+look.sticker_nova | Наклейка NOVA | NOVA Sticker | Samolepka NOVA | NOVA贴纸
+
+# Украшения
+decor.plant | Кактус в горшке | Potted Cactus | Kaktus v květináči | 盆栽仙人掌
+decor.bench_soft | Мягкая скамейка | Soft Bench | Měkká lavička | 软长椅
+decor.gumball | Автомат с жвачкой | Gumball Machine | Automat na žvýkačky | 扭糖机
+decor.balloons | Связка шариков | Bunch of Balloons | Svazek balonků | 一束气球
+decor.arcade | Игровой автомат | Arcade Machine | Herní automat | 街机
+decor.aquarium | Аквариум | Aquarium | Akvárium | 水族箱
+decor.jukebox | Музыкальный автомат | Jukebox | Jukebox | 点唱机
+decor.neon_flamingo | Неоновый фламинго | Neon Flamingo | Neonový plameňák | 霓虹火烈鸟
+decor.fountain | Фонтан желаний | Wishing Fountain | Fontána přání | 许愿喷泉
+decor.byte_statue | Статуя Байта | Byte Statue | Socha Bytea | 拜特雕像
+decor.robot_dog | Робопёс | Robo Dog | Robopes | 机器狗
+decor.rocket | Ракета | Rocket | Raketa | 火箭
+decor.crystals | Парящие кристаллы | Floating Crystals | Vznášející se krystaly | 漂浮水晶
+decor.dragon_egg | Яйцо дракона | Dragon Egg | Dračí vejce | 龙蛋
+decor.golden_cart | Золотая тележка | Golden Cart | Zlatý vozík | 黄金购物车
+decor.nova_star | Звезда NOVA | NOVA Star | Hvězda NOVA | NOVA之星

@@ -1,0 +1,87 @@
+# Сотрудники
+employee.bobo.name | Бобо | Bobo | Bobo | 波波
+employee.bobo.desc | Йети-грузчик. Носит коробки со склада на полки и никогда не мёрзнет. | A yeti loader. Carries boxes from storage to shelves and is never cold. | Yetti skladník. Nosí krabice ze skladu do regálů a nikdy mu není zima. | 雪人搬运工，把货从仓库搬到货架，从不怕冷。
+employee.bubble.name | Пузырь | Bubble | Bublina | 泡泡
+employee.bubble.desc | Слизень-уборщик. Мусор просто исчезает там, где он прополз. | A slime cleaner. Litter simply vanishes where he slides. | Sliz uklízeč. Odpadky prostě zmizí tam, kudy projede. | 史莱姆清洁工，滑过之处垃圾全无。
+employee.owlbert.name | Совилиус | Owlbert | Sovilius | 猫头鹰伯特
+employee.owlbert.desc | Менеджер. Не спит ночами и сам заказывает то, что заканчивается. | The manager. Up all night, he orders whatever is running out. | Manažer. V noci nespí a sám objednává, co dochází. | 经理，彻夜不眠，自动订购快卖完的商品。
+employee.vjik.name | Вжик | Zippy | Fičík | 嗖嗖
+employee.vjik.desc | Курьер на реактивных кедах. Заказы приезжают быстрее. | A courier in jet sneakers. Orders arrive faster. | Kurýr v tryskových teniskách. Objednávky přijíždějí rychleji. | 穿喷气球鞋的快递员，订单来得更快。
+employee.gaechka.name | Гаечка | Nutsy | Matička | 小螺帽
+employee.gaechka.desc | Механик. Чинит кассу раньше, чем та успеет чихнуть. | The mechanic. Fixes the checkout before it can sneeze. | Mechanička. Opraví pokladnu dřív, než stihne kýchnout. | 机械师，收银机还没打喷嚏就修好了。
+employee.bip.name | Бип | Beep | Bíp | 哔哔
+employee.bip.desc | Робот-помощник: и полку пополнит, и мусор уберёт, и монетку подберёт. | A helper robot: fills shelves, clears litter, picks up coins. | Pomocný robot: doplní regál, uklidí i sebere minci. | 机器人助手：补货、清扫、捡金币样样行。
+employee.oscar.name | Оскар | Oscar | Oskar | 奥斯卡
+employee.oscar.desc | Кассир. Младший брат Октавии, щупалец столько же. | A cashier. Octavia's younger brother with just as many tentacles. | Pokladní. Mladší bratr Oktávie, chapadel má stejně. | 收银员，奥克塔维亚的弟弟，触手一样多。
+employee.zhuzha.name | Жужа | Buzzy | Bzučka | 嗡嗡
+employee.zhuzha.desc | Автоматический дрон. Ловит монетки и встречает посылки. | An automatic drone. Catches coins and meets parcels. | Automatický dron. Chytá mince a vyzvedává balíky. | 自动无人机，捡金币、接包裹。
+employee.boris.name | Борис | Boris | Boris | 鲍里斯
+employee.boris.desc | Грузчик. Кузен Бобо с севера, ещё более северного. | A loader. Bobo's cousin from an even more northern north. | Skladník. Bobův bratranec z ještě severnějšího severu. | 搬运工，波波来自更北方的表亲。
+employee.ada.name | Ада | Ada | Ada | 艾达
+employee.ada.desc | Инженер. Кассы работают быстрее и реже ломаются. | The engineer. Checkouts run faster and break less often. | Inženýrka. Pokladny běží rychleji a méně se kazí. | 工程师，收银台更快，也更少出故障。
+employee.madam_veil.name | Мадам Вуаль | Madam Veil | Madam Závojová | 面纱夫人
+employee.madam_veil.desc | Администратор-призрак. Встречает гостей так, что они платят больше чаевых. | A ghostly store host. Greets guests so well that they tip more. | Duchovitá vedoucí. Vítá hosty tak, že dávají větší spropitné. | 幽灵店长，热情迎客，小费更多。
+employee.dr_flask.name | Доктор Колба | Dr Flask | Doktor Baňka | 烧瓶博士
+employee.dr_flask.desc | Учёный. Улучшает рецепты: все товары стоят дороже. | The scientist. Improves the recipes, so all goods cost more. | Vědec. Vylepšuje recepty, takže zboží stojí víc. | 科学家，改良配方，让所有商品更值钱。
+employee.ophelia.name | Офелия | Ophelia | Ofélie | 奥菲利娅
+employee.ophelia.desc | Кассир. Пробивает товары в ритме танго. | A cashier. Scans to the rhythm of tango. | Pokladní. Markuje v rytmu tanga. | 收银员，扫码带着探戈节奏。
+employee.sofa.name | Софа | Sophie | Žofie | 索菲
+employee.sofa.desc | Второй менеджер. Считает быстрее, чем моргает. А моргает она редко. | The second manager. Counts faster than she blinks. And she rarely blinks. | Druhá manažerka. Počítá rychleji, než mrká. A mrká zřídka. | 第二位经理，算账比眨眼还快，而她很少眨眼。
+employee.foam.name | Пенка | Foamy | Pěnka | 小泡沫
+employee.foam.desc | Уборщик. Пахнет клубникой и чистотой. | A cleaner. Smells of strawberries and cleanliness. | Uklízečka. Voní jahodami a čistotou. | 清洁工，散发草莓和洁净的味道。
+employee.phasik.name | Фазик | Phasey | Fázík | 小相位
+employee.phasik.desc | Телепортатор. Коробка была на складе — и уже на полке. | A teleporter. The box was in storage and is already on the shelf. | Teleportér. Krabice byla ve skladu a už je v regálu. | 传送师，箱子刚还在仓库，现在已上架。
+employee.buba.name | Буба | Booba | Buba | 布巴
+employee.buba.desc | Грузчик. Обнимает коробки перед тем, как поставить. | A loader. Hugs the boxes before putting them down. | Skladník. Než krabici položí, obejme ji. | 搬运工，放下箱子前会先抱一抱。
+employee.bop.name | Боп | Bop | Bop | 波普
+employee.bop.desc | Робот-помощник. Считает Бипа старой моделью. Они ровесники. | A helper robot. Thinks Beep is an old model. They are the same age. | Pomocný robot. Bípa má za starý model. Jsou stejně staří. | 机器人助手，觉得哔哔是老型号，其实同岁。
+employee.shustrik.name | Шустрик | Dash | Šustřík | 飞毛腿
+employee.shustrik.desc | Курьер. Однажды обогнал собственный заказ. | A courier. Once overtook his own order. | Kurýr. Jednou předběhl vlastní objednávku. | 快递员，有次跑得比自己的订单还快。
+employee.zhora.name | Жора | Gus | Žorka | 乔拉
+employee.zhora.desc | Дрон. Любит громкую музыку и мелкие монетки. | A drone. Loves loud music and small coins. | Dron. Má rád hlasitou hudbu a drobné mince. | 无人机，喜欢响亮的音乐和零钱。
+employee.bruno.name | Бруно | Bruno | Bruno | 布鲁诺
+employee.bruno.desc | Грузчик-легенда. Поднимет полку вместе с тобой. | A legendary loader. Can lift a shelf with you on it. | Legendární skladník. Zvedne regál i s tebou. | 传奇搬运工，连你带货架一起举起来。
+employee.dr_tube.name | Доктор Пробирка | Dr Tube | Doktorka Zkumavka | 试管博士
+employee.dr_tube.desc | Учёный. Спорит с Колбой, чья формула вкуснее. | The scientist. Argues with Flask whose formula tastes better. | Vědkyně. Hádá se s Baňkou, čí vzorec je chutnější. | 科学家，和烧瓶博士争论谁的配方更好吃。
+employee.orest.name | Орест | Orest | Orest | 奥雷斯特
+employee.orest.desc | Кассир. Старший в семье и самый быстрый на все щупальца. | A cashier. The eldest and the quickest with every tentacle. | Pokladní. Nejstarší z rodiny a nejrychlejší na všechna chapadla. | 收银员，家中老大，每条触手都最快。
+
+# Улучшения
+upgrade.decor.name | Уют | Cosiness | Útulnost | 舒适度
+upgrade.decor.desc | Гостям нравится: чаще ставят пять звёзд | Guests like it: more five-star ratings | Hostům se líbí: častěji dají pět hvězd | 顾客更喜欢，更常给五星
+upgrade.staff_training.name | Обучение команды | Staff Training | Školení týmu | 员工培训
+upgrade.staff_training.desc | Все сотрудники работают быстрее | All staff work faster | Všichni zaměstnanci pracují rychleji | 所有员工工作更快
+upgrade.automation.name | Автоматизация | Automation | Automatizace | 自动化
+upgrade.automation.desc | Коробки грузят и раскладывают быстрее | Boxes are loaded and unpacked faster | Krabice se nakládají a vybalují rychleji | 装箱和上架更快
+upgrade.reputation.name | Слава магазина | Shop Fame | Sláva obchodu | 商店名气
+upgrade.reputation.desc | Редкие гости заходят чаще | Rare guests visit more often | Vzácní hosté chodí častěji | 稀有顾客更常光顾
+upgrade.technology.name | Технологии | Technology | Technologie | 科技
+upgrade.technology.desc | Все товары стоят дороже | All goods are worth more | Všechno zboží má vyšší cenu | 所有商品更值钱
+upgrade.parking.name | Парковка | Parking | Parkoviště | 停车场
+upgrade.parking.desc | Больше гостей одновременно | More guests at the same time | Víc hostů najednou | 同时容纳更多顾客
+upgrade.self_checkout.name | Касса-автомат | Self-Checkout | Samoobslužná pokladna | 自助收银
+upgrade.self_checkout.desc | Кассы понемногу работают сами | Checkouts do some work by themselves | Pokladny trochu pracují samy | 收银台会自己工作一点
+upgrade.bulk_scan.name | Быстрый скан | Bulk Scan | Hromadné skenování | 批量扫码
+upgrade.bulk_scan.desc | Шанс пробить два товара одним нажатием | A chance to scan two items with one tap | Šance namarkovat dva kusy jedním ťuknutím | 点一下有几率扫两件
+upgrade.teleports.name | Телепорты | Teleports | Teleporty | 传送垫
+upgrade.teleports.desc | Гости ходят по залу быстрее | Guests move around the hall faster | Hosté se po obchodě pohybují rychleji | 顾客走动更快
+
+# Вид магазина
+shop.stage.mini_market | Мини-маркет | Mini Market | Minimarket | 迷你超市
+shop.stage.district_store | Районный магазин | District Store | Čtvrťový obchod | 社区商店
+shop.stage.supermarket | Супермаркет | Supermarket | Supermarket | 超市
+shop.stage.big_supermarket | Большой супермаркет | Big Supermarket | Velký supermarket | 大型超市
+shop.stage.mall | Торговый центр | Shopping Mall | Obchodní centrum | 购物中心
+shop.stage.megamarket | Мегамаркет | Megamarket | Megamarket | 巨型超市
+shop.stage.underground | Подземный комплекс | Underground Complex | Podzemní komplex | 地下综合体
+shop.stage.futuristic | Магазин будущего | Store of the Future | Obchod budoucnosti | 未来商店
+shop.stage.space_store | Космический магазин | Space Store | Vesmírný obchod | 太空商店
+shop.stage.corporation | Межгалактическая корпорация | Intergalactic Corporation | Mezigalaktická korporace | 星际公司
+shop.stage.empire | Торговая империя | Trade Empire | Obchodní impérium | 商业帝国
+
+# Перерождение
+prestige.profit | Прибыль | Profit | Zisk | 利润
+prestige.staff | Скорость сотрудников | Staff speed | Rychlost zaměstnanců | 员工速度
+prestige.storage | Вместимость склада | Storage capacity | Kapacita skladu | 仓库容量
+prestige.customers | Поток покупателей | Customer flow | Příliv zákazníků | 客流量
+prestige.automation | Автоматизация | Automation | Automatizace | 自动化

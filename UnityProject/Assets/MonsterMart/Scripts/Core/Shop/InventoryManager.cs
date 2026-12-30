@@ -48,7 +48,8 @@ namespace MonsterMart.Core
         public event Action<DeliveryOrder> Ordered;
         public event Action<DeliveryOrder> Delivered;
         public event Action<ProductStock> Changed;
-
+        /// <summary>Поставщик забрал ненужный товар: какой, сколько штук и сколько заплатил.</summary>
+        public event Action<ProductStock, int, BigNumber> Returned;
         public InventoryManager(GameSimulation game)
         {
             _game = game;
@@ -67,6 +68,16 @@ namespace MonsterMart.Core
         public bool IsUnlocked(ProductStock p)
         {
             return p != null && p.Def.requiredShopLevel <= _game.Building.ShopLevel;
+        }
+
+        public int UnlockedCount
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < _products.Count; i++) if (IsUnlocked(_products[i])) n++;
+                return n;
+            }
         }
 
         public int Capacity { get { return (int)Math.Round(_game.Upgrades.Effect(UpgradeEffect.StorageCapacity)); } }
@@ -93,6 +104,50 @@ namespace MonsterMart.Core
 
         public int FreeSpace { get { return Math.Max(0, Capacity - StoredTotal - IncomingTotal); } }
 
+        /// <summary>Лежит ли товар хотя бы на одной полке.</summary>
+        public bool IsOnShelf(ProductStock p)
+        {
+            List<ShelfState> all = _game.Building.Shelves;
+            for (int i = 0; i < all.Count; i++) if (all[i].Built && all[i].Product == p) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Место под заказ: свободное плюс занятое товарами, которых нет ни на одной полке, — их при нужде заберёт поставщик.
+        /// </summary>
+        public int RoomFor(ProductStock product)
+        {
+            int unused = 0;
+            for (int i = 0; i < _products.Count; i++)
+                if (_products[i] != product && _products[i].Stored > 0 && !IsOnShelf(_products[i])) unused += _products[i].Stored;
+            return unused == 0 ? FreeSpace : Math.Max(0, Capacity - StoredTotal - IncomingTotal + unused);
+        }
+
+        /// <summary>Сколько вернёт поставщик за штуку: половина цены закупки, поэтому гонять товар туда-обратно невыгодно.</summary>
+        public BigNumber ReturnPrice(ProductStock p) { return BigNumber.FromDouble(p.Def.purchasePrice * 0.5d); }
+
+        /// <summary>Вернуть товар поставщику за половину цены. Возвращает, сколько штук забрали.</summary>
+        public int ReturnToSupplier(ProductStock p, int units)
+        {
+            int taken = Take(p, units);
+            if (taken <= 0) return 0;
+            BigNumber refund = (ReturnPrice(p) * taken).Round();
+            _game.Wallet.AddCoins(refund);
+            if (Returned != null) Returned(p, taken, refund);
+            return taken;
+        }
+
+        /// <summary>Освободить место: ненужные товары уходят поставщику, начиная с самого большого запаса.</summary>
+        private void MakeRoom(ProductStock product, int units)
+        {
+            while (FreeSpace < units)
+            {
+                ProductStock biggest = null;
+                foreach (ProductStock p in _products)
+                    if (p != product && p.Stored > 0 && !IsOnShelf(p) && (biggest == null || p.Stored > biggest.Stored)) biggest = p;
+                if (biggest == null || ReturnToSupplier(biggest, units - (Capacity - StoredTotal - IncomingTotal)) == 0) return;
+            }
+        }
         public int IncomingOf(ProductStock p)
         {
             int sum = 0;
@@ -100,23 +155,29 @@ namespace MonsterMart.Core
             return sum;
         }
 
+        /// <summary>Цена закупки. Пока действует награда «бесплатная доставка», закупка вдвое дешевле.</summary>
         public BigNumber OrderCost(ProductStock p, int units)
         {
-            return BigNumber.FromDouble(p.Def.purchasePrice) * units;
+            return UnitCost(p) * units;
+        }
+
+        private BigNumber UnitCost(ProductStock p)
+        {
+            return BigNumber.FromDouble(p.Def.purchasePrice * (_game.Boosts.CheapDelivery ? 0.5d : 1d));
         }
 
         public float DeliveryTime(ProductStock p)
         {
-            double speed = Math.Max(0.1, _game.Upgrades.Effect(UpgradeEffect.DeliverySpeed));
-            return (float)(p.Def.deliverySeconds / speed);
+            double speed = _game.Upgrades.Effect(UpgradeEffect.DeliverySpeed) * _game.Employees.DeliveryBonus * _game.Events.DeliveryFactor;
+            return (float)(p.Def.deliverySeconds / Math.Max(0.1, speed));
         }
 
         /// <summary>Сколько штук реально можно заказать сейчас: ограничено желанием, местом и деньгами.</summary>
         public int AffordableUnits(ProductStock p, int wanted)
         {
-            int units = Math.Min(wanted, FreeSpace);
+            int units = Math.Min(wanted, RoomFor(p));
             if (units <= 0) return 0;
-            BigNumber perUnit = BigNumber.FromDouble(p.Def.purchasePrice);
+            BigNumber perUnit = UnitCost(p);
             double max = (_game.Wallet.Coins / perUnit).ToDouble();
             return max >= units ? units : Math.Max(0, (int)Math.Floor(max + 1e-9));
         }
@@ -124,7 +185,7 @@ namespace MonsterMart.Core
         public OrderResult CheckOrder(ProductStock p, int units)
         {
             if (!IsUnlocked(p)) return OrderResult.NotUnlocked;
-            if (units <= 0 || units > FreeSpace) return OrderResult.NoSpace;
+            if (units <= 0 || units > RoomFor(p)) return OrderResult.NoSpace;
             return _game.Wallet.CanAfford(OrderCost(p, units)) ? OrderResult.Ok : OrderResult.NoMoney;
         }
 
@@ -132,6 +193,7 @@ namespace MonsterMart.Core
         {
             OrderResult check = CheckOrder(p, units);
             if (check != OrderResult.Ok) return check;
+            MakeRoom(p, units);
             if (!_game.Wallet.TrySpendCoins(OrderCost(p, units))) return OrderResult.NoMoney;
             Enqueue(p, units, false);
             return OrderResult.Ok;
@@ -181,6 +243,7 @@ namespace MonsterMart.Core
                 if (o.TimeLeft > 0f) continue;
                 _orders.RemoveAt(i);
                 Put(o.Product, o.Units);
+                _game.Stats.Count(Metric.Deliveries, 1);
                 if (Delivered != null) Delivered(o);
             }
 
@@ -204,6 +267,18 @@ namespace MonsterMart.Core
             if (_emergencyTimer < _game.Config.storage.emergencyDelay) return;
             _emergencyTimer = 0f;
             Enqueue(first, _game.Config.storage.emergencyUnits, true);
+        }
+
+        /// <summary>Склад пуст, заказов нет, уровни витрин сброшены: перерождение.</summary>
+        internal void Reset()
+        {
+            _orders.Clear();
+            foreach (ProductStock p in _products)
+            {
+                p.Stored = 0;
+                p.Level = 1;
+                p.PriceFactor = 1d;
+            }
         }
 
         public JsonNode Save()

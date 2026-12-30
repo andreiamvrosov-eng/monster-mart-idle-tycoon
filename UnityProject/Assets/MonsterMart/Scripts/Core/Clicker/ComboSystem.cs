@@ -96,6 +96,7 @@ namespace MonsterMart.Core
             Actions++;
             Charge += 1f;
             if (Actions > _game.Stats.BestCombo) _game.Stats.BestCombo = Actions;
+            _game.Stats.Best(Metric.BestCombo, Actions);
             if (ActionRegistered != null) ActionRegistered(Actions);
             if (Charge >= Config.turboActions)
             {
@@ -104,7 +105,18 @@ namespace MonsterMart.Core
             }
 
             int after = StepIndex;
-            if (after > before && StepReached != null) StepReached(after, Multiplier);
+            if (after <= before) return;
+            _game.Stats.Count(Metric.ComboSteps, after - before);
+            if (StepReached != null) StepReached(after, Multiplier);
+        }
+
+        /// <summary>Подарить заряд TURBO. Полный заряд включает режим сразу.</summary>
+        internal void AddCharge(float amount)
+        {
+            if (TurboActive || amount <= 0f) return;
+            Charge = Math.Min(Config.turboActions, Charge + amount);
+            _sinceAction = 0f;
+            if (Charge >= Config.turboActions) StartTurbo();
         }
 
         public void StartTurbo()
@@ -115,6 +127,7 @@ namespace MonsterMart.Core
             Charge = 0f;
             _sinceAction = 0f;
             _game.Stats.TurboCount++;
+            _game.Stats.Count(Metric.Turbo, 1);
             if (TurboStarted != null) TurboStarted();
         }
 

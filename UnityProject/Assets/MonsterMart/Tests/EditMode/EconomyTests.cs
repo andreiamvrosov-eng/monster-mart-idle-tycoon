@@ -244,12 +244,12 @@ namespace MonsterMart.Tests
             var expected = new Dictionary<int, double> { { 4, 1 }, { 5, 1.2 }, { 10, 1.5 }, { 20, 2 }, { 30, 3 }, { 50, 5 }, { 99, 5 } };
             for (int i = 1; i <= 99; i++)
             {
-                Assert.IsTrue(g.Checkout.Tap());
+                Assert.IsTrue(g.Checkouts.Tap());
                 double m;
                 if (expected.TryGetValue(i, out m)) Assert.AreEqual(m, g.Combo.Multiplier, 1e-9, "действий: " + i);
             }
             Assert.IsFalse(g.Combo.TurboActive);
-            g.Checkout.Tap();
+            g.Checkouts.Tap();
             Assert.IsTrue(g.Combo.TurboActive);
             Assert.AreEqual(15f, g.Combo.TurboLeft, 1e-3);
             Assert.AreEqual(1, g.Stats.TurboCount);
@@ -274,7 +274,7 @@ namespace MonsterMart.Tests
             GameSimulation g = Serving();
             var drops = new List<int>();
             g.Combo.ComboDropped += drops.Add;
-            for (int i = 0; i < 37; i++) g.Checkout.Tap();
+            for (int i = 0; i < 37; i++) g.Checkouts.Tap();
             TestKit.Run(g, 12f);
             CollectionAssert.AreEqual(new[] { 30, 20, 10, 5, 0 }, drops);
             Assert.AreEqual(1, g.Combo.Multiplier);
@@ -284,9 +284,9 @@ namespace MonsterMart.Tests
         public void Combo_IsKeptLonger_WhenQueueIsEmpty()
         {
             GameSimulation g = Serving();
-            for (int i = 0; i < 6; i++) g.Checkout.Tap();
+            for (int i = 0; i < 6; i++) g.Checkouts.Tap();
             g.Checkout.Current.Basket.RemoveRange(g.Checkout.ItemsScanned + 1, g.Checkout.Current.Basket.Count - g.Checkout.ItemsScanned - 1);
-            Assert.IsTrue(TestKit.RunUntil(g, x => x.Checkout.Current == null, 5f, x => x.Checkout.Tap()));
+            Assert.IsTrue(TestKit.RunUntil(g, x => x.Checkout.Current == null, 5f, x => x.Checkouts.Tap()));
             int kept = g.Combo.Actions;
             Assert.Greater(kept, 5);
             TestKit.Run(g, 3.5f);
@@ -297,16 +297,16 @@ namespace MonsterMart.Tests
         public void TurboCharge_SurvivesComboDrop_ButLeaksWhenIdle()
         {
             GameSimulation g = Serving();
-            for (int i = 0; i < 60; i++) g.Checkout.Tap();
+            for (int i = 0; i < 60; i++) g.Checkouts.Tap();
             TestKit.Run(g, 14f);
             Assert.AreEqual(0, g.Combo.Actions);
             float charge = g.Combo.Charge;
             Assert.Less(charge, 60f);
             Assert.Greater(charge, 50f);
             int needed = (int)System.Math.Ceiling(100 - charge);
-            for (int i = 0; i < needed - 1; i++) g.Checkout.Tap();
+            for (int i = 0; i < needed - 1; i++) g.Checkouts.Tap();
             Assert.IsFalse(g.Combo.TurboActive);
-            g.Checkout.Tap();
+            g.Checkouts.Tap();
             Assert.IsTrue(g.Combo.TurboActive);
             Assert.AreEqual(0f, g.Combo.Charge);
         }
@@ -315,7 +315,7 @@ namespace MonsterMart.Tests
         public void TapWithoutCustomer_DoesNothing()
         {
             GameSimulation g = TestKit.NewGame();
-            Assert.IsFalse(g.Checkout.Tap());
+            Assert.IsFalse(g.Checkouts.Tap());
             Assert.AreEqual(0, g.Combo.Actions);
             Assert.AreEqual(10, g.Wallet.Coins.ToDouble());
         }

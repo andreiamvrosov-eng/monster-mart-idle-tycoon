@@ -57,6 +57,53 @@ namespace MonsterMart.Core
             }
         }
 
+        public void Block(FloorRect r, float margin) { Block(r.X0, r.Z0, r.X1, r.Z1, margin); }
+
+        /// <summary>Открыть клетки, чьи центры лежат внутри прямоугольника, уменьшенного на <paramref name="inset"/>.</summary>
+        public void Open(FloorRect r, float inset)
+        {
+            for (int row = Math.Max(0, RowOf(r.Z0)); row <= Math.Min(Rows - 1, RowOf(r.Z1)); row++)
+            {
+                for (int col = Math.Max(0, ColumnOf(r.X0)); col <= Math.Min(Columns - 1, ColumnOf(r.X1)); col++)
+                {
+                    Vec2 c = CenterOf(row * Columns + col);
+                    if (c.x > r.X0 + inset && c.x < r.X1 - inset && c.z > r.Z0 + inset && c.z < r.Z1 - inset)
+                        _blocked[row * Columns + col] = false;
+                }
+            }
+        }
+
+        /// <summary>Отмечает все клетки, до которых можно дойти от точки.</summary>
+        public bool[] Reachable(Vec2 from)
+        {
+            var seen = new bool[_blocked.Length];
+            int start = NearestWalkable(from);
+            if (start < 0) return seen;
+            var queue = new int[_blocked.Length];
+            int head = 0, tail = 0;
+            queue[tail++] = start;
+            seen[start] = true;
+            while (head < tail)
+            {
+                int cell = queue[head++];
+                int col = cell % Columns, row = cell / Columns;
+                for (int k = 0; k < 4; k++)
+                {
+                    int nc = col + (k == 0 ? 1 : k == 1 ? -1 : 0), nr = row + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                    if (!IsWalkable(nc, nr) || seen[nr * Columns + nc]) continue;
+                    seen[nr * Columns + nc] = true;
+                    queue[tail++] = nr * Columns + nc;
+                }
+            }
+            return seen;
+        }
+
+        public int IndexOf(Vec2 p)
+        {
+            int col = ColumnOf(p.x), row = RowOf(p.z);
+            return Inside(col, row) ? row * Columns + col : -1;
+        }
+
         /// <summary>Клетки рядом с препятствиями делаются дороже, чтобы покупатели не тёрлись о мебель.</summary>
         public void BakePenalties()
         {

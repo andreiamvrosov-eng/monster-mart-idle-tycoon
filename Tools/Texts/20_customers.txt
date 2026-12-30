@@ -1,0 +1,111 @@
+# Покупатели
+customer.goblin.name | Гоблин | Goblin | Goblin | 哥布林
+customer.goblin.desc | Торгуется даже с ценником. | Haggles even with the price tag. | Smlouvá i s cenovkou. | 连价签都要讨价还价。
+customer.mushroom_man.name | Грибной человечек | Mushroom Man | Houbový mužíček | 蘑菇小人
+customer.mushroom_man.desc | Никуда не торопится. Он вырос на пеньке. | Never in a hurry. He grew up on a stump. | Nikam nespěchá. Vyrostl na pařezu. | 从不着急，他是在树桩上长大的。
+customer.bat.name | Летучая мышь | Bat | Netopýr | 蝙蝠
+customer.bat.desc | Видит скидки ушами. | Sees discounts with its ears. | Slevy vidí ušima. | 用耳朵发现打折。
+customer.stone_monster.name | Каменный монстр | Stone Monster | Kamenné monstrum | 石头怪
+customer.stone_monster.desc | Умеет ждать. Однажды ждал ледниковый период. | Good at waiting. He once waited out an ice age. | Umí čekat. Jednou přečkal dobu ledovou. | 很会等待，曾经等过一个冰河期。
+customer.little_alien.name | Маленький инопланетянин | Little Alien | Malý mimozemšťan | 小外星人
+customer.little_alien.desc | Прилетел за сувенирами для мамы. | Came for souvenirs for his mum. | Přiletěl pro suvenýry pro mámu. | 来给妈妈买纪念品。
+customer.sand_monster.name | Песочный монстр | Sand Monster | Písečné monstrum | 沙怪
+customer.sand_monster.desc | Оставляет за собой маленький пляж. | Leaves a small beach behind. | Nechává za sebou malou pláž. | 走到哪儿都留下一片小沙滩。
+customer.electric_slime.name | Электрический слизень | Electric Slime | Elektrický sliz | 电力史莱姆
+customer.electric_slime.desc | Обниматься только в резиновых перчатках. | Hug only with rubber gloves. | Objímat jen v gumových rukavicích. | 拥抱时请戴橡胶手套。
+customer.night_cat.name | Ночной кот | Night Cat | Noční kocour | 夜猫
+customer.night_cat.desc | Чистюля. Прибирает всё, что блестит и не блестит. | A tidy one. Cleans up what shines and what does not. | Čistotný. Uklidí, co se leskne i neleskne. | 爱干净，什么都要收拾。
+customer.mech_spider.name | Механический паук | Mechanical Spider | Mechanický pavouk | 机械蜘蛛
+customer.mech_spider.desc | Восемь ног, и каждая умеет сканировать. | Eight legs, and every one can scan. | Osm nohou a každá umí skenovat. | 八条腿，每条都会扫码。
+customer.snowman.name | Снежный человечек | Snowman | Sněhulák | 雪人
+customer.snowman.desc | Просит не включать обогреватель. | Asks you not to turn the heater on. | Prosí, ať nezapínáš topení. | 请你别开暖气。
+customer.vampire.name | Вампир | Vampire | Upír | 吸血鬼
+customer.vampire.desc | Берёт только томатный сок. Почти всегда. | Only buys tomato juice. Almost always. | Kupuje jen rajčatovou šťávu. Skoro vždy. | 只买番茄汁——几乎总是。
+customer.werewolf.name | Оборотень | Werewolf | Vlkodlak | 狼人
+customer.werewolf.desc | В полнолуние приходит дважды. | At full moon he comes twice. | Za úplňku přijde dvakrát. | 满月时会来两次。
+customer.alien.name | Пришелец | Alien | Vetřelec | 外星来客
+customer.alien.desc | Изучает землян по их покупкам. | Studies earthlings by their shopping. | Zkoumá pozemšťany podle nákupů. | 通过购物来研究地球人。
+customer.ice_monster.name | Ледяной монстр | Ice Monster | Ledové monstrum | 冰怪
+customer.ice_monster.desc | Холодная внешность, тёплое сердце. Градусов минус два. | Cold outside, warm heart. About minus two degrees. | Studený zjev, teplé srdce. Asi minus dva stupně. | 外表冰冷内心温暖，大约零下两度。
+customer.fire_monster.name | Огненный монстр | Fire Monster | Ohnivé monstrum | 火怪
+customer.fire_monster.desc | Горячий парень. Просьба не ставить рядом мороженое. | A hot guy. Please keep the ice cream away. | Žhavý chlapík. Zmrzlinu dejte stranou. | 热情似火，请把冰淇淋拿远点。
+customer.space_tourist.name | Космический турист | Space Tourist | Vesmírný turista | 太空游客
+customer.space_tourist.desc | Фотографирует даже чеки. | Takes photos of the receipts too. | Fotí si i účtenky. | 连小票都要拍照。
+customer.magnet_monster.name | Монстр-магнит | Magnet Monster | Magnetové monstrum | 磁铁怪
+customer.magnet_monster.desc | Притягательная личность. | An attractive personality. | Přitažlivá osobnost. | 很有“吸引力”。
+customer.living_fridge.name | Живой холодильник | Living Fridge | Živá lednička | 活冰箱
+customer.living_fridge.desc | Приходит полным, уходит полнее. | Arrives full, leaves even fuller. | Přijde plná, odejde plnější. | 来时是满的，走时更满。
+customer.dragon.name | Дракон | Dragon | Drak | 龙
+customer.dragon.desc | Хранит дома гору золота и скидочных карт. | Keeps a mountain of gold and loyalty cards at home. | Doma má horu zlata a slevových kartiček. | 家里堆满黄金和会员卡。
+customer.space_pirate.name | Космический пират | Space Pirate | Vesmírný pirát | 太空海盗
+customer.space_pirate.desc | Платит честно. Почти всегда своими деньгами. | Pays honestly. Almost always with his own money. | Platí poctivě. Skoro vždy vlastními penězi. | 付钱很老实，几乎都是自己的钱。
+customer.huge_robot.name | Огромный робот | Huge Robot | Obrovský robot | 巨型机器人
+customer.huge_robot.desc | Входит боком. Извиняется перед дверью. | Comes in sideways. Apologises to the door. | Vchází bokem. Omlouvá se dveřím. | 侧着身子进门，还向门道歉。
+customer.slime_king.name | Король слизней | Slime King | Král slizů | 史莱姆王
+customer.slime_king.desc | Его корона всё время медленно тонет. | His crown is always slowly sinking. | Koruna se mu pořád pomalu potápí. | 他的王冠一直在慢慢下沉。
+customer.witch.name | Ведьма | Witch | Čarodějnice | 女巫
+customer.witch.desc | Метлу паркует в неположенном месте. | Parks her broom where it is not allowed. | Koště parkuje, kde se nesmí. | 总把扫帚停在禁停区。
+customer.electric_titan.name | Электрический титан | Electric Titan | Elektrický titán | 雷电泰坦
+customer.electric_titan.desc | После его визита лампы горят ещё неделю. | After his visit the lamps glow for another week. | Po jeho návštěvě svítí lampy ještě týden. | 他来过之后，灯还能亮一周。
+customer.diamond_golem.name | Алмазный голем | Diamond Golem | Diamantový golem | 钻石魔像
+customer.diamond_golem.desc | Самый ценный покупатель. Буквально. | The most valuable customer. Literally. | Nejcennější zákazník. Doslova. | 最有价值的顾客，字面意义上。
+customer.time_lord.name | Повелитель времени | Time Lord | Pán času | 时间领主
+customer.time_lord.desc | Рядом с ним очередь забывает, что она очередь. | Next to him the queue forgets it is a queue. | Vedle něj fronta zapomene, že je fronta. | 在他身边，队伍都忘了自己在排队。
+customer.ancient_dragon.name | Древний дракон | Ancient Dragon | Prastarý drak | 远古巨龙
+customer.ancient_dragon.desc | Помнит, когда этот гараж был пещерой. | Remembers when this garage was a cave. | Pamatuje, když tahle garáž byla jeskyně. | 还记得这车库是山洞的时候。
+customer.intergalactic_emperor.name | Межгалактический император | Intergalactic Emperor | Mezigalaktický císař | 星际皇帝
+customer.intergalactic_emperor.desc | Правит сотней галактик, а за хлебом ходит сам. | Rules a hundred galaxies but shops in person. | Vládne stovce galaxií, ale nakupuje osobně. | 统治一百个星系，买东西却亲自来。
+customer.golden_monster.name | Золотой монстр | Golden Monster | Zlaté monstrum | 黄金怪
+customer.golden_monster.desc | Блестит так, что Байт надевает очки. | Shines so much that Byte puts on shades. | Leskne se tak, že si Byte bere brýle. | 闪到拜特都要戴墨镜。
+customer.portal_king.name | Король порталов | Portal King | Král portálů | 传送门之王
+customer.portal_king.desc | Дверью не пользуется из принципа. | Does not use doors on principle. | Dveře zásadně nepoužívá. | 出于原则，从不走门。
+customer.lightning_lord.name | Повелитель молний | Lightning Lord | Pán blesků | 闪电领主
+customer.lightning_lord.desc | Быстрый как молния. Потому что он молния. | Fast as lightning. Because he is lightning. | Rychlý jako blesk. Protože je blesk. | 快如闪电，因为他就是闪电。
+customer.space_whale.name | Космический кит | Space Whale | Vesmírná velryba | 太空鲸
+customer.space_whale.desc | Просит тележку побольше. Ещё побольше. | Asks for a bigger cart. Even bigger. | Prosí o větší vozík. Ještě větší. | 想要大一点的购物车，再大一点。
+customer.planet_eater.name | Пожиратель планет | Planet Eater | Požírač planet | 吞星者
+customer.planet_eater.desc | Сегодня на диете: только маленькие планеты. | On a diet today: small planets only. | Dnes drží dietu: jen malé planety. | 今天在节食：只吃小行星。
+customer.infinity_guardian.name | Хранитель бесконечности | Infinity Guardian | Strážce nekonečna | 无限守护者
+customer.infinity_guardian.desc | Знает последнюю цифру числа пи. Не говорит. | Knows the last digit of pi. Will not tell. | Zná poslední číslici čísla pí. Neprozradí ji. | 知道圆周率的最后一位，但不说。
+customer.crystal_titan.name | Кристаллический титан | Crystal Titan | Krystalový titán | 水晶泰坦
+customer.crystal_titan.desc | Когда смеётся, с него сыплются кристаллы. | When he laughs, crystals fall off him. | Když se směje, padají z něj krystaly. | 一笑就会掉水晶。
+customer.dimension_lord.name | Повелитель измерений | Dimension Lord | Pán dimenzí | 次元领主
+customer.dimension_lord.desc | Пришёл одновременно вчера и завтра. | Came yesterday and tomorrow at once. | Přišel zároveň včera i zítra. | 他同时在昨天和明天来过。
+customer.living_black_hole.name | Живая чёрная дыра | Living Black Hole | Živá černá díra | 活黑洞
+customer.living_black_hole.desc | Очень тянется к покупкам. | Really drawn to shopping. | Nákupy ji strašně přitahují. | 对购物有无法抗拒的引力。
+customer.reality_glitch.name | Глюк реальности | Reality Glitch | Glitch reality | 现实故障
+customer.reality_glitch.desc | По#упает т0вары и нем&ого чини_ мир. | Bu#s g0ods and rep&irs the wor_d a little. | Ku#uje zb0ží a tro&hu opravuje sv_t. | 买东#西，顺便修一修世_界。
+customer.giant_register.name | Огромная живая касса | Giant Living Register | Obří živá pokladna | 巨型活收银机
+customer.giant_register.desc | Пришла навестить родственников. | Came to visit her relatives. | Přišla navštívit příbuzné. | 来看望亲戚。
+customer.space_cat.name | Космический кот | Space Cat | Vesmírný kocour | 太空猫
+customer.space_cat.desc | Шлем снимает только ради рыбы. | Takes off the helmet only for fish. | Helmu sundá jen kvůli rybě. | 只有为了鱼才摘下头盔。
+customer.upside_down.name | Перевёрнутый покупатель | Upside-down Customer | Zákazník vzhůru nohama | 倒立顾客
+customer.upside_down.desc | Для него это ты ходишь по потолку. | To him, you are the one on the ceiling. | Podle něj po stropě chodíš ty. | 在他看来，走在天花板上的是你。
+customer.invisible_millionaire.name | Невидимый миллионер | Invisible Millionaire | Neviditelný milionář | 隐形富翁
+customer.invisible_millionaire.desc | Видны только шляпа и чаевые. | You only see the hat and the tips. | Vidět je jen klobouk a spropitné. | 只能看见帽子和小费。
+customer.golden_byte.name | Золотой Байт | Golden Byte | Zlatý Byte | 黄金拜特
+customer.golden_byte.desc | Байт уверяет, что это не он. | Byte swears it is not him. | Byte přísahá, že to není on. | 拜特发誓那不是他。
+customer.unknown_404.name | Неизвестный покупатель 404 | Unknown Customer 404 | Neznámý zákazník 404 | 未知顾客404
+customer.unknown_404.desc | Описание не найдено. | Description not found. | Popis nenalezen. | 未找到描述。
+customer.master_of_shops.name | Хозяин всех магазинов | Master of All Shops | Pán všech obchodů | 万店之主
+customer.master_of_shops.desc | Говорят, он начинал с гаража. Как ты. | They say he started in a garage. Like you. | Prý začínal v garáži. Jako ty. | 据说他也是从车库起家，和你一样。
+
+# Способности покупателей
+ability.DoubleFavorite | Любимый товар берёт ×{0} | Buys ×{0} of the favourite product | Oblíbené zboží bere ×{0} | 喜爱的商品购买 ×{0}
+ability.SpeedTipper | За быстрое обслуживание — чаевые +{0}% | Fast service earns a +{0}% tip | Za rychlou obsluhu spropitné +{0} % | 服务够快，小费 +{0}%
+ability.StickyCoin | Роняет липкую монетку: +{0}% чека | Drops a sticky coin: +{0}% of the bill | Upustí lepkavou minci: +{0} % účtu | 掉落粘粘金币：账单的 +{0}%
+ability.CrystalSpark | С шансом {0}% дарит кристалл | {0}% chance to give a crystal | S šancí {0} % daruje krystal | {0}% 几率送一颗水晶
+ability.SelfScan | Помогает на кассе: скорость ×{0} | Helps at the checkout: speed ×{0} | Pomáhá u pokladny: rychlost ×{0} | 帮忙扫码：速度 ×{0}
+ability.BigBasket | Набирает товара ×{0} | Fills the basket ×{0} | Nabere zboží ×{0} | 购物量 ×{0}
+ability.Friends | Приводит друзей: {0} | Brings friends: {0} | Přivede kamarády: {0} | 带朋友来：{0} 位
+ability.TurboCharge | Заряжает TURBO: +{0} | Charges TURBO: +{0} | Nabíjí TURBO: +{0} | 为 TURBO 充能：+{0}
+ability.CalmQueue | Рядом с ним очередь ждёт на {0}% спокойнее | The queue is {0}% calmer around him | Fronta je vedle něj o {0} % klidnější | 身边的队伍耐心提升 {0}%
+ability.CoinMagnet | Собирает монетки с пола: +{0}% сверху | Collects floor coins: +{0}% on top | Sbírá mince z podlahy: +{0} % navíc | 收集地上的金币：额外 +{0}%
+ability.Refill | Приносит на полку свой товар: {0} шт. | Brings goods for a shelf: {0} pcs | Přinese do regálu vlastní zboží: {0} ks | 自带商品上架：{0} 件
+ability.ReputationGift | Приводит славу: репутация +{0} | Brings fame: reputation +{0} | Přináší slávu: pověst +{0} | 带来名气：声望 +{0}
+ability.ExperienceGift | Дарит опыт: +{0} | Gives experience: +{0} | Daruje zkušenosti: +{0} | 赠送经验：+{0}
+ability.CrystalGift | Дарит кристаллы: {0} | Gives crystals: {0} | Daruje krystaly: {0} | 赠送水晶：{0}
+ability.Sweeper | Уходя, уносит весь мусор | Takes all the litter when leaving | Při odchodu odnese všechny odpadky | 离开时带走所有垃圾
+ability.Haste | Все вокруг ходят быстрее: +{0}% | Everyone around walks faster: +{0}% | Všichni kolem chodí rychleji: +{0} % | 周围的人都走得更快：+{0}%
+ability.Absorb | Забирает остаток с полки и платит ×{0} | Takes what is left on a shelf and pays ×{0} | Vezme zbytek z regálu a zaplatí ×{0} | 带走货架余货并支付 ×{0}
+ability.EventCaller | Уходя, запускает событие | Starts an event when leaving | Při odchodu spustí událost | 离开时触发一个活动

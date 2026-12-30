@@ -1,7 +1,8 @@
-# MONSTER MART — English.
-# Format: key = text. {0}, {1} are filled in by the game. \n starts a new line.
+# MONSTER MART — английский язык.
+# Файл собран из таблиц Tools/Texts — правьте их, а не его: python3 Tools/Texts/build.py
+# {0}, {1} — подставляемые значения. \n — новая строка. <coin>, <crystal>, <box> — иконки, <#RRGGBB>текст</> — цвет.
 
-# Tabs and main screen
+# Вкладки и главный экран
 ui.tab.goods = Goods
 ui.tab.upgrades = Upgrades
 ui.tab.staff = Staff
@@ -20,7 +21,7 @@ ui.tip = tip +{0}$
 ui.skip = Skip
 ui.photo_hint = Tap the screen to go back
 
-# Common
+# Общие подписи
 ui.cancel = Cancel
 ui.great = Awesome!
 ui.max = MAX
@@ -37,7 +38,7 @@ ui.value.units = {0} pcs
 ui.value.seconds = {0} s
 ui.value.per_second = {0} items/s
 
-# Goods
+# Товары
 ui.goods.title = Goods & storage
 ui.goods.storage = Storage: {0} / {1}
 ui.goods.storage_way = Storage: {0} / {1}, {2} on the way
@@ -52,19 +53,19 @@ ui.demand.normal = Normal demand
 ui.demand.low = Demand is falling
 ui.demand.none = Hardly anyone buys
 
-# Upgrades
+# Улучшения
 ui.upgrades.title = Upgrades
 ui.shelf_of = Shelf: {0}
 ui.effect.price = Item price
 
-# Shelf
+# Полка
 ui.shelf.title = Shelf
 ui.shelf.fill = Restock
 ui.shelf.is_full = The shelf is already full
 ui.shelf.no_stock = None of these in storage
 ui.shelf.choose = What to sell on this shelf
 
-# Staff
+# Сотрудники
 ui.staff.title = Team & guests
 ui.staff.hire = Hire
 ui.staff.hired = Joined the team! The register now runs itself.
@@ -77,7 +78,7 @@ ui.visits.one = {0} visit
 ui.visits.few = {0} visits
 ui.visits.many = {0} visits
 
-# Build
+# Стройка
 ui.build.title = Construction
 ui.build.now = Now: level {0} — {1}
 ui.build.next = Level {0} — {1}
@@ -89,7 +90,7 @@ ui.build.shelf = Shelf {0}
 ui.build.sells = Sells: {0}
 ui.build.free_place = Free spot — ready to build
 
-# Celebrations
+# Праздничные окна
 ui.rank_title = New rank!
 ui.rank_text = Level {0}. The whole block is talking about you!
 ui.shop_title = The shop is growing!
@@ -102,7 +103,7 @@ ui.new_place = New spot
 ui.new_upgrades = Upgrades
 ui.new_guest_toast = New guest: {0}!
 
-# Profile
+# Профиль
 ui.profile.title = Profile
 ui.profile.next_rank = Next rank: {0}, from level {1}
 ui.profile.top_rank = Only the stars are higher!
@@ -115,7 +116,7 @@ ui.stat.combo = Best streak
 ui.stat.turbo = TURBO started
 ui.stat.lost = Left empty-handed
 
-# Settings
+# Настройки
 ui.set.title = Settings
 ui.set.audio = Sound
 ui.set.master = Master volume
@@ -152,7 +153,7 @@ ui.set.about_text = NOVA Games. Small Studio. Big Worlds.\nThe game works offlin
 ui.set.privacy = Privacy policy
 ui.set.open = Open
 
-# Reset and quit
+# Сброс и выход
 ui.reset.title = Reset progress?
 ui.reset.text = You will lose everything: level {0}, coins ({1}), crystals ({2}), shelves, upgrades and staff. This cannot be undone.
 ui.reset.continue = Continue
@@ -163,13 +164,13 @@ ui.quit.title = Leaving already?
 ui.quit.text = Your progress will be saved. Byte will keep an eye on the shop.
 ui.quit.yes = Quit
 
-# Saves
+# Сохранения
 ui.save.restored = Progress restored
 ui.save.restored_text = The main file was damaged, so the backup was used.
 ui.save.corrupted = The save is damaged
 ui.save.corrupted_text = A new game has started. The old files are kept in the game folder.
 
-# Tutorial
+# Обучение
 tutorial.step = STEP {0} OF {1}
 tutorial.stock = Tap the empty shelf to put out jelly brains
 tutorial.serve = Tap the big green button to scan the goods
@@ -178,7 +179,7 @@ tutorial.combo = Tap fast: 5 taps in a row make a combo!
 tutorial.hire = Open Staff and hire Octavia the cashier
 tutorial.earn = Earn {0} coins to hire a cashier
 
-# Byte: tutorial
+# Байт: обучение
 byte.intro = Boss, I think we're open!
 byte.tutorial.stock = Quick! Our very first customer!
 byte.tutorial.serve = He's bringing it over! Register, get ready!
@@ -191,7 +192,7 @@ byte.remind.checkout = The customer is waiting! Hit the green button.
 byte.remind.upgrade = That golden arrow. Right above the shelf!
 byte.remind.staff = Have a look at Staff, boss!
 
-# Byte: events
+# Байт: события
 byte.hello = Good evening, boss! The shop is open!
 byte.back = I watched the shop while you were away.
 byte.woke = Huh? What? I wasn't asleep! I was testing the pillow.
@@ -208,7 +209,7 @@ byte.hired = Eight tentacles and not a single break!
 byte.emergency = Out of coins? I found a spare box. Don't ask where.
 byte.angry = Somebody left angry… Let's hurry up, boss!
 
-# Byte: chatter
+# Байт: болтовня
 byte.poke.1 = Hee-hee! That tickles!
 byte.poke.2 = I see everything, boss…
 byte.poke.3 = Once more and I'll start charging for that!
@@ -224,7 +225,7 @@ byte.idle.6 = A hundred taps and TURBO kicks in. I counted!
 byte.idle.7 = The shop looks best at night. That's why it's always night.
 byte.idle.8 = Drag to move the camera, pinch to zoom. I love close-ups!
 
-# Goods
+# Товары
 product.jelly_brains.name = Jelly Brains
 product.jelly_brains.desc = Cherry jelly shaped like a brain. It only thinks about being eaten.
 product.space_soda.name = Space Soda
@@ -236,28 +237,23 @@ product.moon_cookies.desc = With real craters and star crumbs.
 product.batteries.name = Batteries
 product.batteries.desc = Dessert, if you are a robot.
 
-# Customers
+# Покупатели
 customer.zombie.name = Zombie
 customer.zombie.desc = Walks slowly, eats a lot, smiles wide.
-customer.zombie.ability = Takes twice as much of a favourite product
 customer.skeleton.name = Skeleton
 customer.skeleton.desc = Always in a hurry: has no stomach for waiting.
-customer.skeleton.ability = Tips generously for fast service
 customer.slime.name = Slime
 customer.slime.desc = A soft character. The rest is soft too.
-customer.slime.ability = Drops sticky coins on the floor — grab them!
 customer.little_ghost.name = Little Ghost
 customer.little_ghost.desc = Gets scared if you say "boo".
-customer.little_ghost.ability = Sometimes gives you a crystal
 customer.robot.name = Robot
 customer.robot.desc = Came for batteries. And for friendship.
-customer.robot.ability = Helps scan its own goods
 
-# Staff
+# Сотрудники
 employee.octavia.name = Octavia
 employee.octavia.desc = Eight tentacles, zero mistakes. She scans while you build an empire.
 
-# Equipment
+# Оборудование
 upgrade.checkout.name = Register
 upgrade.checkout.desc = The cashier works faster
 upgrade.tap_power.name = Tap power
@@ -277,12 +273,12 @@ upgrade.combo.desc = Streaks earn more coins
 upgrade.turbo.name = TURBO charge
 upgrade.turbo.desc = TURBO lasts longer
 
-# Shop stages
+# Этапы магазина
 shop.stage.garage = Abandoned Garage
 shop.stage.small_store = Small Store
 shop.stage.night_kiosk = Night Kiosk
 
-# Ranks
+# Ранги
 rank.novice = Rookie
 rank.seller = Seller
 rank.entrepreneur = Entrepreneur
@@ -297,7 +293,7 @@ rank.legend = Legend
 rank.galaxy_lord = Lord of the Galaxy
 rank.nova_god = NOVA God
 
-# Privacy policy. The web page for Google Play is built from the same lines: Tools/Store/privacy.py
+# Политика конфиденциальности. Из этих же строк собирается страница для Google Play: Tools/Store/privacy.py
 privacy.title = Privacy policy
 privacy.date = Effective 30 December 2026
 privacy.1.head = In short
@@ -318,3 +314,656 @@ privacy.8.head = Changes
 privacy.8.text = If the game gets purchases, ads or online features, we will first update this text and the date at the top.
 privacy.9.head = Questions
 privacy.9.text = Write to us. Our email address is on the game page in Google Play, in the developer contacts.
+
+# Товары
+product.robo_donuts.name = Robo Donuts
+product.robo_donuts.desc = They roll into your mouth by themselves. Ball-bearing glaze.
+product.fire_candy.name = Fire Candy
+product.fire_candy.desc = So hot that they need no wrapper: it has already burned.
+product.crystal_water.name = Crystal Water
+product.crystal_water.desc = Clean, cold and it chimes a little.
+product.ice_pizza.name = Ice Pizza
+product.ice_pizza.desc = Do not heat! It will take offence and melt.
+product.magic_cheese.name = Magic Cheese
+product.magic_cheese.desc = The holes lead to other cheeses.
+product.glow_apples.name = Glowing Apples
+product.glow_apples.desc = A snack and a night light in one.
+product.fog_can.name = Can of Fog
+product.fog_can.desc = Open it and the room turns mysterious.
+product.dimension_chocolate.name = Dimension Chocolate
+product.dimension_chocolate.desc = Half the bar is here, half is somewhere else.
+product.magnet_flakes.name = Magnet Flakes
+product.magnet_flakes.desc = The breakfast that sticks to the spoon.
+product.galaxy_lemonade.name = Galaxy Lemonade
+product.galaxy_lemonade.desc = A billion little stars in every sip.
+product.rainbow_jelly.name = Rainbow Jelly
+product.rainbow_jelly.desc = Seven flavours, and all of them wobble.
+product.dragon_chips.name = Dragon Chips
+product.dragon_chips.desc = They crunch louder than they roar.
+product.quantum_coffee.name = Quantum Coffee
+product.quantum_coffee.desc = You have drunk it and not drunk it yet.
+product.star_pasta.name = Star Pasta
+product.star_pasta.desc = Boil for seven minutes or a million years.
+product.invisible_burger.name = Invisible Burger
+product.invisible_burger.desc = It is in the box. Word of honour.
+product.energy_cubes.name = Energy Cubes
+product.energy_cubes.desc = One cube and the stairs run up by themselves.
+product.plasma_tea.name = Plasma Tea
+product.plasma_tea.desc = Brewed with lightning, sipped with care.
+product.mech_nuts.name = Mechanical Nuts
+product.mech_nuts.desc = Crack with a twelve-millimetre spanner.
+product.cloud_candy.name = Cloud Candy
+product.cloud_candy.desc = A real cloud. Not to be confused with rain.
+product.magic_mushrooms.name = Fairy Mushrooms
+product.magic_mushrooms.desc = They sing when you slice them for soup.
+product.diamond_candy.name = Diamond Candy
+product.diamond_candy.desc = The hardest lollies in the world. Mind your teeth!
+product.golden_pizza.name = Golden Pizza
+product.golden_pizza.desc = 24 carats and double cheese.
+product.space_noodles.name = Space Noodles
+product.space_noodles.desc = A single noodle long enough to reach the Moon.
+product.unicorn_milk.name = Unicorn Milk
+product.unicorn_milk.desc = Leaves a rainbow moustache.
+product.volcano_soup.name = Volcano Soup
+product.volcano_soup.desc = Served with an eruption.
+product.antigravity_juice.name = Anti-gravity Juice
+product.antigravity_juice.desc = Pour into an upside-down glass.
+product.glow_bananas.name = Glowing Bananas
+product.glow_bananas.desc = A lighthouse for the hungry.
+product.frozen_lightning.name = Frozen Lightning
+product.frozen_lightning.desc = Thunder sold separately.
+product.time_caramel.name = Time Caramel
+product.time_caramel.desc = Melted in your mouth yesterday.
+product.nano_cookies.name = Nano Cookies
+product.nano_cookies.desc = Three billion in a pack. We counted!
+product.rainbow_water.name = Rainbow Water
+product.rainbow_water.desc = Collected right after the rain.
+product.martian_potato.name = Martian Potato
+product.martian_potato.desc = Grown in red soil and proud of it.
+product.crystal_watermelon.name = Crystal Watermelon
+product.crystal_watermelon.desc = You can wear the seeds as earrings.
+product.portal_gum.name = Portal Gum
+product.portal_gum.desc = Blow a bubble and step out on the other side.
+product.electric_chocolate.name = Electric Chocolate
+product.electric_chocolate.desc = Perks you up. Your hair too.
+product.flying_cake.name = Flying Cake
+product.flying_cake.desc = Catch it first, then blow out the candles.
+product.invisible_soda.name = Invisible Soda
+product.invisible_soda.desc = You can hear it but not see it.
+product.infinity_donut.name = Infinity Donut
+product.infinity_donut.desc = It never ends. We tested it for a week.
+product.lucky_cookies.name = Lucky Cookies
+product.lucky_cookies.desc = The note inside says: “Buy another one”.
+product.mini_planet.name = Mini Planet
+product.mini_planet.desc = With tiny seas and one very small shop.
+product.golden_batteries.name = Golden Batteries
+product.golden_batteries.desc = They charge robots with a good mood.
+product.star_heart.name = Star Heart
+product.star_heart.desc = Warm. Beats once every thousand years.
+product.void_energy.name = Void Energy
+product.void_energy.desc = There is nothing in the can, and that is a lot.
+product.galaxy_jar.name = Galaxy Jar
+product.galaxy_jar.desc = Do not shake: someone lives in there.
+product.infinity_crystal.name = Infinity Crystal
+product.infinity_crystal.desc = The most precious product in all dimensions.
+
+# Покупатели
+customer.goblin.name = Goblin
+customer.goblin.desc = Haggles even with the price tag.
+customer.mushroom_man.name = Mushroom Man
+customer.mushroom_man.desc = Never in a hurry. He grew up on a stump.
+customer.bat.name = Bat
+customer.bat.desc = Sees discounts with its ears.
+customer.stone_monster.name = Stone Monster
+customer.stone_monster.desc = Good at waiting. He once waited out an ice age.
+customer.little_alien.name = Little Alien
+customer.little_alien.desc = Came for souvenirs for his mum.
+customer.sand_monster.name = Sand Monster
+customer.sand_monster.desc = Leaves a small beach behind.
+customer.electric_slime.name = Electric Slime
+customer.electric_slime.desc = Hug only with rubber gloves.
+customer.night_cat.name = Night Cat
+customer.night_cat.desc = A tidy one. Cleans up what shines and what does not.
+customer.mech_spider.name = Mechanical Spider
+customer.mech_spider.desc = Eight legs, and every one can scan.
+customer.snowman.name = Snowman
+customer.snowman.desc = Asks you not to turn the heater on.
+customer.vampire.name = Vampire
+customer.vampire.desc = Only buys tomato juice. Almost always.
+customer.werewolf.name = Werewolf
+customer.werewolf.desc = At full moon he comes twice.
+customer.alien.name = Alien
+customer.alien.desc = Studies earthlings by their shopping.
+customer.ice_monster.name = Ice Monster
+customer.ice_monster.desc = Cold outside, warm heart. About minus two degrees.
+customer.fire_monster.name = Fire Monster
+customer.fire_monster.desc = A hot guy. Please keep the ice cream away.
+customer.space_tourist.name = Space Tourist
+customer.space_tourist.desc = Takes photos of the receipts too.
+customer.magnet_monster.name = Magnet Monster
+customer.magnet_monster.desc = An attractive personality.
+customer.living_fridge.name = Living Fridge
+customer.living_fridge.desc = Arrives full, leaves even fuller.
+customer.dragon.name = Dragon
+customer.dragon.desc = Keeps a mountain of gold and loyalty cards at home.
+customer.space_pirate.name = Space Pirate
+customer.space_pirate.desc = Pays honestly. Almost always with his own money.
+customer.huge_robot.name = Huge Robot
+customer.huge_robot.desc = Comes in sideways. Apologises to the door.
+customer.slime_king.name = Slime King
+customer.slime_king.desc = His crown is always slowly sinking.
+customer.witch.name = Witch
+customer.witch.desc = Parks her broom where it is not allowed.
+customer.electric_titan.name = Electric Titan
+customer.electric_titan.desc = After his visit the lamps glow for another week.
+customer.diamond_golem.name = Diamond Golem
+customer.diamond_golem.desc = The most valuable customer. Literally.
+customer.time_lord.name = Time Lord
+customer.time_lord.desc = Next to him the queue forgets it is a queue.
+customer.ancient_dragon.name = Ancient Dragon
+customer.ancient_dragon.desc = Remembers when this garage was a cave.
+customer.intergalactic_emperor.name = Intergalactic Emperor
+customer.intergalactic_emperor.desc = Rules a hundred galaxies but shops in person.
+customer.golden_monster.name = Golden Monster
+customer.golden_monster.desc = Shines so much that Byte puts on shades.
+customer.portal_king.name = Portal King
+customer.portal_king.desc = Does not use doors on principle.
+customer.lightning_lord.name = Lightning Lord
+customer.lightning_lord.desc = Fast as lightning. Because he is lightning.
+customer.space_whale.name = Space Whale
+customer.space_whale.desc = Asks for a bigger cart. Even bigger.
+customer.planet_eater.name = Planet Eater
+customer.planet_eater.desc = On a diet today: small planets only.
+customer.infinity_guardian.name = Infinity Guardian
+customer.infinity_guardian.desc = Knows the last digit of pi. Will not tell.
+customer.crystal_titan.name = Crystal Titan
+customer.crystal_titan.desc = When he laughs, crystals fall off him.
+customer.dimension_lord.name = Dimension Lord
+customer.dimension_lord.desc = Came yesterday and tomorrow at once.
+customer.living_black_hole.name = Living Black Hole
+customer.living_black_hole.desc = Really drawn to shopping.
+customer.reality_glitch.name = Reality Glitch
+customer.reality_glitch.desc = Bu#s g0ods and rep&irs the wor_d a little.
+customer.giant_register.name = Giant Living Register
+customer.giant_register.desc = Came to visit her relatives.
+customer.space_cat.name = Space Cat
+customer.space_cat.desc = Takes off the helmet only for fish.
+customer.upside_down.name = Upside-down Customer
+customer.upside_down.desc = To him, you are the one on the ceiling.
+customer.invisible_millionaire.name = Invisible Millionaire
+customer.invisible_millionaire.desc = You only see the hat and the tips.
+customer.golden_byte.name = Golden Byte
+customer.golden_byte.desc = Byte swears it is not him.
+customer.unknown_404.name = Unknown Customer 404
+customer.unknown_404.desc = Description not found.
+customer.master_of_shops.name = Master of All Shops
+customer.master_of_shops.desc = They say he started in a garage. Like you.
+
+# Способности покупателей
+ability.DoubleFavorite = Buys ×{0} of the favourite product
+ability.SpeedTipper = Fast service earns a +{0}% tip
+ability.StickyCoin = Drops a sticky coin: +{0}% of the bill
+ability.CrystalSpark = {0}% chance to give a crystal
+ability.SelfScan = Helps at the checkout: speed ×{0}
+ability.BigBasket = Fills the basket ×{0}
+ability.Friends = Brings friends: {0}
+ability.TurboCharge = Charges TURBO: +{0}
+ability.CalmQueue = The queue is {0}% calmer around him
+ability.CoinMagnet = Collects floor coins: +{0}% on top
+ability.Refill = Brings goods for a shelf: {0} pcs
+ability.ReputationGift = Brings fame: reputation +{0}
+ability.ExperienceGift = Gives experience: +{0}
+ability.CrystalGift = Gives crystals: {0}
+ability.Sweeper = Takes all the litter when leaving
+ability.Haste = Everyone around walks faster: +{0}%
+ability.Absorb = Takes what is left on a shelf and pays ×{0}
+ability.EventCaller = Starts an event when leaving
+
+# Сотрудники
+employee.bobo.name = Bobo
+employee.bobo.desc = A yeti loader. Carries boxes from storage to shelves and is never cold.
+employee.bubble.name = Bubble
+employee.bubble.desc = A slime cleaner. Litter simply vanishes where he slides.
+employee.owlbert.name = Owlbert
+employee.owlbert.desc = The manager. Up all night, he orders whatever is running out.
+employee.vjik.name = Zippy
+employee.vjik.desc = A courier in jet sneakers. Orders arrive faster.
+employee.gaechka.name = Nutsy
+employee.gaechka.desc = The mechanic. Fixes the checkout before it can sneeze.
+employee.bip.name = Beep
+employee.bip.desc = A helper robot: fills shelves, clears litter, picks up coins.
+employee.oscar.name = Oscar
+employee.oscar.desc = A cashier. Octavia's younger brother with just as many tentacles.
+employee.zhuzha.name = Buzzy
+employee.zhuzha.desc = An automatic drone. Catches coins and meets parcels.
+employee.boris.name = Boris
+employee.boris.desc = A loader. Bobo's cousin from an even more northern north.
+employee.ada.name = Ada
+employee.ada.desc = The engineer. Checkouts run faster and break less often.
+employee.madam_veil.name = Madam Veil
+employee.madam_veil.desc = A ghostly store host. Greets guests so well that they tip more.
+employee.dr_flask.name = Dr Flask
+employee.dr_flask.desc = The scientist. Improves the recipes, so all goods cost more.
+employee.ophelia.name = Ophelia
+employee.ophelia.desc = A cashier. Scans to the rhythm of tango.
+employee.sofa.name = Sophie
+employee.sofa.desc = The second manager. Counts faster than she blinks. And she rarely blinks.
+employee.foam.name = Foamy
+employee.foam.desc = A cleaner. Smells of strawberries and cleanliness.
+employee.phasik.name = Phasey
+employee.phasik.desc = A teleporter. The box was in storage and is already on the shelf.
+employee.buba.name = Booba
+employee.buba.desc = A loader. Hugs the boxes before putting them down.
+employee.bop.name = Bop
+employee.bop.desc = A helper robot. Thinks Beep is an old model. They are the same age.
+employee.shustrik.name = Dash
+employee.shustrik.desc = A courier. Once overtook his own order.
+employee.zhora.name = Gus
+employee.zhora.desc = A drone. Loves loud music and small coins.
+employee.bruno.name = Bruno
+employee.bruno.desc = A legendary loader. Can lift a shelf with you on it.
+employee.dr_tube.name = Dr Tube
+employee.dr_tube.desc = The scientist. Argues with Flask whose formula tastes better.
+employee.orest.name = Orest
+employee.orest.desc = A cashier. The eldest and the quickest with every tentacle.
+
+# Улучшения
+upgrade.decor.name = Cosiness
+upgrade.decor.desc = Guests like it: more five-star ratings
+upgrade.staff_training.name = Staff Training
+upgrade.staff_training.desc = All staff work faster
+upgrade.automation.name = Automation
+upgrade.automation.desc = Boxes are loaded and unpacked faster
+upgrade.reputation.name = Shop Fame
+upgrade.reputation.desc = Rare guests visit more often
+upgrade.technology.name = Technology
+upgrade.technology.desc = All goods are worth more
+upgrade.parking.name = Parking
+upgrade.parking.desc = More guests at the same time
+upgrade.self_checkout.name = Self-Checkout
+upgrade.self_checkout.desc = Checkouts do some work by themselves
+upgrade.bulk_scan.name = Bulk Scan
+upgrade.bulk_scan.desc = A chance to scan two items with one tap
+upgrade.teleports.name = Teleports
+upgrade.teleports.desc = Guests move around the hall faster
+
+# Вид магазина
+shop.stage.mini_market = Mini Market
+shop.stage.district_store = District Store
+shop.stage.supermarket = Supermarket
+shop.stage.big_supermarket = Big Supermarket
+shop.stage.mall = Shopping Mall
+shop.stage.megamarket = Megamarket
+shop.stage.underground = Underground Complex
+shop.stage.futuristic = Store of the Future
+shop.stage.space_store = Space Store
+shop.stage.corporation = Intergalactic Corporation
+shop.stage.empire = Trade Empire
+
+# Перерождение
+prestige.profit = Profit
+prestige.staff = Staff speed
+prestige.storage = Storage capacity
+prestige.customers = Customer flow
+prestige.automation = Automation
+
+# Миры
+world.garage.name = Abandoned Garage
+world.garage.desc = It all started here. Smells of oil and big plans.
+world.night_city.name = Night City
+world.night_city.desc = Neon, rain and guests who never sleep.
+world.monster_forest.name = Monster Forest
+world.monster_forest.desc = The trees whisper. Usually about discounts.
+world.underground.name = Underground Kingdom
+world.underground.desc = Mushrooms for lamps, jewels for pebbles.
+world.ice_planet.name = Ice Planet
+world.ice_planet.desc = No fridges needed here. Scarves, very much so.
+world.volcano_city.name = Volcano City
+world.volcano_city.desc = The lava outside heats for free.
+world.underwater.name = Underwater Civilisation
+world.underwater.desc = Fish queue up and blow bubbles.
+world.space_station.name = Space Station
+world.space_station.desc = The view changes every ninety minutes.
+world.crystal_galaxy.name = Crystal Galaxy
+world.crystal_galaxy.desc = Everything sparkles here, even the dust.
+world.infinity.name = Infinity Dimension
+world.infinity.desc = The last world. Or the first, hard to tell from here.
+
+# События
+event.zombie_invasion.name = Zombie Invasion
+event.zombie_invasion.desc = A whole crowd! Serve {0} zombies
+event.golden_minute.name = Golden Minute
+event.golden_minute.desc = Every sale brings double
+event.giant_customer.name = Giant Customer
+event.giant_customer.desc = He is opening the roof… and buying everything!
+event.gravity_glitch.name = Gravity Glitch
+event.gravity_glitch.desc = Goods are floating! Catch them, each one is sold
+event.portal.name = Portal
+event.portal.desc = Rare guests step out of the portal
+event.night_sale.name = Night Sale
+event.night_sale.desc = Twice the customers, fuller baskets
+event.robot_riot.name = Robot Riot
+event.robot_riot.desc = The robots have stopped. Fix the wiring!
+event.space_delivery.name = Space Delivery
+event.space_delivery.desc = A saucer brought goods for free
+event.golden_customer.name = Golden Customer
+event.golden_customer.desc = Serve him well: he pays twenty times more!
+event.crystal_rain.name = Crystal Rain
+event.crystal_rain.desc = Collect the crystals before they vanish
+event.dragon_day.name = Dragon Day
+event.dragon_day.desc = Only dragons visit today. Generous ones!
+event.reverse_reality.name = Reverse Reality
+event.reverse_reality.desc = Everyone walks backwards, experience is doubled
+event.black_hole.name = Black Hole
+event.black_hole.desc = A strange guest takes what is left on shelves and pays well
+event.giants_shop.name = Giants' Shop
+event.giants_shop.desc = Everyone has grown! Baskets too
+event.monster_festival.name = Monster Festival
+event.monster_festival.desc = Music, bunting and special guests
+
+# Сезоны
+season.winter = Winter Season
+season.dragon = Dragon Season
+season.cyber = Cyber Season
+season.ocean = Ocean Season
+season.galaxy = Galaxy Season
+season.monster_festival = Monster Festival
+season.glitch = Glitch Season
+
+# Задания
+quest.sold = Sell {0} items
+quest.served = Serve {0} guests
+quest.earned = Earn {0} coins
+quest.shelf_upgrades = Upgrade shelves {0} times
+quest.upgrades = Buy {0} upgrades
+quest.taps = Tap the checkout {0} times
+quest.combo_steps = Reach {0} combo steps
+quest.turbo = Start TURBO: {0}
+quest.five_stars = Get {0} five-star ratings
+quest.litter = Clear litter {0} times
+quest.events = Take part in events: {0}
+quest.deliveries = Receive {0} deliveries
+quest.rare_guests = Serve rare guests: {0}
+quest.legendary = Serve legendary guests: {0}
+quest.restocks = Restock shelves {0} times
+quest.shop_upgrades = Expand the shop {0} times
+quest.special_sold = Sell {0} special goods of this world
+quest.floor_coins = Collect coins from the floor: {0}
+
+# Достижения
+achievement.sold.name = Born to Sell
+achievement.sold.desc = Items sold: {0}
+achievement.served.name = Hospitality
+achievement.served.desc = Guests served: {0}
+achievement.earned.name = Big Money
+achievement.earned.desc = Coins earned: {0}
+achievement.taps.name = Quick Finger
+achievement.taps.desc = Checkout taps: {0}
+achievement.combo.name = Combo Master
+achievement.combo.desc = Taps in a row: {0}
+achievement.turbo.name = Turbo Mode
+achievement.turbo.desc = TURBO started: {0}
+achievement.shop_level.name = Architect
+achievement.shop_level.desc = Shop level: {0}
+achievement.profile_level.name = Seasoned Boss
+achievement.profile_level.desc = Profile level: {0}
+achievement.products.name = Full Range
+achievement.products.desc = Products unlocked: {0}
+achievement.guests.name = Making Friends
+achievement.guests.desc = Different guests met: {0}
+achievement.legendary.name = Legends at the Till
+achievement.legendary.desc = Legendary guests: {0}
+achievement.mythic.name = Myth Confirmed
+achievement.mythic.desc = Mythic guests: {0}
+achievement.secret.name = Keeper of Secrets
+achievement.secret.desc = Secret guests: {0}
+achievement.hired.name = Dream Team
+achievement.hired.desc = Staff hired: {0}
+achievement.worlds.name = Traveller
+achievement.worlds.desc = Worlds opened: {0}
+achievement.worlds_done.name = World Champion
+achievement.worlds_done.desc = Worlds completed: {0}
+achievement.events.name = Right in the Action
+achievement.events.desc = Events in the shop: {0}
+achievement.event_kinds.name = Seen It All
+achievement.event_kinds.desc = Different events: {0}
+achievement.giants.name = Big Client
+achievement.giants.desc = Giants served: {0}
+achievement.litter.name = Sparkling Clean
+achievement.litter.desc = Litter cleared: {0}
+achievement.repairs.name = Handy
+achievement.repairs.desc = Checkout repairs: {0}
+achievement.restocks.name = Full Shelves
+achievement.restocks.desc = Shelf restocks: {0}
+achievement.deliveries.name = Delivery Service
+achievement.deliveries.desc = Deliveries received: {0}
+achievement.five_stars.name = Five Stars
+achievement.five_stars.desc = Five-star ratings: {0}
+achievement.upgrades.name = Always Better
+achievement.upgrades.desc = Upgrades bought: {0}
+achievement.max_shelf.name = Dream Display
+achievement.max_shelf.desc = Best shelf level: {0}
+achievement.quests.name = Go-getter
+achievement.quests.desc = Quests completed: {0}
+achievement.eggs.name = Secret Hunter
+achievement.eggs.desc = Secrets found: {0}
+achievement.looks.name = Fashionista
+achievement.looks.desc = Looks collected: {0}
+achievement.decor.name = Designer
+achievement.decor.desc = Decorations placed: {0}
+achievement.prestiges.name = Again and Again
+achievement.prestiges.desc = Rebirths: {0}
+achievement.daily_gifts.name = Every Day
+achievement.daily_gifts.desc = Daily gifts: {0}
+achievement.play_hours.name = One of Us
+achievement.play_hours.desc = Hours played: {0}
+
+# Облики и оформление
+look.byte_classic = Classic Byte
+look.byte_shades = Byte in Shades
+look.byte_mint = Mint Byte
+look.byte_pink = Pink Byte
+look.byte_sky = Sky Byte
+look.byte_chef = Chef Byte
+look.byte_detective = Detective Byte
+look.byte_party = Party Byte
+look.byte_space = Space Byte
+look.byte_pirate = Pirate Byte
+look.byte_wizard = Wizard Byte
+look.byte_ninja = Ninja Byte
+look.byte_ice = Ice Byte
+look.byte_lava = Fire Byte
+look.byte_knight = Knight Byte
+look.byte_king = Royal Byte
+look.byte_golden = Golden Byte
+look.byte_winter = Holiday Byte
+look.byte_pumpkin = Halloween Byte
+look.byte_dragon = Dragon Byte
+look.byte_cyber = Cyberpunk Byte
+look.byte_galaxy = Galaxy Byte
+look.byte_neon = Neon Byte
+look.byte_crystal = Crystal Byte
+look.byte_ghost = Ghost Byte
+look.byte_rainbow = Rainbow Byte
+look.byte_mech = Clockwork Byte
+look.byte_holo = Holo Byte
+look.byte_retro = Retro Byte
+look.byte_vip = VIP Byte
+look.byte_ultimate = ULTIMATE Byte
+look.byte_void = Dark Matter Byte
+look.byte_legend = NOVA LEGEND Byte
+look.byte_secret = Secret Byte
+look.byte_nova_god = NOVA GOD Byte
+look.floor_standard = Standard Floor
+look.floor_wood = Wooden Floor
+look.floor_checker = Checkered Floor
+look.floor_candy = Candy Floor
+look.floor_marble = Marble Floor
+look.floor_neon = Neon Floor
+look.floor_stars = Starry Floor
+look.floor_gold = Golden Floor
+look.floor_void = Void Floor
+look.wall_standard = Standard Walls
+look.wall_brick = Brick Walls
+look.wall_mint = Mint Walls
+look.wall_night = Night Sky Walls
+look.wall_candy = Candy Walls
+look.wall_cyber = Cyberpunk Walls
+look.wall_gold = Gilded Walls
+look.wall_dragon = Dragon Walls
+look.wall_void = Void Walls
+look.light_standard = Standard Light
+look.light_warm = Warm Light
+look.light_moon = Moonlight
+look.light_neon = Neon Light
+look.light_disco = Disco
+look.light_fire = Fire Light
+look.light_void = Portal Light
+look.sign_standard = Standard Sign
+look.sign_neon = Neon Sign
+look.sign_special = Special Sign
+look.sign_vip = VIP Sign
+look.sign_holo = Holographic Sign
+look.sign_dragon = Dragon Sign
+look.sign_legend = NOVA LEGEND Sign
+look.checkout_standard = Standard Checkout
+look.checkout_special = Special Checkout
+look.checkout_violet = Violet Checkout
+look.checkout_golden = Golden Checkout
+look.checkout_legend = NOVA LEGEND Checkout
+look.shelves_standard = Standard Shelves
+look.shelves_special = Special Shelves
+look.shelves_neon = Neon Shelves
+look.shelves_space = Space Furniture
+look.shelves_golden = Golden Shelves
+look.shelves_robot = Robotic Shelves
+look.shelves_dragon = Dragon Furniture
+look.shelves_void = Void Furniture
+look.sale_standard = Standard Coins
+look.sale_hearts = Hearts on Sale
+look.sale_stars = Starry Sale
+look.sale_gold = Golden Rain
+look.sale_galaxy = Galaxy Animation
+look.sale_fire = Fire Sale Effect
+look.sale_void = Portal Effect
+look.frame_standard = Standard Frame
+look.frame_neon = Neon Frame
+look.frame_vip = Golden VIP Frame
+look.frame_galaxy = Galaxy Frame
+look.frame_nova_god = NOVA GOD Frame
+look.title_none = No Title
+look.title_legend = NOVA LEGEND
+look.title_vip = VIP
+look.title_monster_friend = Friend of Monsters
+look.title_battery = Battery King
+look.title_dragon_tamer = Dragon Tamer
+look.title_nova_god = NOVA GOD
+look.cart_standard = Standard Baskets
+look.cart_golden = Golden Baskets
+look.sticker_none = No Sticker
+look.sticker_nova = NOVA Sticker
+
+# Украшения
+decor.plant = Potted Cactus
+decor.bench_soft = Soft Bench
+decor.gumball = Gumball Machine
+decor.balloons = Bunch of Balloons
+decor.arcade = Arcade Machine
+decor.aquarium = Aquarium
+decor.jukebox = Jukebox
+decor.neon_flamingo = Neon Flamingo
+decor.fountain = Wishing Fountain
+decor.byte_statue = Byte Statue
+decor.robot_dog = Robo Dog
+decor.rocket = Rocket
+decor.crystals = Floating Crystals
+decor.dragon_egg = Dragon Egg
+decor.golden_cart = Golden Cart
+decor.nova_star = NOVA Star
+
+# Секреты
+egg.byte_shades.name = Sunglasses
+egg.byte_shades.hint = Byte loves attention. Tap him 10 times
+egg.byte_dance.name = Dance!
+egg.byte_dance.hint = What if you tap Byte 25 times?
+egg.byte_enough.name = “Boss, enough!”
+egg.byte_enough.hint = Byte is patient. Up to fifty taps
+egg.battery_robot.name = Big Charge
+egg.battery_robot.hint = Sell 1,000 batteries
+egg.one_product.name = All the Same
+egg.one_product.hint = Put one product on every shelf
+egg.secret_department.name = Secret Department
+egg.secret_department.hint = Build three neon shelves, the third display look
+egg.sold_404.name = Error 404
+egg.sold_404.hint = Sell 404 items. Someone will notice
+egg.ice_king.name = Ice King
+egg.ice_king.hint = Sell everything frozen: ice cream, lightning and ice pizza
+egg.all_customers.name = Full Collection
+egg.all_customers.hint = Meet all fifty guests
+egg.golden_store.name = All in Gold
+egg.golden_store.hint = Choose the golden checkout and golden shelves
+egg.violet_store.name = Byte's Favourite Colour
+egg.violet_store.hint = A violet checkout with violet shelves
+egg.hidden_button.name = Button Under the Till
+egg.hidden_button.hint = Something is blinking under the first checkout
+egg.ten_signs.name = Brightest Shop
+egg.ten_signs.hint = Sign, lighting and cosiness, all at level 10
+egg.storage_room.name = Secret Room
+egg.storage_room.hint = There is a door in the storage. Knock 15 times
+egg.space_cat.name = Kitty in a Spacesuit
+egg.space_cat.hint = Sometimes someone small hides in the street
+egg.three_dragons.name = Dragons in a Row
+egg.three_dragons.hint = Serve three dragons in a row
+egg.battery_store.name = Fully Charged
+egg.battery_store.hint = A shop that sells nothing but batteries
+egg.decor_combo.name = Sense of Style
+egg.decor_combo.hint = Place the Byte statue, crystals and a cactus
+egg.byte_mode.name = Secret Mode
+egg.byte_mode.hint = Press Byte and hold for five seconds
+egg.nova_dimension.name = Secret NOVA Dimension
+egg.nova_dimension.hint = Opens to the one who found all other secrets
+
+# Премиальный магазин
+store.vip_permanent.name = VIP STATUS
+store.vip_permanent.desc = Forever: coins ×1.5 and experience ×1.5, a crown, frame, sign, Byte look, golden effect and a VIP room
+store.double_money_permanent.name = DOUBLE MONEY
+store.double_money_permanent.desc = Forever: double coins from sales, automatic profit, offline income and events
+store.double_xp_permanent.name = DOUBLE XP
+store.double_xp_permanent.desc = Forever: double experience
+store.nova_ultimate_bundle.name = NOVA ULTIMATE BUNDLE
+store.nova_ultimate_bundle.desc = VIP, DOUBLE MONEY, DOUBLE XP and an exclusive Byte look, forever
+store.golden_checkout.name = Golden Checkout
+store.golden_checkout.desc = A look for all checkouts. Does not affect speed
+store.neon_furniture.name = Neon Furniture
+store.neon_furniture.desc = Neon shelves and a neon floor
+store.cyber_byte.name = Cyberpunk Byte
+store.cyber_byte.desc = A new Byte look with a visor
+store.galaxy_decoration.name = Galaxy Decoration
+store.galaxy_decoration.desc = A starry floor, night sky walls and space furniture
+store.vip_design.name = Premium Design
+store.vip_design.desc = A marble floor, gilded walls, warm light and a golden cart
+store.full_design.name = Full Design Set
+store.full_design.desc = All shop designs in one set
+store.crystals_100.name = Handful of Crystals
+store.crystals_100.desc = 100 crystals
+store.crystals_300.name = Pouch of Crystals
+store.crystals_300.desc = 300 crystals
+store.crystals_700.name = Chest of Crystals
+store.crystals_700.desc = 700 crystals
+store.crystals_1500.name = Mountain of Crystals
+store.crystals_1500.desc = 1,500 crystals
+
+# Наборы за кристаллы
+pack.neon = NEON PACK
+pack.galaxy = GALAXY PACK
+pack.golden_empire = GOLDEN EMPIRE
+pack.cyber_store = CYBER STORE
+pack.dragon = DRAGON COLLECTION
+pack.void = VOID COLLECTION
+pack.season_winter = Holiday Pack
+pack.season_festival = Halloween Pack
+pack.season_ocean = Summer Pack
+pack.season_dragon = Fire Pack
+pack.season_cyber = Cyberpunk Pack
+pack.season_galaxy = Space Pack
+pack.season_glitch = Glitch Pack

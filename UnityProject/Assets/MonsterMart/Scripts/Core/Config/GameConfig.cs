@@ -20,6 +20,14 @@ namespace MonsterMart.Core
         public ProgressConfig progress = new ProgressConfig();
         public TutorialConfig tutorial = new TutorialConfig();
         public SaveConfig save = new SaveConfig();
+        public StaffConfig staff = new StaffConfig();
+        public CareConfig care = new CareConfig();
+        public EventConfig events = new EventConfig();
+        public QuestConfig quests = new QuestConfig();
+        public PrestigeConfig prestige = new PrestigeConfig();
+        public OfflineConfig offline = new OfflineConfig();
+        public WorldConfig worlds = new WorldConfig();
+        public CollectionConfig collections = new CollectionConfig();
     }
 
     [Serializable]
@@ -82,6 +90,11 @@ namespace MonsterMart.Core
         public int firstVisitCrystals = 3;
         /// <summary>Через сколько секунд Байт сам подберёт монетку с пола.</summary>
         public float floorCoinLifetime = 20f;
+        /// <summary>Больше покупателей одновременно не бывает: иначе телефону тяжело.</summary>
+        public int maxCustomersLimit = 24;
+        public int maxCustomersWithParking = 36;
+        /// <summary>Во сколько раз чаще заходят гости, для которых этот мир родной.</summary>
+        public float homeWorldWeight = 3f;
     }
 
     [Serializable]
@@ -120,6 +133,8 @@ namespace MonsterMart.Core
             new ShelfSlotDefinition { cost = 250, requiredShopLevel = 2 },
             new ShelfSlotDefinition { cost = 4000, requiredShopLevel = 3 }
         };
+        /// <summary>Кассы. Первая есть с самого начала.</summary>
+        public List<CheckoutSlotDefinition> checkouts = new List<CheckoutSlotDefinition> { new CheckoutSlotDefinition() };
     }
 
     [Serializable]
@@ -154,12 +169,13 @@ namespace MonsterMart.Core
         public int xpMythicCustomer = 500;
         public int xpSecretCustomer = 1000;
         /// <summary>Монеты за новый уровень: столько секунд текущей прибыли…</summary>
-        public double levelRewardSeconds = 45;
+        public double levelRewardSeconds = 20;
         /// <summary>…но не меньше, чем этот минимум × уровень.</summary>
         public double levelRewardMinimum = 25;
         public int levelRewardCrystals = 2;
         /// <summary>Кристаллы на пятом уровне профиля.</summary>
         public int levelFiveCrystals = 25;
+        public int xpNewWorld = 2500;
     }
 
     [Serializable]
@@ -175,5 +191,117 @@ namespace MonsterMart.Core
     public sealed class SaveConfig
     {
         public float autosaveSeconds = 30f;
+    }
+
+    [Serializable]
+    public sealed class StaffConfig
+    {
+        /// <summary>Прибавка скорости ходьбы сотрудника за уровень.</summary>
+        public float speedPerLevel = 0.01f;
+        /// <summary>Полка, на которой осталось меньше этой доли, требует пополнения.</summary>
+        public float restockBelow = 0.7f;
+        /// <summary>Менеджер не тратит на закупки последние монеты: такую долю он оставляет игроку.</summary>
+        public float managerReserve = 0.1f;
+        /// <summary>Сколько вместимостей полки менеджер держит на складе.</summary>
+        public float managerTarget = 1f;
+        public float loadSeconds = 0.5f;
+        public float stockSeconds = 0.6f;
+    }
+
+    /// <summary>Чистота и поломки. Ничего не портит навсегда, просто требует внимания.</summary>
+    [Serializable]
+    public sealed class CareConfig
+    {
+        public int litterFromLevel = 3;
+        /// <summary>Вероятность, что покупатель обронит мусор, пока ходит по залу.</summary>
+        public float litterChance = 0.18f;
+        public int maxLitter = 10;
+        /// <summary>Насколько одна соринка снижает оценку.</summary>
+        public float litterPenalty = 0.03f;
+        /// <summary>Монеты за убранную соринку, секунд прибыли.</summary>
+        public double litterCoinSeconds = 1.5;
+        public int breakdownFromLevel = 8;
+        /// <summary>Среднее время работы кассы до поломки, секунды.</summary>
+        public float breakdownSeconds = 420f;
+        /// <summary>Скорость сломанной кассы (доля).</summary>
+        public float brokenSpeed = 0.35f;
+        public int repairTaps = 6;
+        public float repairSeconds = 4f;
+    }
+
+    [Serializable]
+    public sealed class EventConfig
+    {
+        public float firstDelay = 150f;
+        public float intervalMin = 170f;
+        public float intervalMax = 290f;
+        /// <summary>Во сколько раз чаще родное событие мира.</summary>
+        public float homeWeight = 3f;
+        public double goldenMinuteProfit = 2;
+        /// <summary>Покупка великана: столько секунд прибыли сверх цены всего товара.</summary>
+        public double giantSeconds = 60;
+        public double giantFinaleSeconds = 240;
+        public int crystalRainMax = 8;
+        public int crystalRainPerDay = 40;
+        public double goldenCustomerPay = 20;
+        public double portalPay = 3;
+        public double dragonPay = 3;
+        public double blackHolePay = 3;
+        public double reverseProfit = 1.5;
+    }
+
+    [Serializable]
+    public sealed class QuestConfig
+    {
+        public int dailyCount = 3;
+        public int weeklyCount = 4;
+        public int allDailyCrystals = 10;
+        public int allWeeklyCrystals = 40;
+    }
+
+    [Serializable]
+    public sealed class PrestigeConfig
+    {
+        /// <summary>С какого уровня магазина доступно перерождение.</summary>
+        public int requiredShopLevel = 25;
+        /// <summary>Ядра = coresScale × (lg(заработано) − coresFrom) ^ coresPower.</summary>
+        public double coresScale = 3;
+        public double coresFrom = 9;
+        public double coresPower = 1.25;
+        public int maxLevel = 50;
+        public double profitPerLevel = 0.15;
+        public double staffPerLevel = 0.04;
+        public double storagePerLevel = 0.1;
+        public double customersPerLevel = 0.04;
+        public double automationPerLevel = 0.05;
+    }
+
+    [Serializable]
+    public sealed class OfflineConfig
+    {
+        public double maxSeconds = 21600;
+        public double share = 0.25;
+        /// <summary>Отсутствие короче этого времени окном не отмечаем.</summary>
+        public double minSeconds = 60;
+    }
+
+    [Serializable]
+    public sealed class WorldConfig
+    {
+        /// <summary>Во сколько раз дороже продаются особые товары мира, пока магазин стоит в нём.</summary>
+        public double specialGoodsPrice = 1.5;
+        public int finaleCrystals = 100;
+        /// <summary>Постоянная прибавка к прибыли за каждый пройденный мир.</summary>
+        public double completedProfit = 0.1;
+    }
+
+    [Serializable]
+    public sealed class CollectionConfig
+    {
+        /// <summary>Сколько визитов нужно для каждой звезды карточки покупателя.</summary>
+        public int[] visitStars = { 1, 10, 40, 120, 300 };
+        public int[] visitCrystals = { 0, 3, 5, 10, 20 };
+        /// <summary>Прибавка к прибыли за полный набор одной редкости.</summary>
+        public double setProfit = 0.05;
     }
 }

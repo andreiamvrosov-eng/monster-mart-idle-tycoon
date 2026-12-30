@@ -69,6 +69,7 @@ namespace MonsterMart.Core
         private Vec2 _streetEnd;
         private Vec2 _lastPosition;
         private float _stuckTime;
+        private CheckoutStation _station;
 
         public readonly int Id;
         public readonly CustomerDefinition Def;
@@ -86,6 +87,16 @@ namespace MonsterMart.Core
         public float QueueWait { get; private set; }
         /// <summary>Покупатель из обучения: не теряет терпения и покупает заданное.</summary>
         public bool Scripted;
+        /// <summary>Пришёл вместе с другим покупателем: сам друзей не приводит.</summary>
+        public bool IsFriend;
+        /// <summary>Золотой покупатель из события: огромный бюджет.</summary>
+        public bool Golden;
+        /// <summary>Гость из портала или из награды.</summary>
+        public bool Special;
+        /// <summary>Во сколько раз щедрее обычного: редкость, событие, золото.</summary>
+        public double PayFactor { get { return Def.payFactor * _game.Events.PayFactor(this); } }
+        /// <summary>Касса, в очереди к которой стоит покупатель.</summary>
+        public CheckoutStation Station { get { return _station; } }
         public BigNumber Paid;
         public bool WasServed { get; private set; }
         public bool LeftAngry { get; private set; }
@@ -120,6 +131,7 @@ namespace MonsterMart.Core
                 float s = 1f - 0.5f * Math.Min(1f, QueueWait / Patience) - 0.2f * _missed - 0.12f * _refused;
                 if (_gotFavorite) s += 0.1f;
                 if (Basket.Count > 0 && _priceSum / Basket.Count < 0.9f) s += 0.05f;
+                s += _game.Customers.Mood;
                 return Math.Max(0f, Math.Min(1f, s));
             }
         }
@@ -177,6 +189,19 @@ namespace MonsterMart.Core
             _timer = 0f;
             SetState(CustomerState.Planning);
         }
+
+        internal void EnterFromPortal()
+        {
+            _timer = 0f;
+            _path.Clear();
+            _pathIndex = 0;
+            Facing = new Vec2(0f, -1f);
+            FromPortal = true;
+            SetState(CustomerState.Planning);
+        }
+
+        /// <summary>Появился из портала прямо в зале.</summary>
+        public bool FromPortal { get; private set; }
 
         private void StartShopping()
         {
@@ -343,6 +368,7 @@ namespace MonsterMart.Core
             }
 
             _game.Customers.NotifyPicked(this, _shelf, wish.Product);
+            if (wish.Taken == 1 && !Scripted) _game.Litter.MaybeDrop(Position);
             if (wish.Taken < wish.Quantity) return;
             wish.Done = true;
             NextWish();
@@ -367,32 +393,37 @@ namespace MonsterMart.Core
 
         private void GoToCheckout()
         {
-            _queueSlot = -1;
-            if (_game.Checkout.TryJoin(this))
-            {
-                SetState(CustomerState.InQueue);
-                return;
-            }
-
+            if (JoinQueue()) return;
             SetState(CustomerState.WaitingForQueue);
             _timer = 0f;
-            Vec2 tail = _game.Building.Layout.Queue[_game.Building.Layout.Queue.Count - 1];
-            Navigate(tail + new Vec2(-0.7f - 0.35f * (Id % 3), 0.35f * (Id % 2)));
+            Navigate(WaitingPointNear(_game.Checkouts.All[Id % _game.Checkouts.BuiltCount].Place));
+        }
+
+        private static Vec2 WaitingPointNear(CheckoutPlace place)
+        {
+            Vec2 tail = place.Queue[place.Queue.Count - 1];
+            return tail + Turns.Rotate(new Vec2(-0.7f, 0.2f), place.Turn);
+        }
+
+        private bool JoinQueue()
+        {
+            CheckoutStation station = _game.Checkouts.Choose(this);
+            if (station == null || !station.TryJoin(this)) return false;
+            _station = station;
+            _queueSlot = -1;
+            SetState(CustomerState.InQueue);
+            return true;
         }
 
         private void TickWaitingForQueue(float dt)
         {
             Walk(dt);
-            QueueWait += dt;
+            QueueWait += dt * _game.Customers.WaitFactor;
             _timer += dt;
             if (_timer >= 0.4f)
             {
                 _timer = 0f;
-                if (_game.Checkout.TryJoin(this))
-                {
-                    SetState(CustomerState.InQueue);
-                    return;
-                }
+                if (JoinQueue()) return;
             }
 
             CheckPatience(1f);
@@ -400,7 +431,7 @@ namespace MonsterMart.Core
 
         private void TickInQueue(float dt)
         {
-            int slot = _game.Checkout.IndexOf(this);
+            int slot = _station == null ? -1 : _station.IndexOf(this);
             if (slot < 0)
             {
                 GoToCheckout();
@@ -410,17 +441,17 @@ namespace MonsterMart.Core
             if (slot != _queueSlot)
             {
                 _queueSlot = slot;
-                Navigate(_game.Building.Layout.Queue[slot]);
+                Navigate(_station.Place.Queue[slot]);
             }
 
-            QueueWait += dt;
+            QueueWait += dt * _game.Customers.WaitFactor;
             if (Walk(dt))
             {
                 FaceQueueDirection(slot);
                 if (slot == 0)
                 {
                     SetState(CustomerState.AtCheckout);
-                    _game.Checkout.Arrived(this);
+                    _station.Arrived(this);
                     return;
                 }
             }
@@ -430,14 +461,14 @@ namespace MonsterMart.Core
 
         private void FaceQueueDirection(int slot)
         {
-            List<Vec2> queue = _game.Building.Layout.Queue;
-            Facing = slot == 0 ? new Vec2(0f, -1f) : (queue[slot - 1] - queue[slot]).Normalized;
+            List<Vec2> queue = _station.Place.Queue;
+            Facing = slot == 0 ? _station.Place.Facing * -1f : (queue[slot - 1] - queue[slot]).Normalized;
         }
 
         private void TickAtCheckout(float dt)
         {
             // Пока покупателя обслуживают, он ждёт спокойнее.
-            QueueWait += dt * 0.5f;
+            QueueWait += dt * 0.5f * _game.Customers.WaitFactor;
             CheckPatience(1.4f);
         }
 
@@ -447,12 +478,15 @@ namespace MonsterMart.Core
             React(CustomerReaction.LongQueue);
             LeftAngry = true;
             // Всё, за что покупатель ещё не заплатил, возвращается на склад.
-            int paid = State == CustomerState.AtCheckout ? _game.Checkout.ItemsScanned : 0;
+            int paid = ItemsPaid;
             for (int i = paid; i < Basket.Count; i++) _game.Inventory.Put(Basket[i].Product, 1);
-            _game.Checkout.Leave(this);
+            if (_station != null) _station.Leave(this);
             Basket.Clear();
             Leave();
         }
+
+        /// <summary>Сколько товаров из корзины уже оплачено.</summary>
+        public int ItemsPaid { get { return State == CustomerState.AtCheckout && _station != null ? _station.ItemsScanned : 0; } }
 
         internal void OnServed()
         {
@@ -469,13 +503,18 @@ namespace MonsterMart.Core
                 _game.FloorCoins.Drop(Position, Paid * Def.abilityPower);
             SetState(CustomerState.Leaving);
 
-            // Маршрут на улицу: через дверь и дальше по тротуару.
+            LeaveRoute();
+            _game.Customers.NotifyLeaving(this);
+        }
+
+        /// <summary>Маршрут на улицу: через дверь и дальше по тротуару.</summary>
+        private void LeaveRoute()
+        {
             ShopLayout layout = _game.Building.Layout;
             Navigate(layout.ExitInside);
             _path.Add(new Vec2(-0.9f, layout.DoorCenter - 0.3f));
             _path.Add(new Vec2(-1.5f, layout.DoorCenter + (_streetEnd.z > layout.DoorCenter ? 0.6f : -0.9f)));
             _path.Add(_streetEnd);
-            _game.Customers.NotifyLeaving(this);
         }
 
         // ---------- движение ----------
@@ -491,10 +530,52 @@ namespace MonsterMart.Core
             }
         }
 
+        /// <summary>Мебель переставили: идём к тем же целям, но по новым местам.</summary>
+        internal void Replan()
+        {
+            ShopLayout layout = _game.Building.Layout;
+            bool inside = Position.x > -0.2f;
+            if (inside && !_game.Building.Grid.IsWalkable(Position))
+            {
+                int cell = _game.Building.Grid.NearestWalkable(Position);
+                if (cell >= 0) Position = _game.Building.Grid.CenterOf(cell);
+            }
+            switch (State)
+            {
+                case CustomerState.Approaching:
+                    Navigate(_timer < 1f ? layout.DoorOutside : layout.EntryInside);
+                    break;
+                case CustomerState.WalkingToShelf:
+                    Navigate(_shelf.Place.Spots[_spot]);
+                    break;
+                case CustomerState.Browsing:
+                    SetState(CustomerState.WalkingToShelf);
+                    Navigate(_shelf.Place.Spots[_spot]);
+                    break;
+                case CustomerState.WaitingForSpot:
+                    Navigate(WaitingPointNear(_shelf));
+                    break;
+                case CustomerState.WaitingForQueue:
+                    Navigate(WaitingPointNear(_game.Checkouts.All[Id % _game.Checkouts.BuiltCount].Place));
+                    break;
+                case CustomerState.InQueue:
+                    _queueSlot = -1;
+                    break;
+                case CustomerState.AtCheckout:
+                    // Уже обслуживают: покупатель переезжает вместе с кассой.
+                    Position = _station.Place.Queue[0];
+                    FaceQueueDirection(0);
+                    break;
+                case CustomerState.Leaving:
+                    if (inside) LeaveRoute();
+                    break;
+            }
+        }
+
         /// <summary>Шаг по маршруту. Возвращает true, когда цель достигнута.</summary>
         private bool Walk(float dt)
         {
-            float step = Def.speed * SpeedFactor * dt;
+            float step = Def.speed * SpeedFactor * _game.Customers.WalkFactor * dt;
             while (_pathIndex < _path.Count)
             {
                 Vec2 delta = _path[_pathIndex] - Position;

@@ -21,10 +21,14 @@ namespace MonsterMart.Core
         public event Action<CustomerAI, ShelfState, ProductStock> Picked;
         /// <summary>Такого покупателя магазин видит впервые (второй параметр — подаренные кристаллы).</summary>
         public event Action<CustomerDefinition, int> Discovered;
+        /// <summary>Покупатель поглотил остаток полки: полка, штук, сколько заплатил.</summary>
+        public event Action<CustomerAI, ShelfState, int, BigNumber> Absorbed;
 
         public CustomerManager(GameSimulation game)
         {
             _game = game;
+            WalkFactor = 1f;
+            WaitFactor = 1f;
         }
 
         /// <summary>Обычный поток покупателей. Обучение временно его выключает.</summary>
@@ -41,8 +45,32 @@ namespace MonsterMart.Core
             {
                 if (MaxOverride > 0) return MaxOverride;
                 CustomerFlowConfig cfg = _game.Config.customers;
-                return cfg.maxCustomersBase + cfg.maxCustomersPerShopLevel * (_game.Building.ShopLevel - 1);
+                int byLevel = cfg.maxCustomersBase + cfg.maxCustomersPerShopLevel * (_game.Building.ShopLevel - 1);
+                int extra = (int)_game.Upgrades.Effect(UpgradeEffect.ExtraCustomers);
+                return Math.Min(Math.Min(byLevel, cfg.maxCustomersLimit) + extra, cfg.maxCustomersWithParking);
             }
+        }
+
+        /// <summary>Общее настроение: уют и вежливый администратор радуют, мусор огорчает.</summary>
+        public float Mood { get; private set; }
+        /// <summary>Скорость ходьбы покупателей.</summary>
+        public float WalkFactor { get; private set; }
+        /// <summary>Как быстро тает терпение: рядом со спокойным гостем — медленнее.</summary>
+        public float WaitFactor { get; private set; }
+
+        private void UpdateFactors()
+        {
+            Mood = (float)(_game.Upgrades.Effect(UpgradeEffect.Comfort) + _game.Decor.Comfort + _game.Employees.AdminBonus) - _game.Litter.Penalty;
+            float walk = (float)_game.Upgrades.Effect(UpgradeEffect.WalkSpeed) * _game.Events.WalkFactor, wait = 1f, haste = 1f;
+            for (int i = 0; i < _active.Count; i++)
+            {
+                CustomerAI c = _active[i];
+                if (c.State == CustomerState.Approaching || c.State == CustomerState.Leaving) continue;
+                if (c.Def.ability == CustomerAbility.CalmQueue) wait = Math.Min(wait, c.Def.abilityPower);
+                if (c.Def.ability == CustomerAbility.Haste) haste = Math.Max(haste, c.Def.abilityPower);
+            }
+            WalkFactor = walk * haste;
+            WaitFactor = wait;
         }
 
         public double FlowMultiplier
@@ -50,7 +78,7 @@ namespace MonsterMart.Core
             get
             {
                 double level = 1d + _game.Config.customers.flowPerShopLevel * (_game.Building.ShopLevel - 1);
-                return level * _game.Upgrades.Effect(UpgradeEffect.CustomerFlow);
+                return level * _game.Upgrades.Effect(UpgradeEffect.CustomerFlow) * _game.Events.FlowFactor;
             }
         }
 
@@ -73,14 +101,37 @@ namespace MonsterMart.Core
             {
                 CustomerAI c = _active[i];
                 if (!c.HasGoods) continue;
-                int from = c.State == CustomerState.AtCheckout ? _game.Checkout.ItemsScanned : 0;
-                for (int k = from; k < c.Basket.Count; k++) if (c.Basket[k].Product == product) n++;
+                for (int k = c.ItemsPaid; k < c.Basket.Count; k++) if (c.Basket[k].Product == product) n++;
             }
             return n;
         }
 
+        // ---------- приглашённые гости ----------
+
+        private readonly List<string> _invited = new List<string>();
+        private float _inviteTimer;
+
+        /// <summary>Гость, которого пообещала награда: он придёт в ближайшие секунды, даже если его уровень ещё не открыт.</summary>
+        public void Invite(string customerId)
+        {
+            if (_game.Database.Customer(customerId) != null) _invited.Add(customerId);
+        }
+
+        private void TickInvited(float dt)
+        {
+            if (_invited.Count == 0 || !AutoSpawn) return;
+            _inviteTimer -= dt;
+            if (_inviteTimer > 0f) return;
+            _inviteTimer = 4f;
+            CustomerAI guest = Spawn(_game.Database.Customer(_invited[0]), false);
+            guest.Special = true;
+            _invited.RemoveAt(0);
+        }
+
         internal void Tick(float dt)
         {
+            UpdateFactors();
+            TickInvited(dt);
             if (AutoSpawn)
             {
                 _spawnTimer -= dt;
@@ -112,12 +163,31 @@ namespace MonsterMart.Core
             for (int i = 0; i < all.Count; i++)
             {
                 bool open = all[i].requiredShopLevel <= _game.Building.ShopLevel;
-                float weight = open ? all[i].spawnWeight : 0f;
-                // Ещё не встреченный покупатель приходит охотнее: коллекция пополняется без долгого ожидания.
-                if (open && _game.Stats.Visits(all[i].id) == 0) weight *= 3f;
-                _weights.Add(weight);
+                _weights.Add(open ? WeightOf(all[i]) : 0f);
             }
 
+            int index = _game.Random.WeightedIndex(_weights);
+            return index < 0 ? null : Spawn(all[index], false);
+        }
+
+        private float WeightOf(CustomerDefinition def)
+        {
+            float weight = def.spawnWeight;
+            // Ещё не встреченный покупатель приходит охотнее: коллекция пополняется без долгого ожидания.
+            if (_game.Stats.Visits(def.id) == 0) weight *= 3f;
+            if (def.rarity >= Rarity.Rare) weight *= (float)_game.Upgrades.Effect(UpgradeEffect.RareGuests) * _game.Events.RareFactor;
+            if (def.world == _game.Worlds.Current) weight *= _game.Config.customers.homeWorldWeight;
+            if (_game.Seasons.IsGuest(def.id)) weight *= 2.5f;
+            return weight * _game.Events.WeightFactor(def);
+        }
+
+        /// <summary>Случайный открытый покупатель указанной редкости или null.</summary>
+        public CustomerAI SpawnOf(Rarity rarity)
+        {
+            List<CustomerDefinition> all = _game.Database.customers;
+            _weights.Clear();
+            for (int i = 0; i < all.Count; i++)
+                _weights.Add(all[i].rarity == rarity && all[i].requiredShopLevel <= _game.Building.ShopLevel ? all[i].spawnWeight : 0f);
             int index = _game.Random.WeightedIndex(_weights);
             return index < 0 ? null : Spawn(all[index], false);
         }
@@ -136,6 +206,18 @@ namespace MonsterMart.Core
             return customer;
         }
 
+        /// <summary>Гость появляется прямо в зале — из портала.</summary>
+        internal CustomerAI SpawnInside(CustomerDefinition def, Vec2 position)
+        {
+            List<Vec2> points = _game.Building.Layout.SpawnPoints;
+            var customer = new CustomerAI(_game, _nextId++, def, position, points[_game.Random.Range(0, points.Count)]);
+            _active.Add(customer);
+            customer.EnterFromPortal();
+            if (Spawned != null) Spawned(customer);
+            NotifyEntered(customer);
+            return customer;
+        }
+
         /// <summary>Составить список покупок из товаров, которые есть на полках магазина.</summary>
         internal void BuildWishes(CustomerAI customer)
         {
@@ -151,6 +233,10 @@ namespace MonsterMart.Core
             double extra = _game.Upgrades.Effect(UpgradeEffect.ExtraItemChance);
             amount += (int)Math.Floor(extra);
             if (random.Chance((float)(extra - Math.Floor(extra)))) amount++;
+            float basket = _game.Events.BasketFactor;
+            if (customer.Def.ability == CustomerAbility.BigBasket) basket *= customer.Def.abilityPower;
+            if (customer.Golden) basket *= 2f;
+            amount = Math.Max(1, (int)Math.Round(amount * basket));
 
             for (int n = 0; n < amount; n++)
             {
@@ -222,6 +308,13 @@ namespace MonsterMart.Core
         internal void Clear()
         {
             _active.Clear();
+            _invited.Clear();
+        }
+
+        /// <summary>Мебель переставили — все идут по новым маршрутам.</summary>
+        internal void Replan()
+        {
+            for (int i = 0; i < _active.Count; i++) _active[i].Replan();
         }
 
         internal void NotifyEntered(CustomerAI c)
@@ -231,12 +324,19 @@ namespace MonsterMart.Core
                 int crystals = _game.Config.customers.firstVisitCrystals;
                 if (_game.Rewards.TryRegister("customer_first_" + c.Def.id)) _game.Wallet.AddCrystals(crystals);
                 else crystals = 0;
+                _game.Stats.Count(Metric.GuestsMet, 1);
                 if (Discovered != null) Discovered(c.Def, crystals);
             }
 
             int xp = RarityXp(c.Def.rarity);
             if (xp > 0) _game.Experience.Add(xp, "rare_customer");
+            if (c.Def.rarity >= Rarity.Rare) _game.Stats.Count(Metric.RareGuests, 1);
+            if (c.Def.rarity == Rarity.Legendary) _game.Stats.Count(Metric.LegendaryGuests, 1);
+            if (c.Def.rarity == Rarity.Mythic) _game.Stats.Count(Metric.MythicGuests, 1);
+            if (c.Def.rarity == Rarity.Secret) _game.Stats.Count(Metric.SecretGuests, 1);
+            _game.Collections.OnVisit(c.Def);
             if (Entered != null) Entered(c);
+            CustomerAbilities.OnEntered(_game, c);
         }
 
         private int RarityXp(Rarity rarity)
@@ -256,5 +356,6 @@ namespace MonsterMart.Core
         internal void NotifyLeaving(CustomerAI c) { if (Leaving != null) Leaving(c); }
         internal void NotifyReaction(CustomerAI c, CustomerReaction r) { if (Reacted != null) Reacted(c, r); }
         internal void NotifyPicked(CustomerAI c, ShelfState s, ProductStock p) { if (Picked != null) Picked(c, s, p); }
+        internal void NotifyAbsorbed(CustomerAI c, ShelfState s, int units, BigNumber paid) { if (Absorbed != null) Absorbed(c, s, units, paid); }
     }
 }

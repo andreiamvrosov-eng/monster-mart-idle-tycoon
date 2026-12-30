@@ -8,10 +8,10 @@ namespace MonsterMart.Core
         private const int WindowSeconds = 60;
 
         private readonly GameSimulation _game;
-        private readonly BigNumber[] _buckets = new BigNumber[WindowSeconds];
-        private int _bucket;
-        private double _bucketTime;
-        private int _filled = 1;
+        private readonly RateMeter _profit = new RateMeter(WindowSeconds, 1d);
+        // Прибыль кассиров без участия игрока: по ней считается доход за время отсутствия.
+        private readonly RateMeter _automated = new RateMeter(WindowSeconds, 5d);
+        private readonly RateMeter _automatedItems = new RateMeter(WindowSeconds, 5d);
 
         public EconomyManager(GameSimulation game)
         {
@@ -33,7 +33,11 @@ namespace MonsterMart.Core
         /// <summary>Цена одной штуки на полке с учётом наценки игрока и уровня полки.</summary>
         public BigNumber ShelfPrice(ProductStock product, int shelfLevel)
         {
-            return BigNumber.FromDouble(product.Def.sellPrice) * product.PriceFactor * ShelfQuality(shelfLevel);
+            double factor = product.PriceFactor * ShelfQuality(shelfLevel) * _game.Upgrades.Effect(UpgradeEffect.ProductPrice) *
+                            _game.Employees.ScienceBonus;
+            // В родном гараже цены обычные: надбавка — это награда за переезд в новые миры.
+            if (product.Def.world == _game.Worlds.Current && product.Def.world > 1) factor *= _game.Config.worlds.specialGoodsPrice;
+            return BigNumber.FromDouble(product.Def.sellPrice) * factor;
         }
 
         /// <summary>Спрос относительно обычной цены: 1 — обычный, меньше 1 — дорого, больше — выгодно.</summary>
@@ -50,53 +54,124 @@ namespace MonsterMart.Core
             return 1d / (1d + Math.Exp(Pricing.toleranceSteepness * (relative - Pricing.toleranceMiddle)));
         }
 
-        /// <summary>Полный денежный множитель для продажи: постоянные бонусы, TURBO и (для ручных продаж) комбо.</summary>
+        /// <summary>Полный денежный множитель для продажи: постоянные бонусы, событие, TURBO и (для ручных продаж) комбо.</summary>
         public double SaleMultiplier(bool manual)
         {
-            double m = _game.Multipliers.Total(BonusKind.Money) * _game.Combo.TurboProfit;
+            double m = _game.Multipliers.Total(BonusKind.Money) * _game.Combo.TurboProfit * _game.Events.ProfitFactor;
             return manual ? m * _game.Combo.Multiplier : m;
         }
 
         /// <summary>Чистая прибыль в секунду, усреднённая за последнюю минуту.</summary>
-        public BigNumber ProfitPerSecond
+        public BigNumber ProfitPerSecond { get { return _profit.PerSecond; } }
+
+        /// <summary>Прибыль, которую магазин приносит сам, без множителей, комбо и TURBO.</summary>
+        public BigNumber AutomatedPerSecond { get { return _automated.PerSecond; } }
+
+        /// <summary>Сколько товаров в секунду продают кассиры.</summary>
+        public double AutomatedItemsPerSecond { get { return _automatedItems.PerSecond.ToDouble(); } }
+
+        /// <summary>Стоимость указанного числа секунд прибыли, но не меньше минимума.</summary>
+        public BigNumber SecondsOfProfit(double seconds, double minimum)
         {
-            get
-            {
-                BigNumber sum = BigNumber.Zero;
-                for (int i = 0; i < WindowSeconds; i++) sum += _buckets[i];
-                return sum.IsNegative ? BigNumber.Zero : sum / Math.Max(10, _filled);
-            }
+            return BigNumber.Max(ProfitPerSecond * seconds, BigNumber.FromDouble(minimum)).Round();
         }
 
-        public void RegisterProfit(BigNumber netProfit)
+        /// <summary>Доход: деньги игроку, статистика и расчёт прибыли в секунду.</summary>
+        internal void Earn(BigNumber income, BigNumber net, bool automated)
         {
-            _buckets[_bucket] += netProfit;
+            if (!income.IsPositive) return;
+            _game.Wallet.AddCoins(income);
+            _game.Stats.AddEarned(income);
+            _profit.Add(net);
         }
+
+        /// <summary>Продажа кассиром в обычных условиях: чистая прибыль без множителей.</summary>
+        internal void RegisterAutomated(BigNumber net)
+        {
+            _automated.Add(net);
+            _automatedItems.Add(1d);
+        }
+
+        public void RegisterProfit(BigNumber netProfit) { _profit.Add(netProfit); }
 
         public void Tick(float dt)
         {
-            _bucketTime += dt;
-            while (_bucketTime >= 1d)
-            {
-                _bucketTime -= 1d;
-                _bucket = (_bucket + 1) % WindowSeconds;
-                _buckets[_bucket] = BigNumber.Zero;
-                if (_filled < WindowSeconds) _filled++;
-            }
+            _profit.Tick(dt);
+            _automated.Tick(dt);
+            _automatedItems.Tick(dt);
+            BigNumber now = _profit.PerSecond;
+            if (now > _game.Stats.BestProfit) _game.Stats.BestProfit = now;
+        }
+
+        internal void Reset()
+        {
+            _profit.Fill(BigNumber.Zero);
+            _automated.Fill(BigNumber.Zero);
+            _automatedItems.Fill(BigNumber.Zero);
         }
 
         /// <summary>Последняя измеренная прибыль нужна после загрузки, чтобы счётчик не начинался с нуля.</summary>
         public JsonNode Save()
         {
-            return JsonNode.Object().Set("profitPerSecond", ProfitPerSecond);
+            return JsonNode.Object().Set("profitPerSecond", Rounded(ProfitPerSecond)).Set("automated", Rounded(AutomatedPerSecond))
+                .Set("automatedItems", Math.Round(AutomatedItemsPerSecond, 6));
         }
+
+        /// <summary>Девять знаков после запятой: иначе после загрузки последняя цифра среднего может отличаться.</summary>
+        private static BigNumber Rounded(BigNumber v) { return new BigNumber(Math.Round(v.Mantissa, 9), v.Exponent); }
 
         public void Load(JsonNode n)
         {
-            BigNumber pps = n["profitPerSecond"].AsBig();
-            if (pps.IsNegative) pps = BigNumber.Zero;
-            for (int i = 0; i < WindowSeconds; i++) _buckets[i] = pps;
-            _filled = WindowSeconds;
+            _profit.Fill(n["profitPerSecond"].AsBig());
+            _automated.Fill(n["automated"].AsBig());
+            _automatedItems.Fill(BigNumber.FromDouble(Math.Max(0d, n["automatedItems"].AsDouble())));
+        }
+    }
+
+    /// <summary>Среднее значение в секунду за последние N отрезков времени.</summary>
+    public sealed class RateMeter
+    {
+        private readonly BigNumber[] _buckets;
+        private readonly double _length;
+        private int _index;
+        private double _time;
+        private int _filled = 1;
+
+        public RateMeter(int buckets, double secondsPerBucket)
+        {
+            _buckets = new BigNumber[buckets];
+            _length = secondsPerBucket;
+        }
+
+        public void Add(BigNumber amount) { _buckets[_index] += amount; }
+
+        public BigNumber PerSecond
+        {
+            get
+            {
+                BigNumber sum = BigNumber.Zero;
+                for (int i = 0; i < _buckets.Length; i++) sum += _buckets[i];
+                return sum.IsNegative ? BigNumber.Zero : sum / Math.Max(10d, _filled * _length);
+            }
+        }
+
+        public void Tick(float dt)
+        {
+            _time += dt;
+            while (_time >= _length)
+            {
+                _time -= _length;
+                _index = (_index + 1) % _buckets.Length;
+                _buckets[_index] = BigNumber.Zero;
+                if (_filled < _buckets.Length) _filled++;
+            }
+        }
+
+        public void Fill(BigNumber perSecond)
+        {
+            if (perSecond.IsNegative) perSecond = BigNumber.Zero;
+            for (int i = 0; i < _buckets.Length; i++) _buckets[i] = perSecond * _length;
+            _filled = _buckets.Length;
         }
     }
 }

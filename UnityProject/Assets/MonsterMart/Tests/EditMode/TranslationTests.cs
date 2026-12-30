@@ -48,6 +48,7 @@ namespace MonsterMart.Tests
                 foreach (Match m in pattern.Matches(File.ReadAllText(file)))
                 {
                     string key = m.Groups[1].Value;
+                    if (key.EndsWith(".")) continue; // начало ключа, к которому код добавляет имя: такие ключи перечислены ниже
                     string[] forms;
                     if (Families.TryGetValue(key, out forms)) foreach (string f in forms) keys.Add(key + "." + f);
                     else keys.Add(key);
@@ -62,6 +63,18 @@ namespace MonsterMart.Tests
             foreach (EmployeeDefinition d in db.employees) { keys.Add(d.NameKey); keys.Add(d.DescriptionKey); }
             foreach (UpgradeDefinition d in db.upgrades) { keys.Add(d.NameKey); keys.Add(d.DescriptionKey); }
             foreach (RankDefinition d in db.ranks) keys.Add(d.NameKey);
+            foreach (ShopLevelDefinition d in db.shopLevels) if (!string.IsNullOrEmpty(d.titleKey)) keys.Add(d.titleKey);
+            foreach (WorldDefinition d in db.worlds) { keys.Add(d.NameKey); keys.Add(d.DescriptionKey); }
+            foreach (EventDefinition d in db.events) { keys.Add(d.NameKey); keys.Add(d.DescriptionKey); }
+            foreach (AchievementDefinition d in db.achievements) { keys.Add(d.NameKey); keys.Add(d.DescriptionKey); }
+            foreach (QuestDefinition d in db.quests) keys.Add("quest." + d.metric);
+            foreach (CosmeticDefinition d in db.cosmetics) keys.Add(d.NameKey);
+            foreach (DecorDefinition d in db.decor) keys.Add(d.NameKey);
+            foreach (SeasonDefinition d in db.seasons) keys.Add(d.NameKey);
+            foreach (EggDefinition d in db.eggs) { keys.Add(d.NameKey); keys.Add(d.HintKey); }
+            foreach (StoreItemDefinition d in db.store) { keys.Add(d.NameKey); keys.Add(d.DescriptionKey); }
+            foreach (PackDefinition d in db.packs) keys.Add(d.NameKey);
+            foreach (PrestigeUpgradeDefinition d in db.prestige) keys.Add(d.NameKey);
             return keys;
         }
 

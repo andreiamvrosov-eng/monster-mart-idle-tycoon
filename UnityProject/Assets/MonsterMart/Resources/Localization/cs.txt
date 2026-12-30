@@ -1,7 +1,8 @@
-# MONSTER MART — čeština.
-# Formát: klíč = text. {0}, {1} doplní hra. \n začíná nový řádek.
+# MONSTER MART — чешский язык.
+# Файл собран из таблиц Tools/Texts — правьте их, а не его: python3 Tools/Texts/build.py
+# {0}, {1} — подставляемые значения. \n — новая строка. <coin>, <crystal>, <box> — иконки, <#RRGGBB>текст</> — цвет.
 
-# Záložky a hlavní obrazovka
+# Вкладки и главный экран
 ui.tab.goods = Zboží
 ui.tab.upgrades = Vylepšení
 ui.tab.staff = Personál
@@ -20,7 +21,7 @@ ui.tip = spropitné +{0}$
 ui.skip = Přeskočit
 ui.photo_hint = Klepni na obrazovku a vrátíš se
 
-# Společné
+# Общие подписи
 ui.cancel = Zrušit
 ui.great = Paráda!
 ui.max = MAX
@@ -37,7 +38,7 @@ ui.value.units = {0} ks
 ui.value.seconds = {0} s
 ui.value.per_second = {0} ks/s
 
-# Zboží
+# Товары
 ui.goods.title = Zboží a sklad
 ui.goods.storage = Sklad: {0} / {1}
 ui.goods.storage_way = Sklad: {0} / {1}, na cestě {2}
@@ -52,19 +53,19 @@ ui.demand.normal = Běžná poptávka
 ui.demand.low = Poptávka klesá
 ui.demand.none = Skoro nikdo nekupuje
 
-# Vylepšení
+# Улучшения
 ui.upgrades.title = Vylepšení
 ui.shelf_of = Regál: {0}
 ui.effect.price = Cena zboží
 
-# Regál
+# Полка
 ui.shelf.title = Regál
 ui.shelf.fill = Doplnit
 ui.shelf.is_full = Regál je už plný
 ui.shelf.no_stock = Tohle zboží ve skladu není
 ui.shelf.choose = Co prodávat v tomto regálu
 
-# Personál
+# Сотрудники
 ui.staff.title = Tým a hosté
 ui.staff.hire = Najmout
 ui.staff.hired = Je v týmu! Pokladna teď pracuje sama.
@@ -77,7 +78,7 @@ ui.visits.one = {0} návštěva
 ui.visits.few = {0} návštěvy
 ui.visits.many = {0} návštěv
 
-# Stavba
+# Стройка
 ui.build.title = Stavba
 ui.build.now = Teď: úroveň {0} — {1}
 ui.build.next = Úroveň {0} — {1}
@@ -89,7 +90,7 @@ ui.build.shelf = Regál {0}
 ui.build.sells = Prodává: {0}
 ui.build.free_place = Volné místo — můžeš stavět
 
-# Oslavy
+# Праздничные окна
 ui.rank_title = Nová hodnost!
 ui.rank_text = Úroveň {0}. Mluví o tobě celá čtvrť!
 ui.shop_title = Obchod roste!
@@ -102,7 +103,7 @@ ui.new_place = Nové místo
 ui.new_upgrades = Vylepšení
 ui.new_guest_toast = Nový host: {0}!
 
-# Profil
+# Профиль
 ui.profile.title = Profil
 ui.profile.next_rank = Další hodnost: {0}, od úrovně {1}
 ui.profile.top_rank = Výš už jsou jen hvězdy!
@@ -115,7 +116,7 @@ ui.stat.combo = Nejlepší série
 ui.stat.turbo = Spuštění TURBO
 ui.stat.lost = Odešli bez nákupu
 
-# Nastavení
+# Настройки
 ui.set.title = Nastavení
 ui.set.audio = Zvuk
 ui.set.master = Celková hlasitost
@@ -152,7 +153,7 @@ ui.set.about_text = NOVA Games. Small Studio. Big Worlds.\nHra funguje bez inter
 ui.set.privacy = Ochrana údajů
 ui.set.open = Otevřít
 
-# Smazání a konec
+# Сброс и выход
 ui.reset.title = Smazat postup?
 ui.reset.text = Přijdeš o všechno: úroveň {0}, mince ({1}), krystaly ({2}), regály, vylepšení i personál. Nejde to vrátit.
 ui.reset.continue = Pokračovat
@@ -163,13 +164,13 @@ ui.quit.title = Už odcházíš?
 ui.quit.text = Postup se uloží. Byte na obchod dohlédne.
 ui.quit.yes = Odejít
 
-# Ukládání
+# Сохранения
 ui.save.restored = Postup obnoven
 ui.save.restored_text = Hlavní soubor byl poškozený, hra použila zálohu.
 ui.save.corrupted = Uložená hra je poškozená
 ui.save.corrupted_text = Začala nová hra. Staré soubory zůstaly ve složce hry.
 
-# Výuka
+# Обучение
 tutorial.step = KROK {0} Z {1}
 tutorial.stock = Klepni na prázdný regál a vylož želé mozečky
 tutorial.serve = Klepej na velké zelené tlačítko a markuj zboží
@@ -178,7 +179,7 @@ tutorial.combo = Klepej rychle: 5 klepnutí po sobě je kombo!
 tutorial.hire = Otevři Personál a najmi pokladní Oktávii
 tutorial.earn = Vydělej {0} mincí a najmi pokladní
 
-# Byte: výuka
+# Байт: обучение
 byte.intro = Šéfe, myslím, že máme otevřeno!
 byte.tutorial.stock = Rychle! Náš první zákazník!
 byte.tutorial.serve = Už to nese! Pokladno, připrav se!
@@ -191,7 +192,7 @@ byte.remind.checkout = Zákazník čeká! Klepni na zelené tlačítko.
 byte.remind.upgrade = Ta zlatá šipka. Přímo nad regálem!
 byte.remind.staff = Mrkni do Personálu, šéfe!
 
-# Byte: události
+# Байт: события
 byte.hello = Dobrý večer, šéfe! Máme otevřeno!
 byte.back = Hlídal jsem obchod, když jsi tu nebyl.
 byte.woke = Co? Kdo? Já nespal! Zkoušel jsem polštář.
@@ -208,7 +209,7 @@ byte.hired = Osm chapadel a ani jedna přestávka!
 byte.emergency = Došly mince? Našel jsem záložní krabici. Neptej se kde.
 byte.angry = Někdo odešel naštvaný… Přidáme, šéfe!
 
-# Byte: povídání
+# Байт: болтовня
 byte.poke.1 = Chi chi! To lechtá!
 byte.poke.2 = Všechno vidím, šéfe…
 byte.poke.3 = Ještě jednou a začnu za to brát mince!
@@ -224,7 +225,7 @@ byte.idle.6 = Sto klepnutí a naskočí TURBO. Počítal jsem to!
 byte.idle.7 = V noci je obchod nejhezčí. Proto je u nás pořád noc.
 byte.idle.8 = Kameru posuneš prstem, přiblížíš dvěma. Detaily miluju!
 
-# Zboží
+# Товары
 product.jelly_brains.name = Želé mozečky
 product.jelly_brains.desc = Višňové želé ve tvaru mozku. Myslí jen na to, až ho sníš.
 product.space_soda.name = Vesmírná limonáda
@@ -236,28 +237,23 @@ product.moon_cookies.desc = S pravými krátery a hvězdnou drobenkou.
 product.batteries.name = Baterky
 product.batteries.desc = Pro roboty je to dezert.
 
-# Zákazníci
+# Покупатели
 customer.zombie.name = Zombík
 customer.zombie.desc = Chodí pomalu, jí hodně, usmívá se od ucha k uchu.
-customer.zombie.ability = Oblíbeného zboží bere dvakrát víc
 customer.skeleton.name = Kostlivec
 customer.skeleton.desc = Pořád spěchá: na čekání nemá žaludek.
-customer.skeleton.ability = Za rychlou obsluhu dává štědré spropitné
 customer.slime.name = Sliz
 customer.slime.desc = Měkká povaha. A všechno ostatní taky.
-customer.slime.ability = Trousí na zem lepkavé mince — sbírej je!
 customer.little_ghost.name = Malý duch
 customer.little_ghost.desc = Když řekneš „baf“, lekne se sám.
-customer.little_ghost.ability = Občas daruje krystal
 customer.robot.name = Robot
 customer.robot.desc = Přišel pro baterky. A pro přátelství.
-customer.robot.ability = Pomáhá markovat své zboží
 
-# Personál
+# Сотрудники
 employee.octavia.name = Oktávie
 employee.octavia.desc = Osm chapadel, nula chyb. Markuje sama, zatímco ty buduješ impérium.
 
-# Vybavení
+# Оборудование
 upgrade.checkout.name = Pokladna
 upgrade.checkout.desc = Pokladní pracuje rychleji
 upgrade.tap_power.name = Síla klepnutí
@@ -277,12 +273,12 @@ upgrade.combo.desc = Série vydělají víc mincí
 upgrade.turbo.name = Náboj TURBO
 upgrade.turbo.desc = TURBO trvá déle
 
-# Etapy obchodu
+# Этапы магазина
 shop.stage.garage = Opuštěná garáž
 shop.stage.small_store = Malý krámek
 shop.stage.night_kiosk = Noční stánek
 
-# Hodnosti
+# Ранги
 rank.novice = Nováček
 rank.seller = Prodavač
 rank.entrepreneur = Podnikatel
@@ -297,7 +293,7 @@ rank.legend = Legenda
 rank.galaxy_lord = Pán galaxie
 rank.nova_god = Bůh NOVA
 
-# Zásady ochrany osobních údajů. Ze stejných řádků vzniká i stránka pro Google Play: Tools/Store/privacy.py
+# Политика конфиденциальности. Из этих же строк собирается страница для Google Play: Tools/Store/privacy.py
 privacy.title = Zásady ochrany osobních údajů
 privacy.date = Platí od 30. prosince 2026
 privacy.1.head = Stručně
@@ -318,3 +314,656 @@ privacy.8.head = Změny
 privacy.8.text = Pokud ve hře přibudou nákupy, reklamy nebo online funkce, nejdřív upravíme tento text a datum nahoře.
 privacy.9.head = Dotazy
 privacy.9.text = Napište nám. E-mail najdete na stránce hry v Google Play, v kontaktech na vývojáře.
+
+# Товары
+product.robo_donuts.name = Robotické koblihy
+product.robo_donuts.desc = Kutálejí se do pusy samy. Poleva na ložiskách.
+product.fire_candy.name = Ohnivé bonbony
+product.fire_candy.desc = Tak pálivé, že obal nepotřebují: už shořel.
+product.crystal_water.name = Křišťálová voda
+product.crystal_water.desc = Čistá, studená a trochu cinká.
+product.ice_pizza.name = Ledová pizza
+product.ice_pizza.desc = Neohřívat! Urazí se a roztaje.
+product.magic_cheese.name = Kouzelný sýr
+product.magic_cheese.desc = Díry vedou do jiných sýrů.
+product.glow_apples.name = Svítící jablka
+product.glow_apples.desc = Svačina a noční lampička v jednom.
+product.fog_can.name = Plechovka mlhy
+product.fog_can.desc = Otevři a pokoj bude hned tajemnější.
+product.dimension_chocolate.name = Mezidimenzionální čokoláda
+product.dimension_chocolate.desc = Půlka tabulky je tady, půlka někde jinde.
+product.magnet_flakes.name = Magnetické lupínky
+product.magnet_flakes.desc = Snídaně, která se drží lžíce.
+product.galaxy_lemonade.name = Galaktická limonáda
+product.galaxy_lemonade.desc = V každém doušku miliarda hvězdiček.
+product.rainbow_jelly.name = Duhové želé
+product.rainbow_jelly.desc = Sedm příchutí a všechny se třesou.
+product.dragon_chips.name = Dračí chipsy
+product.dragon_chips.desc = Křupou hlasitěji, než řvou.
+product.quantum_coffee.name = Kvantová káva
+product.quantum_coffee.desc = Už jsi ji vypil a ještě nevypil.
+product.star_pasta.name = Hvězdné těstoviny
+product.star_pasta.desc = Vařit sedm minut nebo milion let.
+product.invisible_burger.name = Neviditelný burger
+product.invisible_burger.desc = Určitě je v krabičce. Čestné slovo.
+product.energy_cubes.name = Energetické kostky
+product.energy_cubes.desc = Jedna kostka a schody běží samy.
+product.plasma_tea.name = Plazmový čaj
+product.plasma_tea.desc = Zalévá se bleskem, pije se opatrně.
+product.mech_nuts.name = Mechanické oříšky
+product.mech_nuts.desc = Louskat klíčem číslo dvanáct.
+product.cloud_candy.name = Obláčková vata
+product.cloud_candy.desc = Skutečný obláček. Neplést s deštěm.
+product.magic_mushrooms.name = Kouzelné houby
+product.magic_mushrooms.desc = Zpívají, když je krájíš do polévky.
+product.diamond_candy.name = Diamantové bonbony
+product.diamond_candy.desc = Nejtvrdší bonbony na světě. Pozor na zuby!
+product.golden_pizza.name = Zlatá pizza
+product.golden_pizza.desc = 24 karátů a dvojitý sýr.
+product.space_noodles.name = Vesmírné nudle
+product.space_noodles.desc = Jediná nudle dlouhá až na Měsíc.
+product.unicorn_milk.name = Jednorožčí mléko
+product.unicorn_milk.desc = Nechává duhové kníry.
+product.volcano_soup.name = Sopečná polévka
+product.volcano_soup.desc = Podává se s erupcí.
+product.antigravity_juice.name = Antigravitační džus
+product.antigravity_juice.desc = Nalévat do sklenice dnem vzhůru.
+product.glow_bananas.name = Svítící banány
+product.glow_bananas.desc = Maják pro hladové.
+product.frozen_lightning.name = Zmrzlý blesk
+product.frozen_lightning.desc = Hrom se prodává zvlášť.
+product.time_caramel.name = Karamel času
+product.time_caramel.desc = Rozplynul se v puse už včera.
+product.nano_cookies.name = Nano sušenky
+product.nano_cookies.desc = V balení tři miliardy kusů. Počítali jsme!
+product.rainbow_water.name = Duhová voda
+product.rainbow_water.desc = Sbíraná hned po dešti.
+product.martian_potato.name = Marťanské brambory
+product.martian_potato.desc = Vyrostly v rudé hlíně a jsou na to hrdé.
+product.crystal_watermelon.name = Křišťálový meloun
+product.crystal_watermelon.desc = Pecky se dají nosit jako náušnice.
+product.portal_gum.name = Portálová žvýkačka
+product.portal_gum.desc = Nafoukni bublinu a vystup na druhé straně.
+product.electric_chocolate.name = Elektrická čokoláda
+product.electric_chocolate.desc = Povzbudí. Vlasy taky.
+product.flying_cake.name = Létající dort
+product.flying_cake.desc = Nejdřív ho chyť, pak sfoukni svíčky.
+product.invisible_soda.name = Neviditelná limonáda
+product.invisible_soda.desc = Je slyšet, ale není vidět.
+product.infinity_donut.name = Kobliha nekonečna
+product.infinity_donut.desc = Nikdy nekončí. Zkoušeli jsme to týden.
+product.lucky_cookies.name = Sušenky štěstí
+product.lucky_cookies.desc = Uvnitř je lístek: „Kup si ještě jednu“.
+product.mini_planet.name = Miniaturní planeta
+product.mini_planet.desc = S maličkými moři a jedním maličkým obchodem.
+product.golden_batteries.name = Zlaté baterie
+product.golden_batteries.desc = Nabíjejí roboty dobrou náladou.
+product.star_heart.name = Srdce hvězdy
+product.star_heart.desc = Teplé. Tluče jednou za tisíc let.
+product.void_energy.name = Energie prázdnoty
+product.void_energy.desc = V plechovce nic není, a to je hodně.
+product.galaxy_jar.name = Galaxie ve sklenici
+product.galaxy_jar.desc = Netřepat: někdo tam bydlí.
+product.infinity_crystal.name = Krystal nekonečna
+product.infinity_crystal.desc = Nejcennější zboží ve všech dimenzích.
+
+# Покупатели
+customer.goblin.name = Goblin
+customer.goblin.desc = Smlouvá i s cenovkou.
+customer.mushroom_man.name = Houbový mužíček
+customer.mushroom_man.desc = Nikam nespěchá. Vyrostl na pařezu.
+customer.bat.name = Netopýr
+customer.bat.desc = Slevy vidí ušima.
+customer.stone_monster.name = Kamenné monstrum
+customer.stone_monster.desc = Umí čekat. Jednou přečkal dobu ledovou.
+customer.little_alien.name = Malý mimozemšťan
+customer.little_alien.desc = Přiletěl pro suvenýry pro mámu.
+customer.sand_monster.name = Písečné monstrum
+customer.sand_monster.desc = Nechává za sebou malou pláž.
+customer.electric_slime.name = Elektrický sliz
+customer.electric_slime.desc = Objímat jen v gumových rukavicích.
+customer.night_cat.name = Noční kocour
+customer.night_cat.desc = Čistotný. Uklidí, co se leskne i neleskne.
+customer.mech_spider.name = Mechanický pavouk
+customer.mech_spider.desc = Osm nohou a každá umí skenovat.
+customer.snowman.name = Sněhulák
+customer.snowman.desc = Prosí, ať nezapínáš topení.
+customer.vampire.name = Upír
+customer.vampire.desc = Kupuje jen rajčatovou šťávu. Skoro vždy.
+customer.werewolf.name = Vlkodlak
+customer.werewolf.desc = Za úplňku přijde dvakrát.
+customer.alien.name = Vetřelec
+customer.alien.desc = Zkoumá pozemšťany podle nákupů.
+customer.ice_monster.name = Ledové monstrum
+customer.ice_monster.desc = Studený zjev, teplé srdce. Asi minus dva stupně.
+customer.fire_monster.name = Ohnivé monstrum
+customer.fire_monster.desc = Žhavý chlapík. Zmrzlinu dejte stranou.
+customer.space_tourist.name = Vesmírný turista
+customer.space_tourist.desc = Fotí si i účtenky.
+customer.magnet_monster.name = Magnetové monstrum
+customer.magnet_monster.desc = Přitažlivá osobnost.
+customer.living_fridge.name = Živá lednička
+customer.living_fridge.desc = Přijde plná, odejde plnější.
+customer.dragon.name = Drak
+customer.dragon.desc = Doma má horu zlata a slevových kartiček.
+customer.space_pirate.name = Vesmírný pirát
+customer.space_pirate.desc = Platí poctivě. Skoro vždy vlastními penězi.
+customer.huge_robot.name = Obrovský robot
+customer.huge_robot.desc = Vchází bokem. Omlouvá se dveřím.
+customer.slime_king.name = Král slizů
+customer.slime_king.desc = Koruna se mu pořád pomalu potápí.
+customer.witch.name = Čarodějnice
+customer.witch.desc = Koště parkuje, kde se nesmí.
+customer.electric_titan.name = Elektrický titán
+customer.electric_titan.desc = Po jeho návštěvě svítí lampy ještě týden.
+customer.diamond_golem.name = Diamantový golem
+customer.diamond_golem.desc = Nejcennější zákazník. Doslova.
+customer.time_lord.name = Pán času
+customer.time_lord.desc = Vedle něj fronta zapomene, že je fronta.
+customer.ancient_dragon.name = Prastarý drak
+customer.ancient_dragon.desc = Pamatuje, když tahle garáž byla jeskyně.
+customer.intergalactic_emperor.name = Mezigalaktický císař
+customer.intergalactic_emperor.desc = Vládne stovce galaxií, ale nakupuje osobně.
+customer.golden_monster.name = Zlaté monstrum
+customer.golden_monster.desc = Leskne se tak, že si Byte bere brýle.
+customer.portal_king.name = Král portálů
+customer.portal_king.desc = Dveře zásadně nepoužívá.
+customer.lightning_lord.name = Pán blesků
+customer.lightning_lord.desc = Rychlý jako blesk. Protože je blesk.
+customer.space_whale.name = Vesmírná velryba
+customer.space_whale.desc = Prosí o větší vozík. Ještě větší.
+customer.planet_eater.name = Požírač planet
+customer.planet_eater.desc = Dnes drží dietu: jen malé planety.
+customer.infinity_guardian.name = Strážce nekonečna
+customer.infinity_guardian.desc = Zná poslední číslici čísla pí. Neprozradí ji.
+customer.crystal_titan.name = Krystalový titán
+customer.crystal_titan.desc = Když se směje, padají z něj krystaly.
+customer.dimension_lord.name = Pán dimenzí
+customer.dimension_lord.desc = Přišel zároveň včera i zítra.
+customer.living_black_hole.name = Živá černá díra
+customer.living_black_hole.desc = Nákupy ji strašně přitahují.
+customer.reality_glitch.name = Glitch reality
+customer.reality_glitch.desc = Ku#uje zb0ží a tro&hu opravuje sv_t.
+customer.giant_register.name = Obří živá pokladna
+customer.giant_register.desc = Přišla navštívit příbuzné.
+customer.space_cat.name = Vesmírný kocour
+customer.space_cat.desc = Helmu sundá jen kvůli rybě.
+customer.upside_down.name = Zákazník vzhůru nohama
+customer.upside_down.desc = Podle něj po stropě chodíš ty.
+customer.invisible_millionaire.name = Neviditelný milionář
+customer.invisible_millionaire.desc = Vidět je jen klobouk a spropitné.
+customer.golden_byte.name = Zlatý Byte
+customer.golden_byte.desc = Byte přísahá, že to není on.
+customer.unknown_404.name = Neznámý zákazník 404
+customer.unknown_404.desc = Popis nenalezen.
+customer.master_of_shops.name = Pán všech obchodů
+customer.master_of_shops.desc = Prý začínal v garáži. Jako ty.
+
+# Способности покупателей
+ability.DoubleFavorite = Oblíbené zboží bere ×{0}
+ability.SpeedTipper = Za rychlou obsluhu spropitné +{0} %
+ability.StickyCoin = Upustí lepkavou minci: +{0} % účtu
+ability.CrystalSpark = S šancí {0} % daruje krystal
+ability.SelfScan = Pomáhá u pokladny: rychlost ×{0}
+ability.BigBasket = Nabere zboží ×{0}
+ability.Friends = Přivede kamarády: {0}
+ability.TurboCharge = Nabíjí TURBO: +{0}
+ability.CalmQueue = Fronta je vedle něj o {0} % klidnější
+ability.CoinMagnet = Sbírá mince z podlahy: +{0} % navíc
+ability.Refill = Přinese do regálu vlastní zboží: {0} ks
+ability.ReputationGift = Přináší slávu: pověst +{0}
+ability.ExperienceGift = Daruje zkušenosti: +{0}
+ability.CrystalGift = Daruje krystaly: {0}
+ability.Sweeper = Při odchodu odnese všechny odpadky
+ability.Haste = Všichni kolem chodí rychleji: +{0} %
+ability.Absorb = Vezme zbytek z regálu a zaplatí ×{0}
+ability.EventCaller = Při odchodu spustí událost
+
+# Сотрудники
+employee.bobo.name = Bobo
+employee.bobo.desc = Yetti skladník. Nosí krabice ze skladu do regálů a nikdy mu není zima.
+employee.bubble.name = Bublina
+employee.bubble.desc = Sliz uklízeč. Odpadky prostě zmizí tam, kudy projede.
+employee.owlbert.name = Sovilius
+employee.owlbert.desc = Manažer. V noci nespí a sám objednává, co dochází.
+employee.vjik.name = Fičík
+employee.vjik.desc = Kurýr v tryskových teniskách. Objednávky přijíždějí rychleji.
+employee.gaechka.name = Matička
+employee.gaechka.desc = Mechanička. Opraví pokladnu dřív, než stihne kýchnout.
+employee.bip.name = Bíp
+employee.bip.desc = Pomocný robot: doplní regál, uklidí i sebere minci.
+employee.oscar.name = Oskar
+employee.oscar.desc = Pokladní. Mladší bratr Oktávie, chapadel má stejně.
+employee.zhuzha.name = Bzučka
+employee.zhuzha.desc = Automatický dron. Chytá mince a vyzvedává balíky.
+employee.boris.name = Boris
+employee.boris.desc = Skladník. Bobův bratranec z ještě severnějšího severu.
+employee.ada.name = Ada
+employee.ada.desc = Inženýrka. Pokladny běží rychleji a méně se kazí.
+employee.madam_veil.name = Madam Závojová
+employee.madam_veil.desc = Duchovitá vedoucí. Vítá hosty tak, že dávají větší spropitné.
+employee.dr_flask.name = Doktor Baňka
+employee.dr_flask.desc = Vědec. Vylepšuje recepty, takže zboží stojí víc.
+employee.ophelia.name = Ofélie
+employee.ophelia.desc = Pokladní. Markuje v rytmu tanga.
+employee.sofa.name = Žofie
+employee.sofa.desc = Druhá manažerka. Počítá rychleji, než mrká. A mrká zřídka.
+employee.foam.name = Pěnka
+employee.foam.desc = Uklízečka. Voní jahodami a čistotou.
+employee.phasik.name = Fázík
+employee.phasik.desc = Teleportér. Krabice byla ve skladu a už je v regálu.
+employee.buba.name = Buba
+employee.buba.desc = Skladník. Než krabici položí, obejme ji.
+employee.bop.name = Bop
+employee.bop.desc = Pomocný robot. Bípa má za starý model. Jsou stejně staří.
+employee.shustrik.name = Šustřík
+employee.shustrik.desc = Kurýr. Jednou předběhl vlastní objednávku.
+employee.zhora.name = Žorka
+employee.zhora.desc = Dron. Má rád hlasitou hudbu a drobné mince.
+employee.bruno.name = Bruno
+employee.bruno.desc = Legendární skladník. Zvedne regál i s tebou.
+employee.dr_tube.name = Doktorka Zkumavka
+employee.dr_tube.desc = Vědkyně. Hádá se s Baňkou, čí vzorec je chutnější.
+employee.orest.name = Orest
+employee.orest.desc = Pokladní. Nejstarší z rodiny a nejrychlejší na všechna chapadla.
+
+# Улучшения
+upgrade.decor.name = Útulnost
+upgrade.decor.desc = Hostům se líbí: častěji dají pět hvězd
+upgrade.staff_training.name = Školení týmu
+upgrade.staff_training.desc = Všichni zaměstnanci pracují rychleji
+upgrade.automation.name = Automatizace
+upgrade.automation.desc = Krabice se nakládají a vybalují rychleji
+upgrade.reputation.name = Sláva obchodu
+upgrade.reputation.desc = Vzácní hosté chodí častěji
+upgrade.technology.name = Technologie
+upgrade.technology.desc = Všechno zboží má vyšší cenu
+upgrade.parking.name = Parkoviště
+upgrade.parking.desc = Víc hostů najednou
+upgrade.self_checkout.name = Samoobslužná pokladna
+upgrade.self_checkout.desc = Pokladny trochu pracují samy
+upgrade.bulk_scan.name = Hromadné skenování
+upgrade.bulk_scan.desc = Šance namarkovat dva kusy jedním ťuknutím
+upgrade.teleports.name = Teleporty
+upgrade.teleports.desc = Hosté se po obchodě pohybují rychleji
+
+# Вид магазина
+shop.stage.mini_market = Minimarket
+shop.stage.district_store = Čtvrťový obchod
+shop.stage.supermarket = Supermarket
+shop.stage.big_supermarket = Velký supermarket
+shop.stage.mall = Obchodní centrum
+shop.stage.megamarket = Megamarket
+shop.stage.underground = Podzemní komplex
+shop.stage.futuristic = Obchod budoucnosti
+shop.stage.space_store = Vesmírný obchod
+shop.stage.corporation = Mezigalaktická korporace
+shop.stage.empire = Obchodní impérium
+
+# Перерождение
+prestige.profit = Zisk
+prestige.staff = Rychlost zaměstnanců
+prestige.storage = Kapacita skladu
+prestige.customers = Příliv zákazníků
+prestige.automation = Automatizace
+
+# Миры
+world.garage.name = Opuštěná garáž
+world.garage.desc = Tady to všechno začalo. Voní olejem a velkými plány.
+world.night_city.name = Noční město
+world.night_city.desc = Neony, déšť a hosté, kteří nespí.
+world.monster_forest.name = Les monster
+world.monster_forest.desc = Stromy si šeptají. Většinou o slevách.
+world.underground.name = Podzemní království
+world.underground.desc = Místo lamp houby, místo kamínků drahokamy.
+world.ice_planet.name = Ledová planeta
+world.ice_planet.desc = Ledničky tu nejsou potřeba. Šály ano.
+world.volcano_city.name = Sopečné město
+world.volcano_city.desc = Láva za oknem topí zadarmo.
+world.underwater.name = Podvodní civilizace
+world.underwater.desc = Ryby stojí frontu a pouštějí bubliny.
+world.space_station.name = Vesmírná stanice
+world.space_station.desc = Výhled z okna se mění každých devadesát minut.
+world.crystal_galaxy.name = Křišťálová galaxie
+world.crystal_galaxy.desc = Tady se třpytí všechno, i prach.
+world.infinity.name = Dimenze nekonečna
+world.infinity.desc = Poslední svět. Nebo první, odsud to není vidět.
+
+# События
+event.zombie_invasion.name = Invaze zombie
+event.zombie_invasion.desc = Celý dav! Obsluž {0} zombie
+event.golden_minute.name = Zlatá minuta
+event.golden_minute.desc = Každý prodej vynáší dvojnásobek
+event.giant_customer.name = Obří zákazník
+event.giant_customer.desc = Otevírá střechu… a kupuje všechno!
+event.gravity_glitch.name = Porucha gravitace
+event.gravity_glitch.desc = Zboží se vznáší! Chytej ho, každý kus je prodaný
+event.portal.name = Portál
+event.portal.desc = Z portálu vycházejí vzácní hosté
+event.night_sale.name = Noční výprodej
+event.night_sale.desc = Dvakrát víc zákazníků, plnější košíky
+event.robot_riot.name = Vzpoura robotů
+event.robot_riot.desc = Roboti se zastavili. Oprav vedení!
+event.space_delivery.name = Vesmírná zásilka
+event.space_delivery.desc = Talíř přivezl zboží zadarmo
+event.golden_customer.name = Zlatý zákazník
+event.golden_customer.desc = Obsluž ho dobře: platí dvacetkrát víc!
+event.crystal_rain.name = Křišťálový déšť
+event.crystal_rain.desc = Sbírej krystaly, než zmizí
+event.dragon_day.name = Den draků
+event.dragon_day.desc = Dnes chodí jen draci. A štědří!
+event.reverse_reality.name = Obrácená realita
+event.reverse_reality.desc = Všichni chodí pozpátku, zkušenosti jsou dvojnásobné
+event.black_hole.name = Černá díra
+event.black_hole.desc = Zvláštní host bere zbytky z regálů a dobře platí
+event.giants_shop.name = Obchod obrů
+event.giants_shop.desc = Všichni vyrostli! Košíky taky
+event.monster_festival.name = Festival monster
+event.monster_festival.desc = Hudba, praporky a výjimeční hosté
+
+# Сезоны
+season.winter = Zimní sezóna
+season.dragon = Dračí sezóna
+season.cyber = Kybersezóna
+season.ocean = Oceánská sezóna
+season.galaxy = Galaktická sezóna
+season.monster_festival = Festival monster
+season.glitch = Glitchová sezóna
+
+# Задания
+quest.sold = Prodej {0} kusů zboží
+quest.served = Obsluž {0} hostů
+quest.earned = Vydělej {0} mincí
+quest.shelf_upgrades = Vylepši regály {0}×
+quest.upgrades = Kup {0} vylepšení
+quest.taps = Ťukni na pokladnu {0}×
+quest.combo_steps = Dosáhni {0} stupňů komba
+quest.turbo = Zapni TURBO: {0}
+quest.five_stars = Získej {0} pětihvězdičkových hodnocení
+quest.litter = Ukliď odpadky {0}×
+quest.events = Zúčastni se událostí: {0}
+quest.deliveries = Přijmi {0} dodávek
+quest.rare_guests = Obsluž vzácné hosty: {0}
+quest.legendary = Obsluž legendární hosty: {0}
+quest.restocks = Doplň regály {0}×
+quest.shop_upgrades = Rozšiř obchod {0}×
+quest.special_sold = Prodej {0} speciálních kusů tohoto světa
+quest.floor_coins = Seber mince z podlahy: {0}
+
+# Достижения
+achievement.sold.name = Rozený prodavač
+achievement.sold.desc = Prodáno kusů: {0}
+achievement.served.name = Pohostinnost
+achievement.served.desc = Obslouženo hostů: {0}
+achievement.earned.name = Velké peníze
+achievement.earned.desc = Vyděláno mincí: {0}
+achievement.taps.name = Rychlý prst
+achievement.taps.desc = Ťuknutí na pokladnu: {0}
+achievement.combo.name = Mistr komba
+achievement.combo.desc = Ťuknutí v řadě: {0}
+achievement.turbo.name = Turborežim
+achievement.turbo.desc = Zapnutí TURBO: {0}
+achievement.shop_level.name = Architekt
+achievement.shop_level.desc = Úroveň obchodu: {0}
+achievement.profile_level.name = Zkušený šéf
+achievement.profile_level.desc = Úroveň profilu: {0}
+achievement.products.name = Plný sortiment
+achievement.products.desc = Odemčeno zboží: {0}
+achievement.guests.name = Známosti
+achievement.guests.desc = Různých hostů ve sbírce: {0}
+achievement.legendary.name = Legendy u pokladny
+achievement.legendary.desc = Legendárních hostů: {0}
+achievement.mythic.name = Mýtus potvrzen
+achievement.mythic.desc = Mýtických hostů: {0}
+achievement.secret.name = Strážce tajemství
+achievement.secret.desc = Tajných hostů: {0}
+achievement.hired.name = Sehraný tým
+achievement.hired.desc = Zaměstnanců v týmu: {0}
+achievement.worlds.name = Cestovatel
+achievement.worlds.desc = Odemčeno světů: {0}
+achievement.worlds_done.name = Dobyvatel světů
+achievement.worlds_done.desc = Dokončeno světů: {0}
+achievement.events.name = Ve víru událostí
+achievement.events.desc = Událostí v obchodě: {0}
+achievement.event_kinds.name = Viděl už všechno
+achievement.event_kinds.desc = Různých událostí: {0}
+achievement.giants.name = Velký klient
+achievement.giants.desc = Obslouženo obrů: {0}
+achievement.litter.name = Čistota
+achievement.litter.desc = Uklizeno odpadků: {0}
+achievement.repairs.name = Zlaté ručičky
+achievement.repairs.desc = Oprav pokladen: {0}
+achievement.restocks.name = Plné regály
+achievement.restocks.desc = Doplnění regálů: {0}
+achievement.deliveries.name = Doručovací služba
+achievement.deliveries.desc = Přijato dodávek: {0}
+achievement.five_stars.name = Pět hvězd
+achievement.five_stars.desc = Pětihvězdičkových hodnocení: {0}
+achievement.upgrades.name = Vždycky lepší
+achievement.upgrades.desc = Koupeno vylepšení: {0}
+achievement.max_shelf.name = Vitrína snů
+achievement.max_shelf.desc = Úroveň nejlepšího regálu: {0}
+achievement.quests.name = Plnič úkolů
+achievement.quests.desc = Splněno úkolů: {0}
+achievement.eggs.name = Lovec tajemství
+achievement.eggs.desc = Nalezeno tajemství: {0}
+achievement.looks.name = Módní guru
+achievement.looks.desc = Sesbíráno vzhledů: {0}
+achievement.decor.name = Designér
+achievement.decor.desc = Rozmístěno dekorací: {0}
+achievement.prestiges.name = Znovu a znovu
+achievement.prestiges.desc = Znovuzrození: {0}
+achievement.daily_gifts.name = Každý den
+achievement.daily_gifts.desc = Denních dárků: {0}
+achievement.play_hours.name = Štamgast
+achievement.play_hours.desc = Hodin ve hře: {0}
+
+# Облики и оформление
+look.byte_classic = Klasický Byte
+look.byte_shades = Byte v brýlích
+look.byte_mint = Mátový Byte
+look.byte_pink = Růžový Byte
+look.byte_sky = Nebeský Byte
+look.byte_chef = Byte kuchař
+look.byte_detective = Byte detektiv
+look.byte_party = Párty Byte
+look.byte_space = Vesmírný Byte
+look.byte_pirate = Byte pirát
+look.byte_wizard = Byte čaroděj
+look.byte_ninja = Byte nindža
+look.byte_ice = Ledový Byte
+look.byte_lava = Ohnivý Byte
+look.byte_knight = Byte rytíř
+look.byte_king = Královský Byte
+look.byte_golden = Zlatý Byte
+look.byte_winter = Vánoční Byte
+look.byte_pumpkin = Halloweenský Byte
+look.byte_dragon = Dračí Byte
+look.byte_cyber = Kyberpunkový Byte
+look.byte_galaxy = Galaktický Byte
+look.byte_neon = Neonový Byte
+look.byte_crystal = Křišťálový Byte
+look.byte_ghost = Přízračný Byte
+look.byte_rainbow = Duhový Byte
+look.byte_mech = Mechanický Byte
+look.byte_holo = Holografický Byte
+look.byte_retro = Retro Byte
+look.byte_vip = VIP Byte
+look.byte_ultimate = Byte ULTIMATE
+look.byte_void = Byte Temná hmota
+look.byte_legend = Byte NOVA LEGEND
+look.byte_secret = Tajný Byte
+look.byte_nova_god = Byte NOVA GOD
+look.floor_standard = Obyčejná podlaha
+look.floor_wood = Dřevěná podlaha
+look.floor_checker = Šachovnicová podlaha
+look.floor_candy = Bonbonová podlaha
+look.floor_marble = Mramorová podlaha
+look.floor_neon = Neonová podlaha
+look.floor_stars = Hvězdná podlaha
+look.floor_gold = Zlatá podlaha
+look.floor_void = Podlaha prázdnoty
+look.wall_standard = Obyčejné stěny
+look.wall_brick = Cihlové stěny
+look.wall_mint = Mátové stěny
+look.wall_night = Stěny Noční obloha
+look.wall_candy = Bonbonové stěny
+look.wall_cyber = Kyberpunkové stěny
+look.wall_gold = Pozlacené stěny
+look.wall_dragon = Dračí stěny
+look.wall_void = Stěny prázdnoty
+look.light_standard = Obyčejné světlo
+look.light_warm = Teplé světlo
+look.light_moon = Měsíční světlo
+look.light_neon = Neonové světlo
+look.light_disco = Disko
+look.light_fire = Ohnivé světlo
+look.light_void = Světlo portálu
+look.sign_standard = Obyčejný štít
+look.sign_neon = Neonový štít
+look.sign_special = Speciální štít
+look.sign_vip = VIP štít
+look.sign_holo = Holografický štít
+look.sign_dragon = Dračí štít
+look.sign_legend = Štít NOVA LEGEND
+look.checkout_standard = Obyčejná pokladna
+look.checkout_special = Speciální pokladna
+look.checkout_violet = Fialová pokladna
+look.checkout_golden = Zlatá pokladna
+look.checkout_legend = Pokladna NOVA LEGEND
+look.shelves_standard = Obyčejné regály
+look.shelves_special = Speciální regály
+look.shelves_neon = Neonové regály
+look.shelves_space = Vesmírný nábytek
+look.shelves_golden = Zlaté regály
+look.shelves_robot = Robotické regály
+look.shelves_dragon = Dračí nábytek
+look.shelves_void = Nábytek prázdnoty
+look.sale_standard = Obyčejné mince
+look.sale_hearts = Srdíčka při prodeji
+look.sale_stars = Hvězdný prodej
+look.sale_gold = Zlatý déšť
+look.sale_galaxy = Animace galaxie
+look.sale_fire = Ohnivý prodej
+look.sale_void = Efekt portálu
+look.frame_standard = Obyčejný rámeček
+look.frame_neon = Neonový rámeček
+look.frame_vip = Zlatý rámeček VIP
+look.frame_galaxy = Rámeček Galaxie
+look.frame_nova_god = Rámeček NOVA GOD
+look.title_none = Bez titulu
+look.title_legend = NOVA LEGEND
+look.title_vip = VIP
+look.title_monster_friend = Přítel monster
+look.title_battery = Král baterií
+look.title_dragon_tamer = Krotitel draků
+look.title_nova_god = NOVA GOD
+look.cart_standard = Obyčejné košíky
+look.cart_golden = Zlaté košíky
+look.sticker_none = Bez samolepky
+look.sticker_nova = Samolepka NOVA
+
+# Украшения
+decor.plant = Kaktus v květináči
+decor.bench_soft = Měkká lavička
+decor.gumball = Automat na žvýkačky
+decor.balloons = Svazek balonků
+decor.arcade = Herní automat
+decor.aquarium = Akvárium
+decor.jukebox = Jukebox
+decor.neon_flamingo = Neonový plameňák
+decor.fountain = Fontána přání
+decor.byte_statue = Socha Bytea
+decor.robot_dog = Robopes
+decor.rocket = Raketa
+decor.crystals = Vznášející se krystaly
+decor.dragon_egg = Dračí vejce
+decor.golden_cart = Zlatý vozík
+decor.nova_star = Hvězda NOVA
+
+# Секреты
+egg.byte_shades.name = Sluneční brýle
+egg.byte_shades.hint = Byte má rád pozornost. Ťukni na něj 10×
+egg.byte_dance.name = Tanec!
+egg.byte_dance.hint = A co když na Bytea ťukneš 25×?
+egg.byte_enough.name = „Šéfe, dost!“
+egg.byte_enough.hint = Byte je trpělivý. Do padesáti ťuknutí
+egg.battery_robot.name = Velký náboj
+egg.battery_robot.hint = Prodej 1000 baterií
+egg.one_product.name = Pořád to samé
+egg.one_product.hint = Dej do všech regálů jedno zboží
+egg.secret_department.name = Tajné oddělení
+egg.secret_department.hint = Postav tři neonové regály, třetí vzhled vitríny
+egg.sold_404.name = Chyba 404
+egg.sold_404.hint = Prodej 404 kusů. Někdo si toho všimne
+egg.ice_king.name = Ledový král
+egg.ice_king.hint = Prodej všechno zmrzlé: zmrzlinu, blesk i ledovou pizzu
+egg.all_customers.name = Kompletní sbírka
+egg.all_customers.hint = Seznam se se všemi padesáti hosty
+egg.golden_store.name = Samé zlato
+egg.golden_store.hint = Vyber zlatou pokladnu a zlaté regály
+egg.violet_store.name = Byteova oblíbená barva
+egg.violet_store.hint = Fialová pokladna a fialové regály
+egg.hidden_button.name = Tlačítko pod pokladnou
+egg.hidden_button.hint = Pod první pokladnou něco bliká
+egg.ten_signs.name = Nejzářivější obchod
+egg.ten_signs.hint = Štít, osvětlení a útulnost na úrovni 10
+egg.storage_room.name = Tajná místnost
+egg.storage_room.hint = Ve skladu jsou dveře. Zaklepej 15×
+egg.space_cat.name = Kocourek ve skafandru
+egg.space_cat.hint = Na ulici se občas schovává někdo malý
+egg.three_dragons.name = Draci v řadě
+egg.three_dragons.hint = Obsluž tři draky za sebou
+egg.battery_store.name = Plně nabito
+egg.battery_store.hint = Obchod, kde jsou jen baterie
+egg.decor_combo.name = Smysl pro styl
+egg.decor_combo.hint = Postav sochu Bytea, krystaly a kaktus
+egg.byte_mode.name = Tajný režim
+egg.byte_mode.hint = Podrž prst na Byteovi pět sekund
+egg.nova_dimension.name = Tajná dimenze NOVA
+egg.nova_dimension.hint = Otevře se tomu, kdo našel všechna ostatní tajemství
+
+# Премиальный магазин
+store.vip_permanent.name = VIP STATUS
+store.vip_permanent.desc = Navždy: mince ×1,5 a zkušenosti ×1,5, koruna, rámeček, štít, vzhled Bytea, zlatý efekt a VIP místnost
+store.double_money_permanent.name = DOUBLE MONEY
+store.double_money_permanent.desc = Navždy: dvakrát víc mincí z prodeje, automatického zisku, offline příjmu a událostí
+store.double_xp_permanent.name = DOUBLE XP
+store.double_xp_permanent.desc = Navždy: dvakrát víc zkušeností
+store.nova_ultimate_bundle.name = NOVA ULTIMATE BUNDLE
+store.nova_ultimate_bundle.desc = VIP, DOUBLE MONEY, DOUBLE XP a exkluzivní vzhled Bytea navždy
+store.golden_checkout.name = Zlatá pokladna
+store.golden_checkout.desc = Vzhled pro všechny pokladny. Na rychlost nemá vliv
+store.neon_furniture.name = Neonový nábytek
+store.neon_furniture.desc = Neonové regály a neonová podlaha
+store.cyber_byte.name = Kyberpunkový Byte
+store.cyber_byte.desc = Nový vzhled Bytea s vizorem
+store.galaxy_decoration.name = Galaktická výzdoba
+store.galaxy_decoration.desc = Hvězdná podlaha, stěny Noční obloha a vesmírný nábytek
+store.vip_design.name = Prémiová výzdoba
+store.vip_design.desc = Mramorová podlaha, pozlacené stěny, teplé světlo a zlatý vozík
+store.full_design.name = Velká sada výzdoby
+store.full_design.desc = Veškerá výzdoba obchodu v jedné sadě
+store.crystals_100.name = Hrst krystalů
+store.crystals_100.desc = 100 krystalů
+store.crystals_300.name = Váček krystalů
+store.crystals_300.desc = 300 krystalů
+store.crystals_700.name = Truhla krystalů
+store.crystals_700.desc = 700 krystalů
+store.crystals_1500.name = Hora krystalů
+store.crystals_1500.desc = 1500 krystalů
+
+# Наборы за кристаллы
+pack.neon = NEON PACK
+pack.galaxy = GALAXY PACK
+pack.golden_empire = GOLDEN EMPIRE
+pack.cyber_store = CYBER STORE
+pack.dragon = DRAGON COLLECTION
+pack.void = VOID COLLECTION
+pack.season_winter = Vánoční balíček
+pack.season_festival = Halloweenský balíček
+pack.season_ocean = Letní balíček
+pack.season_dragon = Ohnivý balíček
+pack.season_cyber = Kyberpunkový balíček
+pack.season_galaxy = Vesmírný balíček
+pack.season_glitch = Glitchový balíček

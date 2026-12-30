@@ -14,7 +14,7 @@ namespace MonsterMart.Tests
             GameSimulation g = TestKit.NewGame();
             ShopLayout l = g.Building.Layout;
             var points = new List<Vec2> { l.DoorOutside, l.EntryInside, l.ExitInside };
-            points.AddRange(l.Queue);
+            foreach (CheckoutPlace c in l.Checkouts) points.AddRange(c.Queue);
             foreach (ShelfPlace s in l.Shelves) points.AddRange(s.Spots);
             points.AddRange(l.SpawnPoints);
 
@@ -47,8 +47,8 @@ namespace MonsterMart.Tests
             Assert.AreEqual(11, g.Building.Shelves[0].Stock);
             BigNumber coins = g.Wallet.Coins;
             var sales = new List<SaleInfo>();
-            g.Checkout.ItemSold += sales.Add;
-            for (int i = 0; i < 3; i++) g.Checkout.Tap();
+            g.Checkouts.ItemSold += sales.Add;
+            for (int i = 0; i < 3; i++) g.Checkouts.Tap();
             Assert.AreEqual(1, sales.Count);
             Assert.AreEqual(25, sales[0].Income.ToDouble(), 1e-9);
             Assert.IsTrue(sales[0].Manual);
@@ -136,16 +136,31 @@ namespace MonsterMart.Tests
             Assert.AreEqual(BuyResult.NeedShopLevel, g.Building.BuyShelf(g.Building.Shelves[1]));
             Assert.AreEqual(BuyResult.NoMoney, g.Building.UpgradeShop());
             g.Wallet.AddCoins(1e9);
-            for (int level = 2; level <= g.Database.MaxShopLevel; level++)
+            for (int level = 2; level <= 5; level++)
             {
                 Assert.AreEqual(BuyResult.Ok, g.Building.UpgradeShop());
-                Assert.IsTrue(g.Inventory.IsUnlocked(g.Inventory.Products[level - 1]));
+                foreach (ProductStock p in g.Inventory.Products) Assert.AreEqual(p.Def.requiredShopLevel <= level, g.Inventory.IsUnlocked(p), p.Def.id);
             }
-            Assert.AreEqual(BuyResult.Maxed, g.Building.UpgradeShop());
             Assert.AreEqual(BuyResult.Ok, g.Building.BuyShelf(g.Building.Shelves[1]));
             Assert.AreEqual(BuyResult.Ok, g.Building.BuyShelf(g.Building.Shelves[2]));
             Assert.AreEqual("batteries", g.Building.Shelves[1].Product.Def.id);
             Assert.AreEqual("moon_cookies", g.Building.Shelves[2].Product.Def.id);
+        }
+
+        [Test]
+        public void HundredShopLevels_CanAllBeBought()
+        {
+            GameSimulation g = TestKit.NewGame();
+            for (int level = 2; level <= 100; level++)
+            {
+                g.Wallet.AddCoins(BigNumber.FromDouble(g.Building.NextShopLevel.cost));
+                Assert.AreEqual(BuyResult.Ok, g.Building.UpgradeShop(), "уровень " + level);
+            }
+            Assert.AreEqual(100, g.Building.ShopLevel);
+            Assert.IsNull(g.Building.NextShopLevel);
+            g.Wallet.AddCoins(new BigNumber(1, 60));
+            Assert.AreEqual(BuyResult.Maxed, g.Building.UpgradeShop());
+            Assert.AreEqual(50, g.Inventory.UnlockedCount, "К сотому уровню открыты все товары");
         }
 
         [Test]
@@ -253,7 +268,7 @@ namespace MonsterMart.Tests
             TestKit.KeepStocked(g);
             CustomerAI c = g.Customers.Spawn(g.Database.Customer("slime"), true);
             c.AddWish(g.Inventory.Products[0], 2);
-            Assert.IsTrue(TestKit.RunUntil(g, x => x.FloorCoins.Coins.Count > 0, 90f, x => x.Checkout.Tap()));
+            Assert.IsTrue(TestKit.RunUntil(g, x => x.FloorCoins.Coins.Count > 0, 90f, x => x.Checkouts.Tap()));
             FloorCoin coin = g.FloorCoins.Coins[0];
             double expected = (c.Paid * c.Def.abilityPower).Round().ToDouble();
             Assert.Greater(expected, 0);
@@ -286,7 +301,7 @@ namespace MonsterMart.Tests
             Assert.AreEqual(TutorialStep.ServeFirst, g.Tutorial.Step);
             Assert.IsTrue(TestKit.RunUntil(g, x => x.Checkout.Current != null, 20f));
             Assert.Less(g.Stats.PlaySeconds - started, 20, "Первый покупатель должен дойти до кассы за 20 секунд");
-            g.Checkout.Tap();
+            g.Checkouts.Tap();
             Assert.AreEqual(TutorialStep.UpgradeShelf, g.Tutorial.Step, "Первая продажа — одно нажатие");
             Assert.GreaterOrEqual(g.Wallet.Coins.ToDouble(), 35);
             Assert.IsTrue(g.Building.UpgradeShelf(g.Building.Shelves[0], BuyMode.One));
@@ -296,7 +311,7 @@ namespace MonsterMart.Tests
             Assert.IsTrue(TestKit.RunUntil(g, x => x.Tutorial.Step == TutorialStep.HireCashier, 60f, x =>
             {
                 tap += 0.05f;
-                if (tap >= 0.25f) { tap = 0f; x.Checkout.Tap(); }
+                if (tap >= 0.25f) { tap = 0f; x.Checkouts.Tap(); }
             }));
             Assert.GreaterOrEqual(g.Stats.BestCombo, 5);
             Assert.GreaterOrEqual(g.Wallet.Coins.ToDouble(), g.Employees.All[0].Def.hireCost, "На кассира должно хватить без ожидания");
@@ -364,7 +379,7 @@ namespace MonsterMart.Tests
             }
             if (g.Tutorial.Step == TutorialStep.UpgradeShelf) g.Building.UpgradeShelf(s, BuyMode.One);
             if (g.Tutorial.Step == TutorialStep.HireCashier) g.Employees.Hire(g.Employees.All[0]);
-            if (g.Random.Chance(0.2f)) g.Checkout.Tap();
+            if (g.Random.Chance(0.2f)) g.Checkouts.Tap();
         }
     }
 }

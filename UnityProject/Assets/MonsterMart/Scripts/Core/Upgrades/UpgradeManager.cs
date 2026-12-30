@@ -20,6 +20,8 @@ namespace MonsterMart.Core
     {
         private readonly GameSimulation _game;
         private readonly Dictionary<string, int> _levels = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly double[] _effects = new double[Enum.GetValues(typeof(UpgradeEffect)).Length];
+        private bool _dirty = true;
 
         /// <summary>Куплено улучшение: определение и новый уровень.</summary>
         public event Action<UpgradeDefinition, int> Purchased;
@@ -40,13 +42,43 @@ namespace MonsterMart.Core
             return def.requiredShopLevel <= _game.Building.ShopLevel;
         }
 
-        /// <summary>Суммарное значение эффекта с учётом купленных уровней.</summary>
+        /// <summary>Значение эффекта: купленные улучшения, прибавка мира и постоянные улучшения за ядра.</summary>
         public double Effect(UpgradeEffect effect)
         {
+            if (_dirty) Recalculate();
+            return _effects[(int)effect];
+        }
+
+        /// <summary>Пересчитать эффекты: куплено улучшение, сменился мир или постоянный бонус.</summary>
+        internal void Invalidate() { _dirty = true; }
+
+        private void Recalculate()
+        {
+            _dirty = false;
             List<UpgradeDefinition> list = _game.Database.upgrades;
-            for (int i = 0; i < list.Count; i++)
-                if (list[i].effect == effect) return list[i].EffectAt(Level(list[i].id));
-            return NeutralValue(effect);
+            for (int e = 0; e < _effects.Length; e++)
+            {
+                double value = 0d;
+                bool found = false;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if ((int)list[i].effect != e) continue;
+                    value += found ? list[i].effectPerLevel * Level(list[i].id) : list[i].EffectAt(Level(list[i].id));
+                    found = true;
+                }
+                if (!found) value = NeutralValue((UpgradeEffect)e);
+                _effects[e] = value * BonusFactor((UpgradeEffect)e);
+            }
+        }
+
+        /// <summary>Постоянные множители из других частей игры: текущий мир и престиж.</summary>
+        private double BonusFactor(UpgradeEffect effect)
+        {
+            double f = 1d;
+            WorldDefinition world = _game.Worlds != null ? _game.Worlds.Definition : null;
+            if (world != null && world.bonus == effect) f *= world.bonusFactor;
+            if (_game.Prestige != null) f *= _game.Prestige.Factor(effect);
+            return f;
         }
 
         public int VisualTier(string id)
@@ -112,7 +144,9 @@ namespace MonsterMart.Core
             if (quote.Levels == 0 || !_game.Wallet.TrySpendCoins(quote.Cost)) return false;
             int level = Level(def.id) + quote.Levels;
             _levels[def.id] = level;
+            Invalidate();
             _game.Experience.Add(_game.Config.progress.xpUpgrade * quote.Levels, "upgrade");
+            _game.Stats.Count(Metric.Upgrades, quote.Levels);
             if (Purchased != null) Purchased(def, level);
             return true;
         }
@@ -121,11 +155,27 @@ namespace MonsterMart.Core
         {
             switch (effect)
             {
-                case UpgradeEffect.ExtraItemChance: return 0d;
+                case UpgradeEffect.ExtraItemChance:
+                case UpgradeEffect.ExtraCustomers:
+                case UpgradeEffect.Comfort:
+                case UpgradeEffect.SelfCheckout:
+                case UpgradeEffect.BulkScan: return 0d;
                 case UpgradeEffect.StorageCapacity: return 60d;
                 case UpgradeEffect.TurboDuration: return 15d;
                 default: return 1d;
             }
+        }
+
+        internal void Reset()
+        {
+            _levels.Clear();
+            Invalidate();
+        }
+
+        internal void SetLevel(UpgradeDefinition def, int level)
+        {
+            _levels[def.id] = Math.Max(0, Math.Min(def.maxLevel, level));
+            Invalidate();
         }
 
         public JsonNode Save()
@@ -137,6 +187,7 @@ namespace MonsterMart.Core
 
         public void Load(JsonNode n)
         {
+            Invalidate();
             _levels.Clear();
             foreach (string id in n.Keys)
             {

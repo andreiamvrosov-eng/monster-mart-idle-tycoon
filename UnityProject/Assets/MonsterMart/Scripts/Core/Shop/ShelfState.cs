@@ -12,7 +12,11 @@ namespace MonsterMart.Core
         private readonly CustomerAI[] _spots;
 
         public readonly int Index;
-        public readonly ShelfPlace Place;
+        public ShelfPlace Place;
+        /// <summary>Полку переставил игрок: при перестройке зала она остаётся на своём месте.</summary>
+        public bool Moved;
+        /// <summary>Сколько штук сюда уже несут сотрудники.</summary>
+        public int Incoming;
 
         public bool Built;
         public ProductStock Product;

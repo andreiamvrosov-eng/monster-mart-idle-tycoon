@@ -9,6 +9,8 @@ namespace MonsterMart.Core
         public Vec2 Position;
         public BigNumber Amount;
         public float TimeLeft;
+        /// <summary>За монеткой уже летит дрон.</summary>
+        public bool Claimed;
     }
 
     /// <summary>Монетки на полу. Игрок собирает их касанием; забытые через время подбирает Байт — ничего не теряется.</summary>
@@ -64,15 +66,33 @@ namespace MonsterMart.Core
             return false;
         }
 
+        /// <summary>Подобрать всё сразу (дрон или покупатель-магнит); прибавка — доля сверх суммы.</summary>
+        internal void CollectAll(double factor)
+        {
+            for (int i = _coins.Count - 1; i >= 0; i--)
+            {
+                _coins[i].Amount = (_coins[i].Amount * factor).Round();
+                Take(i, false);
+            }
+        }
+
+        /// <summary>Подобрать одну монетку сотрудником.</summary>
+        internal void CollectByStaff(FloorCoin coin)
+        {
+            int index = _coins.IndexOf(coin);
+            if (index >= 0) Take(index, false);
+        }
+
         private void Take(int index, bool byPlayer)
         {
             FloorCoin coin = _coins[index];
             _coins.RemoveAt(index);
-            _game.Wallet.AddCoins(coin.Amount);
-            _game.Economy.RegisterProfit(coin.Amount);
-            _game.Stats.TotalEarned += coin.Amount;
+            _game.Economy.Earn(coin.Amount, coin.Amount, false);
+            if (byPlayer) _game.Stats.Count(Metric.FloorCoins, 1);
             if (Collected != null) Collected(coin, byPlayer);
         }
+
+        internal void Clear() { _coins.Clear(); }
 
         internal void Tick(float dt)
         {

@@ -87,6 +87,14 @@ namespace MonsterMart.Core
             Raise(CurrencyType.PrestigeCores, amount);
         }
 
+        public bool TrySpendCores(long amount)
+        {
+            if (amount < 0 || _cores < amount) return false;
+            _cores -= amount;
+            Raise(CurrencyType.PrestigeCores, -amount);
+            return true;
+        }
+
         public JsonNode Save()
         {
             return JsonNode.Object()

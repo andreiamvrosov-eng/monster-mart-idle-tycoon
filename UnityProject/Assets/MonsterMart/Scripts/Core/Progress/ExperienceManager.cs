@@ -50,6 +50,7 @@ namespace MonsterMart.Core
             {
                 Xp -= Required;
                 Level++;
+                _game.Stats.Best(Metric.ProfileLevel, Level);
                 GrantLevelReward();
             }
 

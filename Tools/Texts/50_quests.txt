@@ -1,0 +1,87 @@
+# Задания
+quest.sold | Продай {0} товаров | Sell {0} items | Prodej {0} kusů zboží | 卖出 {0} 件商品
+quest.served | Обслужи {0} гостей | Serve {0} guests | Obsluž {0} hostů | 接待 {0} 位顾客
+quest.earned | Заработай {0} монет | Earn {0} coins | Vydělej {0} mincí | 赚取 {0} 金币
+quest.shelf_upgrades | Улучши полки {0} раз | Upgrade shelves {0} times | Vylepši regály {0}× | 升级货架 {0} 次
+quest.upgrades | Купи {0} улучшений | Buy {0} upgrades | Kup {0} vylepšení | 购买 {0} 次升级
+quest.taps | Нажми на кассу {0} раз | Tap the checkout {0} times | Ťukni na pokladnu {0}× | 点击收银台 {0} 次
+quest.combo_steps | Достигни {0} ступеней комбо | Reach {0} combo steps | Dosáhni {0} stupňů komba | 达成 {0} 次连击段位
+quest.turbo | Включи TURBO: {0} | Start TURBO: {0} | Zapni TURBO: {0} | 开启 TURBO：{0}
+quest.five_stars | Получи {0} оценок «пять звёзд» | Get {0} five-star ratings | Získej {0} pětihvězdičkových hodnocení | 获得 {0} 个五星好评
+quest.litter | Убери мусор {0} раз | Clear litter {0} times | Ukliď odpadky {0}× | 清理垃圾 {0} 次
+quest.events | Прими участие в событиях: {0} | Take part in events: {0} | Zúčastni se událostí: {0} | 参与活动：{0}
+quest.deliveries | Прими {0} доставок | Receive {0} deliveries | Přijmi {0} dodávek | 接收 {0} 次送货
+quest.rare_guests | Обслужи редких гостей: {0} | Serve rare guests: {0} | Obsluž vzácné hosty: {0} | 接待稀有顾客：{0}
+quest.legendary | Обслужи легендарных гостей: {0} | Serve legendary guests: {0} | Obsluž legendární hosty: {0} | 接待传说顾客：{0}
+quest.restocks | Пополни полки {0} раз | Restock shelves {0} times | Doplň regály {0}× | 补货 {0} 次
+quest.shop_upgrades | Расширь магазин {0} раз | Expand the shop {0} times | Rozšiř obchod {0}× | 扩建商店 {0} 次
+quest.special_sold | Продай {0} особых товаров этого мира | Sell {0} special goods of this world | Prodej {0} speciálních kusů tohoto světa | 卖出本世界特产 {0} 件
+quest.floor_coins | Собери монетки с пола: {0} | Collect coins from the floor: {0} | Seber mince z podlahy: {0} | 捡起地上的金币：{0}
+
+# Достижения
+achievement.sold.name | Продавец от бога | Born to Sell | Rozený prodavač | 天生卖家
+achievement.sold.desc | Продано товаров: {0} | Items sold: {0} | Prodáno kusů: {0} | 已售商品：{0}
+achievement.served.name | Гостеприимство | Hospitality | Pohostinnost | 热情好客
+achievement.served.desc | Обслужено гостей: {0} | Guests served: {0} | Obslouženo hostů: {0} | 已接待顾客：{0}
+achievement.earned.name | Большие деньги | Big Money | Velké peníze | 财源滚滚
+achievement.earned.desc | Заработано монет: {0} | Coins earned: {0} | Vyděláno mincí: {0} | 累计赚取金币：{0}
+achievement.taps.name | Быстрый палец | Quick Finger | Rychlý prst | 飞快手指
+achievement.taps.desc | Нажатий на кассу: {0} | Checkout taps: {0} | Ťuknutí na pokladnu: {0} | 点击收银台：{0}
+achievement.combo.name | Мастер комбо | Combo Master | Mistr komba | 连击大师
+achievement.combo.desc | Серия нажатий подряд: {0} | Taps in a row: {0} | Ťuknutí v řadě: {0} | 连续点击：{0}
+achievement.turbo.name | Турборежим | Turbo Mode | Turborežim | 涡轮模式
+achievement.turbo.desc | Включений TURBO: {0} | TURBO started: {0} | Zapnutí TURBO: {0} | TURBO 开启次数：{0}
+achievement.shop_level.name | Архитектор | Architect | Architekt | 建筑师
+achievement.shop_level.desc | Уровень магазина: {0} | Shop level: {0} | Úroveň obchodu: {0} | 商店等级：{0}
+achievement.profile_level.name | Опытный босс | Seasoned Boss | Zkušený šéf | 资深老板
+achievement.profile_level.desc | Уровень профиля: {0} | Profile level: {0} | Úroveň profilu: {0} | 玩家等级：{0}
+achievement.products.name | Полный ассортимент | Full Range | Plný sortiment | 商品齐全
+achievement.products.desc | Открыто товаров: {0} | Products unlocked: {0} | Odemčeno zboží: {0} | 已解锁商品：{0}
+achievement.guests.name | Знакомства | Making Friends | Známosti | 广交朋友
+achievement.guests.desc | Разных гостей в коллекции: {0} | Different guests met: {0} | Různých hostů ve sbírce: {0} | 图鉴中的顾客：{0}
+achievement.legendary.name | Легенды у кассы | Legends at the Till | Legendy u pokladny | 传说到访
+achievement.legendary.desc | Легендарных гостей: {0} | Legendary guests: {0} | Legendárních hostů: {0} | 传说顾客：{0}
+achievement.mythic.name | Миф подтверждён | Myth Confirmed | Mýtus potvrzen | 神话成真
+achievement.mythic.desc | Мифических гостей: {0} | Mythic guests: {0} | Mýtických hostů: {0} | 神话顾客：{0}
+achievement.secret.name | Хранитель тайн | Keeper of Secrets | Strážce tajemství | 秘密守护者
+achievement.secret.desc | Секретных гостей: {0} | Secret guests: {0} | Tajných hostů: {0} | 秘密顾客：{0}
+achievement.hired.name | Дружная команда | Dream Team | Sehraný tým | 梦之队
+achievement.hired.desc | Сотрудников в команде: {0} | Staff hired: {0} | Zaměstnanců v týmu: {0} | 雇佣员工：{0}
+achievement.worlds.name | Путешественник | Traveller | Cestovatel | 旅行者
+achievement.worlds.desc | Открыто миров: {0} | Worlds opened: {0} | Odemčeno světů: {0} | 已开启世界：{0}
+achievement.worlds_done.name | Покоритель миров | World Champion | Dobyvatel světů | 世界征服者
+achievement.worlds_done.desc | Пройдено миров: {0} | Worlds completed: {0} | Dokončeno světů: {0} | 已完成世界：{0}
+achievement.events.name | В гуще событий | Right in the Action | Ve víru událostí | 活动达人
+achievement.events.desc | Событий в магазине: {0} | Events in the shop: {0} | Událostí v obchodě: {0} | 商店活动次数：{0}
+achievement.event_kinds.name | Видел всякое | Seen It All | Viděl už všechno | 见多识广
+achievement.event_kinds.desc | Разных событий: {0} | Different events: {0} | Různých událostí: {0} | 不同的活动：{0}
+achievement.giants.name | Большой клиент | Big Client | Velký klient | 超大客户
+achievement.giants.desc | Обслужено великанов: {0} | Giants served: {0} | Obslouženo obrů: {0} | 已接待巨人：{0}
+achievement.litter.name | Чистота | Sparkling Clean | Čistota | 一尘不染
+achievement.litter.desc | Убрано мусора: {0} | Litter cleared: {0} | Uklizeno odpadků: {0} | 清理垃圾：{0}
+achievement.repairs.name | Золотые руки | Handy | Zlaté ručičky | 能工巧匠
+achievement.repairs.desc | Починок касс: {0} | Checkout repairs: {0} | Oprav pokladen: {0} | 修理收银台：{0}
+achievement.restocks.name | Полные полки | Full Shelves | Plné regály | 货架满满
+achievement.restocks.desc | Пополнений полок: {0} | Shelf restocks: {0} | Doplnění regálů: {0} | 补货次数：{0}
+achievement.deliveries.name | Служба доставки | Delivery Service | Doručovací služba | 物流高手
+achievement.deliveries.desc | Принято доставок: {0} | Deliveries received: {0} | Přijato dodávek: {0} | 接收送货：{0}
+achievement.five_stars.name | Пять звёзд | Five Stars | Pět hvězd | 五星好评
+achievement.five_stars.desc | Оценок «пять звёзд»: {0} | Five-star ratings: {0} | Pětihvězdičkových hodnocení: {0} | 五星评价：{0}
+achievement.upgrades.name | Всегда лучше | Always Better | Vždycky lepší | 精益求精
+achievement.upgrades.desc | Куплено улучшений: {0} | Upgrades bought: {0} | Koupeno vylepšení: {0} | 购买升级：{0}
+achievement.max_shelf.name | Витрина мечты | Dream Display | Vitrína snů | 梦幻橱窗
+achievement.max_shelf.desc | Уровень лучшей полки: {0} | Best shelf level: {0} | Úroveň nejlepšího regálu: {0} | 最高货架等级：{0}
+achievement.quests.name | Исполнитель | Go-getter | Plnič úkolů | 任务达人
+achievement.quests.desc | Выполнено заданий: {0} | Quests completed: {0} | Splněno úkolů: {0} | 完成任务：{0}
+achievement.eggs.name | Искатель секретов | Secret Hunter | Lovec tajemství | 寻秘者
+achievement.eggs.desc | Найдено секретов: {0} | Secrets found: {0} | Nalezeno tajemství: {0} | 发现秘密：{0}
+achievement.looks.name | Модник | Fashionista | Módní guru | 时尚达人
+achievement.looks.desc | Собрано обликов: {0} | Looks collected: {0} | Sesbíráno vzhledů: {0} | 收集外观：{0}
+achievement.decor.name | Дизайнер | Designer | Designér | 设计师
+achievement.decor.desc | Расставлено украшений: {0} | Decorations placed: {0} | Rozmístěno dekorací: {0} | 摆放装饰：{0}
+achievement.prestiges.name | Снова и снова | Again and Again | Znovu a znovu | 一次又一次
+achievement.prestiges.desc | Перерождений: {0} | Rebirths: {0} | Znovuzrození: {0} | 重生次数：{0}
+achievement.daily_gifts.name | Каждый день | Every Day | Každý den | 天天见
+achievement.daily_gifts.desc | Ежедневных подарков: {0} | Daily gifts: {0} | Denních dárků: {0} | 每日礼物：{0}
+achievement.play_hours.name | Свой человек | One of Us | Štamgast | 老朋友
+achievement.play_hours.desc | Часов в игре: {0} | Hours played: {0} | Hodin ve hře: {0} | 游戏时长（小时）：{0}

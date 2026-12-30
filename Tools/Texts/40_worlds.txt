@@ -1,0 +1,62 @@
+# Миры
+world.garage.name | Заброшенный гараж | Abandoned Garage | Opuštěná garáž | 废弃车库
+world.garage.desc | Здесь всё началось. Пахнет маслом и большими планами. | It all started here. Smells of oil and big plans. | Tady to všechno začalo. Voní olejem a velkými plány. | 一切从这里开始，充满机油味和远大计划。
+world.night_city.name | Ночной город | Night City | Noční město | 夜之城
+world.night_city.desc | Неон, дождь и гости, которые не спят. | Neon, rain and guests who never sleep. | Neony, déšť a hosté, kteří nespí. | 霓虹、细雨和不睡觉的顾客。
+world.monster_forest.name | Лес монстров | Monster Forest | Les monster | 怪物森林
+world.monster_forest.desc | Деревья шепчутся. Обычно о скидках. | The trees whisper. Usually about discounts. | Stromy si šeptají. Většinou o slevách. | 树在窃窃私语，多半在聊折扣。
+world.underground.name | Подземное королевство | Underground Kingdom | Podzemní království | 地下王国
+world.underground.desc | Грибы вместо фонарей, драгоценности вместо гальки. | Mushrooms for lamps, jewels for pebbles. | Místo lamp houby, místo kamínků drahokamy. | 蘑菇当路灯，宝石当石子。
+world.ice_planet.name | Ледяная планета | Ice Planet | Ledová planeta | 冰雪星球
+world.ice_planet.desc | Холодильники здесь не нужны. А шарфы — очень. | No fridges needed here. Scarves, very much so. | Ledničky tu nejsou potřeba. Šály ano. | 这里不需要冰箱，但很需要围巾。
+world.volcano_city.name | Вулканический город | Volcano City | Sopečné město | 火山城
+world.volcano_city.desc | Лава за окном греет бесплатно. | The lava outside heats for free. | Láva za oknem topí zadarmo. | 窗外的岩浆提供免费暖气。
+world.underwater.name | Подводная цивилизация | Underwater Civilisation | Podvodní civilizace | 海底文明
+world.underwater.desc | Рыбы стоят в очереди и пускают пузыри. | Fish queue up and blow bubbles. | Ryby stojí frontu a pouštějí bubliny. | 鱼儿排着队吐泡泡。
+world.space_station.name | Космическая станция | Space Station | Vesmírná stanice | 空间站
+world.space_station.desc | Вид из окна меняется каждые девяносто минут. | The view changes every ninety minutes. | Výhled z okna se mění každých devadesát minut. | 窗外的风景每九十分钟一换。
+world.crystal_galaxy.name | Кристальная галактика | Crystal Galaxy | Křišťálová galaxie | 水晶星系
+world.crystal_galaxy.desc | Здесь сверкает всё, даже пыль. | Everything sparkles here, even the dust. | Tady se třpytí všechno, i prach. | 这里连灰尘都在闪光。
+world.infinity.name | Измерение бесконечности | Infinity Dimension | Dimenze nekonečna | 无限次元
+world.infinity.desc | Последний мир. Или первый — отсюда не видно. | The last world. Or the first, hard to tell from here. | Poslední svět. Nebo první, odsud to není vidět. | 最后的世界，或者最初的——从这里看不出来。
+
+# События
+event.zombie_invasion.name | Вторжение зомби | Zombie Invasion | Invaze zombie | 僵尸入侵
+event.zombie_invasion.desc | Целая толпа! Обслужи {0} зомби | A whole crowd! Serve {0} zombies | Celý dav! Obsluž {0} zombie | 一大群！接待 {0} 个僵尸
+event.golden_minute.name | Золотая минута | Golden Minute | Zlatá minuta | 黄金一分钟
+event.golden_minute.desc | Каждая продажа приносит вдвое больше | Every sale brings double | Každý prodej vynáší dvojnásobek | 每次销售收入翻倍
+event.giant_customer.name | Гигантский покупатель | Giant Customer | Obří zákazník | 巨型顾客
+event.giant_customer.desc | Он открывает крышу… и покупает всё! | He is opening the roof… and buying everything! | Otevírá střechu… a kupuje všechno! | 他掀开了屋顶……要买下所有东西！
+event.gravity_glitch.name | Сбой гравитации | Gravity Glitch | Porucha gravitace | 重力故障
+event.gravity_glitch.desc | Товары парят! Лови их — каждый уже продан | Goods are floating! Catch them, each one is sold | Zboží se vznáší! Chytej ho, každý kus je prodaný | 商品飘起来了！抓住就算卖出
+event.portal.name | Портал | Portal | Portál | 传送门
+event.portal.desc | Из портала выходят редкие гости | Rare guests step out of the portal | Z portálu vycházejí vzácní hosté | 稀有顾客从传送门中走出
+event.night_sale.name | Ночная распродажа | Night Sale | Noční výprodej | 夜间大促
+event.night_sale.desc | Покупателей вдвое больше, корзины полнее | Twice the customers, fuller baskets | Dvakrát víc zákazníků, plnější košíky | 顾客翻倍，购物篮更满
+event.robot_riot.name | Бунт роботов | Robot Riot | Vzpoura robotů | 机器人罢工
+event.robot_riot.desc | Роботы остановились. Почини проводку! | The robots have stopped. Fix the wiring! | Roboti se zastavili. Oprav vedení! | 机器人停工了，快修好线路！
+event.space_delivery.name | Космическая доставка | Space Delivery | Vesmírná zásilka | 太空快递
+event.space_delivery.desc | Тарелка привезла товар бесплатно | A saucer brought goods for free | Talíř přivezl zboží zadarmo | 飞碟送来免费货物
+event.golden_customer.name | Золотой покупатель | Golden Customer | Zlatý zákazník | 黄金顾客
+event.golden_customer.desc | Обслужи его: он платит в двадцать раз больше! | Serve him well: he pays twenty times more! | Obsluž ho dobře: platí dvacetkrát víc! | 好好招待他：他付二十倍的钱！
+event.crystal_rain.name | Кристальный дождь | Crystal Rain | Křišťálový déšť | 水晶雨
+event.crystal_rain.desc | Собирай кристаллы, пока не исчезли | Collect the crystals before they vanish | Sbírej krystaly, než zmizí | 趁水晶消失前收集它们
+event.dragon_day.name | День драконов | Dragon Day | Den draků | 巨龙日
+event.dragon_day.desc | Сегодня заходят только драконы. Щедрые! | Only dragons visit today. Generous ones! | Dnes chodí jen draci. A štědří! | 今天只有龙光临，而且很大方！
+event.reverse_reality.name | Обратная реальность | Reverse Reality | Obrácená realita | 逆转现实
+event.reverse_reality.desc | Все ходят задом наперёд, а опыта вдвое больше | Everyone walks backwards, experience is doubled | Všichni chodí pozpátku, zkušenosti jsou dvojnásobné | 大家都倒着走，经验翻倍
+event.black_hole.name | Чёрная дыра | Black Hole | Černá díra | 黑洞
+event.black_hole.desc | Необычный гость забирает остатки с полок и щедро платит | A strange guest takes what is left on shelves and pays well | Zvláštní host bere zbytky z regálů a dobře platí | 奇怪的客人带走货架余货并慷慨付款
+event.giants_shop.name | Магазин великанов | Giants' Shop | Obchod obrů | 巨人商店
+event.giants_shop.desc | Все выросли! Корзины тоже | Everyone has grown! Baskets too | Všichni vyrostli! Košíky taky | 大家都变大了！购物篮也是
+event.monster_festival.name | Фестиваль монстров | Monster Festival | Festival monster | 怪物嘉年华
+event.monster_festival.desc | Музыка, флажки и особенные гости | Music, bunting and special guests | Hudba, praporky a výjimeční hosté | 音乐、彩旗和特别来宾
+
+# Сезоны
+season.winter | Зимний сезон | Winter Season | Zimní sezóna | 冬季赛季
+season.dragon | Сезон драконов | Dragon Season | Dračí sezóna | 巨龙赛季
+season.cyber | Киберсезон | Cyber Season | Kybersezóna | 赛博赛季
+season.ocean | Сезон океана | Ocean Season | Oceánská sezóna | 海洋赛季
+season.galaxy | Сезон галактики | Galaxy Season | Galaktická sezóna | 银河赛季
+season.monster_festival | Фестиваль монстров | Monster Festival | Festival monster | 怪物节
+season.glitch | Сезон глюков | Glitch Season | Glitchová sezóna | 故障赛季

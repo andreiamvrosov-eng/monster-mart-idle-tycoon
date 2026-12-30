@@ -69,14 +69,17 @@ namespace MonsterMart.Tests
             }
 
             // Второе сохранение загруженной игры идентично первому: ничего не «плывёт» при перезапусках.
+            double stopped = b.Clock.Now;
+            b.Clock.LocalSource = () => stopped;
             Assert.AreEqual(b.Save().ToString(), Reload(b).Save().ToString());
         }
 
-        private static GameSimulation Reload(GameSimulation g)
+        internal static GameSimulation Reload(GameSimulation g)
         {
             var storage = new MemoryStorage();
             Assert.IsTrue(Manager(storage).TrySave(g));
             var copy = new GameSimulation(GameDatabase.CreateDefault(), 9);
+            copy.Clock.LocalSource = g.Clock.LocalSource;
             Assert.AreEqual(LoadOutcome.Loaded, Manager(storage).Load(copy));
             return copy;
         }

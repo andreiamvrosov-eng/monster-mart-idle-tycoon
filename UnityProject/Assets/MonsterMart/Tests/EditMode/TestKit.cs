@@ -36,6 +36,30 @@ namespace MonsterMart.Tests
             return condition(game);
         }
 
+        /// <summary>Денег хватит на всё.</summary>
+        public static readonly BigNumber Fortune = new BigNumber(1, 60);
+
+        /// <summary>Магазин нужного уровня: все открытые полки и кассы построены, при желании наняты все сотрудники.</summary>
+        public static GameSimulation BigShop(int level, bool staff, ulong seed = 5)
+        {
+            GameSimulation g = NewGame(false, seed);
+            g.Events.Auto = false;
+            g.Wallet.AddCoins(Fortune);
+            while (g.Building.ShopLevel < level) g.Building.UpgradeShop();
+            foreach (ShelfState s in g.Building.Shelves) if (!s.Built) g.Building.BuyShelf(s);
+            foreach (CheckoutStation c in g.Checkouts.All) if (!c.Built) g.Checkouts.Buy(c);
+            if (staff) foreach (EmployeeState e in g.Employees.All) g.Employees.Hire(e);
+            return g;
+        }
+
+        /// <summary>Все штуки товара, которые сейчас есть в магазине: склад, полки, корзины, руки сотрудников и заказы в пути.</summary>
+        public static long UnitsOf(GameSimulation g, ProductStock p)
+        {
+            long n = p.Stored + g.Inventory.IncomingOf(p) + g.Customers.UnpaidUnits(p) + g.Employees.CarriedUnits(p);
+            foreach (ShelfState s in g.Building.Shelves) if (s.Built && s.Product == p) n += s.Stock;
+            return n;
+        }
+
         public static void KeepStocked(GameSimulation game)
         {
             foreach (ShelfState s in game.Building.Shelves)

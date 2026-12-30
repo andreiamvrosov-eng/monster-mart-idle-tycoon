@@ -43,6 +43,8 @@ namespace MonsterMart.Core
 
         public TutorialStep Step { get; private set; }
         public bool IsActive { get { return Step != TutorialStep.Finished; } }
+        /// <summary>Сохранение сделано посреди обучения: оно продолжится, когда откроется магазин.</summary>
+        public bool IsResuming { get { return _resume != TutorialStep.Finished; } }
 
         public TutorialTarget Target
         {
@@ -82,7 +84,7 @@ namespace MonsterMart.Core
             _game.Building.ShelfRestocked += (shelf, units) => { if (Step == TutorialStep.StockShelf) Enter(TutorialStep.ServeFirst); };
             _game.Building.ShelfUpgraded += (shelf, before) => { if (Step == TutorialStep.UpgradeShelf) Enter(TutorialStep.Combo); };
             _game.Employees.Hired += e => { if (Step == TutorialStep.HireCashier) Finish(); };
-            _game.Checkout.CustomerServed += OnServed;
+            _game.Checkouts.CustomerServed += OnServed;
         }
 
         private void OnServed(SaleReceipt receipt)
