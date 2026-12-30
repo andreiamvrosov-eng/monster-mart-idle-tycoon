@@ -312,11 +312,11 @@ ENDCG } } }";
         public void SetUVs(int ch, List<Vector2> l) { if (ch < 4) uvs[ch] = l.Select(x => (Vector4)x).ToArray(); dirty = true; }
         public void SetUVs(int ch, Vector4[] a) { if (ch < 4) uvs[ch] = a; dirty = true; }
         public void SetUVs(int ch, Vector4[] a, int start, int len) { if (ch < 4) uvs[ch] = a; dirty = true; }
-        public void SetTriangles(List<int> l, int sub) { tri = l.ToArray(); dirty = true; }
-        public void SetTriangles(List<int> l, int sub, bool bounds) { tri = l.ToArray(); dirty = true; }
+        public void SetTriangles(List<int> l, int sub) { tri = l.ToArray(); dirty = true; RecalculateBounds(); }
+        public void SetTriangles(List<int> l, int sub, bool bounds) { tri = l.ToArray(); dirty = true; if (bounds) RecalculateBounds(); }
         public void SetTriangles(int[] l, int sub) { tri = l; dirty = true; RecalculateBounds(); }
-        public void SetTriangles(int[] l, int sub, bool bounds) { tri = l; dirty = true; }
-        public void SetTriangles(int[] l, int start, int len, int sub, bool bounds) { if (l.Length == len && start == 0) tri = l; else { tri = new int[len]; Array.Copy(l, start, tri, 0, len); } dirty = true; }
+        public void SetTriangles(int[] l, int sub, bool bounds) { tri = l; dirty = true; if (bounds) RecalculateBounds(); }
+        public void SetTriangles(int[] l, int start, int len, int sub, bool bounds) { if (l.Length == len && start == 0) tri = l; else { tri = new int[len]; Array.Copy(l, start, tri, 0, len); } dirty = true; if (bounds) RecalculateBounds(); }
         public void SetTriangles(int[] l, int start, int len, int sub, bool bounds, int baseVertex) => SetTriangles(l, start, len, sub, bounds);
         public void SetIndices(int[] l, MeshTopology t, int sub) { tri = l; dirty = true; }
         public int[] GetTriangles(int sub) => tri;

@@ -9,11 +9,12 @@ namespace MonsterMart.Game
         private static readonly Dictionary<string, ModelAsset> Cache = new Dictionary<string, ModelAsset>();
 
         private static readonly HashSet<string> Missing = new HashSet<string>();
-
+        /// <summary>С этих знаков в имени модели начинается правило перекраски.</summary>
+        public static readonly char[] Marks = { '#', '~', '@' };
         public static bool Exists(string name) { return Get(name, false) != null; }
 
         /// <summary>
-        /// Модель по имени. «имя#120» — та же модель со сдвигом оттенка на 120 градусов,
+        /// Модель по имени. «имя#120» — та же модель со сдвигом оттенка на 120 градусов, «имя~120» — сдвигается только фиолетовое (форма),
         /// «имя@RRGGBB@RRGGBB» — перекрашенная: первый цвет вместо фиолетового, второй вместо остальных ярких.
         /// </summary>
         public static ModelAsset Get(string name, bool required = true)
@@ -21,7 +22,7 @@ namespace MonsterMart.Game
             ModelAsset asset;
             if (Cache.TryGetValue(name, out asset)) return asset;
             if (!required && Missing.Contains(name)) return null;
-            int mark = name.IndexOfAny(new[] { '#', '@' });
+            int mark = name.IndexOfAny(Marks);
             if (mark > 0)
             {
                 ModelAsset source = Get(name.Substring(0, mark), required);
@@ -64,7 +65,7 @@ namespace MonsterMart.Game
             if (name.StartsWith("shelf_product_") || name.StartsWith("product_")) return "shelf_product_moon_cookies";
             if (name.StartsWith("litter_")) return "coin";
             if (name.StartsWith("decor_")) return "plant";
-            if (name.StartsWith("road_")) return "street";
+            if (name.StartsWith("road_")) return "road_garage";
             if (name.StartsWith("scene_") || name == "saucer" || name == "portal" || name == "black_hole" || name.StartsWith("giant_")) return "crystal";
             return Resources.Load<TextAsset>("Models/zombie") != null && name != "zombie" ? "zombie" : "box";
         }
@@ -78,7 +79,7 @@ namespace MonsterMart.Game
         {
             float turn = 0f;
             Color main = Color.white, second = Color.white;
-            bool replace = rule[0] == '@';
+            bool replace = rule[0] == '@', uniform = rule[0] == '~';
             if (replace)
             {
                 string[] parts = rule.Split(new[] { '@' }, System.StringSplitOptions.RemoveEmptyEntries);
@@ -94,7 +95,7 @@ namespace MonsterMart.Game
                 Color32 result;
                 if (!known.TryGetValue(key, out result))
                 {
-                    result = replace ? Replace(c, main, second) : Shift(c, turn);
+                    result = replace ? Replace(c, main, second) : Shift(c, turn, uniform);
                     known[key] = result;
                 }
                 result.a = c.a;
@@ -102,11 +103,11 @@ namespace MonsterMart.Game
             });
         }
 
-        private static Color32 Shift(Color32 c, float turn)
+        private static Color32 Shift(Color32 c, float turn, bool uniform)
         {
             float h, s, v;
             Color.RGBToHSV(c, out h, out s, out v);
-            if (s < 0.16f) return c;
+            if (s < 0.16f || uniform && (h < 0.66f || h > 0.80f)) return c;
             return Color.HSVToRGB(Mathf.Repeat(h + turn, 1f), s, v);
         }
 

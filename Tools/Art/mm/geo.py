@@ -138,6 +138,12 @@ class Mesh:
         self.e[:] = power
         return self
 
+    def rim(self, power=.6):
+        """Плёнка мыльного пузыря: почти прозрачная посередине, светится у края."""
+        self.halo(power)
+        self.g[:] = .5
+        return self
+
     def screen(self):
         self.kind = 2
         self.ao = False

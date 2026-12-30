@@ -236,7 +236,7 @@ namespace MonsterMart.Core
             E(l, "gaechka", EmployeeRole.Mechanic, 8, 30, 0.3f, 0.06f, 2.2f, "gaechka", 0f, "#84CC16");
             E(l, "bip", EmployeeRole.RobotHelper, 9, 35, 0.35f, 0.05f, 2f, "bip", 0f, "#25D9DE", 0f, 0f, 8, 1);
             E(l, "oscar", EmployeeRole.Cashier, 10, 35, 0.55f, 0.12f, 0f, "octavia", 150f, "#22C55E");
-            E(l, "zhuzha", EmployeeRole.Drone, 11, 35, 0.5f, 0.05f, 3f, "drone", 0f, "#FFD447", 0.2f, 0.02f);
+            E(l, "zhuzha", EmployeeRole.Drone, 11, 35, 0.5f, 0.05f, 3f, "zhuzha", 0f, "#FFD447", 0.2f, 0.02f);
             Loader(l, "boris", 12, 200f, "#F472B6");
             E(l, "ada", EmployeeRole.Engineer, 14, 40, 0.25f, 0.05f, 1.8f, "ada", 0f, "#F97316", 0.15f, 0.015f);
             E(l, "madam_veil", EmployeeRole.StoreAdmin, 17, 40, 1f, 0f, 1.4f, "madam_veil", 0f, "#C026D3", 0.05f, 0.004f);
@@ -248,7 +248,7 @@ namespace MonsterMart.Core
             Loader(l, "buba", 27, 100f, "#FACC15");
             E(l, "bop", EmployeeRole.RobotHelper, 30, 50, 0.35f, 0.05f, 2f, "bip", 200f, "#F43F5E", 0f, 0f, 8, 1);
             E(l, "shustrik", EmployeeRole.Courier, 33, 50, 1f, 0f, 3.2f, "vjik", 190f, "#38BDF8", 0.3f, 0.03f);
-            E(l, "zhora", EmployeeRole.Drone, 37, 50, 0.5f, 0.05f, 3f, "drone", 180f, "#A855F7", 0.2f, 0.02f);
+            E(l, "zhora", EmployeeRole.Drone, 37, 50, 0.5f, 0.05f, 3f, "zhuzha", 180f, "#A855F7", 0.2f, 0.02f);
             Loader(l, "bruno", 45, 290f, "#EF4444");
             E(l, "dr_tube", EmployeeRole.Scientist, 55, 55, 1f, 0f, 1.7f, "dr_flask", 170f, "#EC4899", 0.1f, 0.02f);
             E(l, "orest", EmployeeRole.Cashier, 60, 55, 0.55f, 0.12f, 0f, "octavia", 250f, "#25D9DE");

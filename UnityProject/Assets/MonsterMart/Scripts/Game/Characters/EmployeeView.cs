@@ -44,7 +44,8 @@ namespace MonsterMart.Game
         {
             string model = def.model.Length > 0 ? def.model : def.id;
             if (!ModelLibrary.Exists(model)) model = "octavia";
-            return def.hue == 0f ? model : model + "#" + Mathf.RoundToInt(def.hue);
+            // Осьминоги-кассиры отличаются цветом кожи, остальные — цветом формы.
+            return def.hue == 0f ? model : model + (def.role == EmployeeRole.Cashier ? "#" : "~") + Mathf.RoundToInt(def.hue);
         }
 
         /// <summary>Где сотрудник должен быть сейчас.</summary>

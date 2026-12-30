@@ -53,9 +53,10 @@ Shader "MonsterMart/Glow"
             float4 frag(v2f i) : SV_Target
             {
                 float4 t = tex2D(_MainTex, i.uv.xy);
-                // Оболочка-ореол (uv.z = 1) плавно гаснет к краям силуэта.
+                // uv.z: 1 — ореол, гаснет к краям силуэта; 0.5 — плёнка мыльного пузыря, видна у края; 0 — ровный свет.
                 float facing = saturate(dot(normalize(i.normal), _MMViewDir.xyz));
-                float shell = lerp(1.0, facing * facing * facing, i.uv.z);
+                float rim = 1.0 - facing;
+                float shell = i.uv.z > 0.75 ? facing * facing * facing : (i.uv.z > 0.25 ? 0.10 + rim * rim : 1.0);
                 return float4(i.color.rgb * t.rgb, i.color.a * t.a * shell);
             }
             ENDCG

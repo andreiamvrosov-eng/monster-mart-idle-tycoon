@@ -61,7 +61,7 @@ namespace MonsterMart.Game
             _hipsRest = Model.RestPosition("hips");
             _bodyRest = Model.RestPosition("body");
             string look = kind;
-            int variant = kind.IndexOfAny(new[] { '#', '@' });
+            int variant = kind.IndexOfAny(ModelLibrary.Marks);
             if (variant > 0) look = kind.Substring(0, variant);
             Family = look;
             _gait = GaitOf(look);
@@ -111,7 +111,8 @@ namespace MonsterMart.Game
                 case "space_whale":
                 case "intergalactic_emperor":
                 case "dr_flask":
-                case "phasik": return Gait.Float;
+                case "phasik":
+                case "madam_veil": return Gait.Float;
                 case "robot":
                 case "bip":
                 case "unknown_404": return Gait.Roll;
@@ -134,7 +135,7 @@ namespace MonsterMart.Game
                 case "crystal_titan": return Gait.Stomp;
                 case "mech_spider": return Gait.Crawl;
                 case "bat":
-                case "drone": return Gait.Flap;
+                case "zhuzha": return Gait.Flap;
                 case "upside_down": return Gait.HandStand;
                 default: return Gait.Brisk;
             }

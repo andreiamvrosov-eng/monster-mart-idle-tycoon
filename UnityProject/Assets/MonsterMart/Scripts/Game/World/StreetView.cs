@@ -50,7 +50,7 @@ namespace MonsterMart.Game
             if (_yard != null) Object.Destroy(_yard);
             if (_scenery != null) Object.Destroy(_scenery);
             string road = "road_" + id;
-            _road = ModelLibrary.Spawn(ModelLibrary.Exists(road) ? road : "street", _root);
+            _road = ModelLibrary.Spawn(ModelLibrary.Exists(road) ? road : "road_garage", _root);
             _yard = YardBuilder.BuildYard(plan, world, _root);
             _scenery = YardBuilder.BuildScenery(plan, id, 40 + world, _root);
             bool city = world <= 2;

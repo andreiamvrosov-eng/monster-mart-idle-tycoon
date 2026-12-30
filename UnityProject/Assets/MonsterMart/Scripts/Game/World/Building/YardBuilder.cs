@@ -92,9 +92,11 @@ namespace MonsterMart.Game
 
         private static void Lawn(MeshKit kit, ShopPlan plan, YardStyle style)
         {
+            // До самого горизонта: иначе за деревьями и домами виден край другой земли.
+            const float far = 26f;
             kit.Paint(style.Lawn, 0.1f);
-            kit.Box(new Vector3(plan.Right * 0.5f + 3.3f, -0.09f, plan.Back + 3.3f), new Vector3(plan.Right + 7f, 0.10f, 6f), 0.03f, 1.6f);
-            kit.Box(new Vector3(plan.Right + 3.6f, -0.09f, plan.Back * 0.5f - 0.5f), new Vector3(6.5f, 0.10f, plan.Back + 1f), 0.03f, 1.6f);
+            kit.Box(new Vector3((plan.Right + far) * 0.5f, -0.09f, plan.Back + 0.3f + far * 0.5f), new Vector3(plan.Right + far, 0.10f, far), 0.03f, 2.4f);
+            kit.Box(new Vector3(plan.Right + 0.35f + far * 0.5f, -0.09f, plan.Back * 0.5f - 0.35f), new Vector3(far, 0.10f, plan.Back + 1.3f), 0.03f, 2.4f);
         }
 
         /// <summary>Дома, деревья, скалы за стенами магазина и через дорогу.</summary>

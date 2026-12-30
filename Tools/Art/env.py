@@ -550,6 +550,8 @@ def street_lamp(m):
     m.add(ball(.115, 14, 10).move(.62, 3.03, 0).color('#FFE9B0').emit(1.5).noao(), ball(.52, 14, 10).move(.62, 3.0, 0).color('#FFC96B').halo(.42))
     for y in (.55, .62):
         m.add(cyl(.066, .02, .006, 12).move(0, y, 0).color(TEAL).gloss(.6))
+    # Коробочка с красной кнопкой: кто заметит и нажмёт, найдёт секрет.
+    m.add(rbox(.11, .15, .07, .015, 1).rot('y', 45).move(-.055, .95, -.055).color('#2A1F45').gloss(.5), cyl(.032, .035, .012, 14).rot('x', 90).rot('y', 45).move(-.085, .965, -.085).color(RED).emit(.55).gloss(.9).noao())
     m.socket('light', 'root', (.62, 2.9, 0))
 
 
@@ -738,10 +740,6 @@ for i in range(3):
 for fn, yaw in ((junk_a, 180), (junk_b, 270), (street_lamp, 0), (trash, 0), (hydrant, 0), (plant, 0), (bench, 270)):
     simple(fn.__name__, fn, shadow=(yaw,), ao=.45, ground=True)
 simple('drone', drone, ao=.2)
-simple('street', street, ao=.6)
-simple('city', city, ao=1.6, strength=.9)
-
-
 def build(name):
     ALL[name]()
 

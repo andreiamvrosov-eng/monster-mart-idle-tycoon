@@ -36,7 +36,7 @@ def cap(g, y, col=UNI, r=1.0, visor=True, badge_=True, k=0.):
     if visor:
         def f(p):
             z, x = p[:, 2] - q[2] + .03, p[:, 0]
-            return np.maximum(np.abs(p[:, 1] - (y + .020 + k * q[2] - .55 * z ** 2 - .32 * x ** 2)) - .012, np.maximum(np.hypot(x / 1.35, z) - .165, -z)) - .004
+            return np.maximum(np.abs(p[:, 1] - (y + .020 + k * q[2] - .55 * z ** 2 - .32 * x ** 2)) - .012, np.maximum(np.hypot(x / 1.35, z) - .135, -z)) - .004
         g.add(blob(f, .011, 420).color(UNI2 if col == UNI else col).gloss(.35).bone('head'))
     if badge_:
         w = g.on(0, y + .105, out=.028)
@@ -56,7 +56,7 @@ def bobo():
     g.eyes(.118, 1.110, .076, iris='#3B1D06', pr=.54, lid=26, skin=c, look=(-.06, .02), sizes=(1, 1.04)).brows(.122, 1.200, .14, .024, -4, d)
     g.nose(1.042, (.052, .036, .036), '#2A1410', out=.018, gloss=.9)
     g.grin(.945, .19, .070, tongue='#FF6FA8', teeth=((-.028, .034, .028, True), (.010, .034, .028, True))).cheeks(.225, 1.015, .040, '#F08A5D')
-    cap(g, 1.225, k=.10)
+    cap(g, 1.245, k=.16)
     overalls(g, .32, y=.42, bib=(.165, .755), straps=.825)
     # Рулетка и карандаш: грузчик всё меряет на глаз, но носит.
     q = g.on(.20, .475, f, .045)
@@ -371,11 +371,11 @@ def ada():
         g.add(tube(p, .005, 5).color(t).emit(1.0).noao().thin().bone('head'))
         g.add(cyl(.058, .040, .014, 16).rot('z', 90).move(s * .285, 1.080, -.01).color(UNI).gloss(.7).bone('head'), ball(.020, 9, 7).move(s * .308, 1.080, -.01).color(t).emit(1.2).noao().bone('head'))
     g.grin(.925, .11, .044, tongue='#67E8F9').cheeks(.180, .985, .032, '#F9A8D4')
-    g.hair('#F59E0B', lambda p: 1.185 + .06 * p[:, 2] - p[:, 1], .030, 900, .70)
-    brim = lambda p: np.maximum(np.abs(p[:, 1] - (1.192 + .06 * p[:, 2] - .10 * np.clip(p[:, 2] - .2, 0, 1))) - .010, np.hypot(p[:, 0] / .345, (p[:, 2] - .035) / .385) * .36 - .36) - .005
+    g.hair('#F59E0B', lambda p: 1.205 + .22 * p[:, 2] - p[:, 1], .030, 900, .70)
+    brim = lambda p: np.maximum(np.abs(p[:, 1] - (1.212 + .22 * p[:, 2])) - .010, np.hypot(p[:, 0] / .325, p[:, 2] / .325) * .325 - .325) - .005
     g.add(blob(brim, .013, 700).color('#D97706').gloss(.70).bone('head'))
-    g.add(blob(lambda p: np.maximum(np.maximum(np.abs(g.hf(p) - .036) - .014, np.abs(p[:, 0]) - .030), 1.21 - p[:, 1]) - .003, .011, 300).color('#FBBF24').gloss(.7).bone('head'))
-    q = g.on(0, 1.262, out=.050)
+    g.add(blob(lambda p: np.maximum(np.maximum(np.abs(g.hf(p) - .036) - .014, np.abs(p[:, 0]) - .030), 1.225 + .22 * p[:, 2] - p[:, 1]) - .003, .011, 300).color('#FBBF24').gloss(.7).bone('head'))
+    q = g.on(0, 1.300, out=.045)
     g.add(cyl(.038, .040, .010, 16).rot('x', 78).move(*q).color('#C9D3EA').gloss(.9).bone('head'), cyl(.027, .044, .010, 14).rot('x', 78).move(*(q + [0, .001, .005])).color('#FFFBEB').emit(2.2).noao().bone('head'))
     # Хвост из светящихся проводов.
     g.m.bone('tail2', 'head', (0, 1.10, -.26))
@@ -429,7 +429,7 @@ def madam_veil():
     g.add(h.color(UNI).gloss(.45).bone('hat'), tube([np.array([np.cos(t) * .124, .022, np.sin(t) * .124]) for t in np.linspace(0, 2 * np.pi, 25)[:-1]], .014, 7, closed=True).rot('z', -17).rot('x', 9).move(.085, 1.385, .02).color(GOLD).gloss(.95).bone('hat'))
     g.add(tube(bez((.175, 1.40, .02), (.30, 1.58, -.02), (.40, 1.56, -.12), (.42, 1.44, -.16), n=10), [.010, .028, .042, .050, .052, .049, .042, .031, .018, .003], 7).scale(1, 1, .45, at=(.3, 1.5, -.06)).color('#F9A8D4').gloss(.2).bone('hat'))
     veil = lambda p: np.maximum(np.maximum(np.abs(g.hf(p) - .060) - .003, .5 * (np.abs(p[:, 0] - .02) - .245)), np.maximum(1.130 + .10 * np.abs(p[:, 0]) - p[:, 1], p[:, 1] - 1.36))
-    g.add(blob(lambda p: np.maximum(veil(p), .02 - p[:, 2]), .017, 420).color('#DDD6FE').halo(.42).bone('head'))
+    g.add(blob(lambda p: np.maximum(veil(p), .02 - p[:, 2]), .017, 420).color('#DDD6FE').halo(.09).bone('head'))
     # Гарнитура.
     g.add(tube(bez((.268, 1.09, .02), (.255, .98, .16), (.11, .955, .265), n=8), .009, 6).color(DARK).gloss(.6).bone('head'), ball(.022, 10, 8).move(.108, .955, .267).color('#73FF57').emit(.8).noao().bone('head'), cyl(.050, .036, .014, 16).rot('z', 90).move(.278, 1.095, .0).color(DARK).gloss(.6).bone('head'))
     g.arms(c, .032, hand='hand', sleeve=UNI2, cuff=GOLD, skin='#F8FAFC', size=.94, gloss=.35)
@@ -465,7 +465,8 @@ def dr_flask():
     liquid = lambda p: smax((np.hypot(p[:, 0], p[:, 2]) - R(p[:, 1]) + .020) * .82, np.maximum(.885 - p[:, 1], p[:, 1] - 1.155 - .012 * np.sin(p[:, 0] * 22)), .02)
     g.skull(grad((.88, '#15803D'), (1.0, '#4ADE80'), (1.16, '#D9F99D')), liquid, 1100, gloss=.95, emit=.30)
     g.hf = lambda p: smax((np.hypot(p[:, 0], p[:, 2]) - R(p[:, 1])) * .82, np.maximum(.875 - p[:, 1], p[:, 1] - 1.40), .01)
-    g.add(lathe(prof, 30).color('#D9FBFF').halo(.34).bone('head'), tube([(np.cos(t) * .100, 1.402, np.sin(t) * .100) for t in np.linspace(0, 2 * np.pi, 25)[:-1]], .015, 7, closed=True).color('#E0F7FF').gloss(.98).emit(.15).bone('head'))
+    g.add(lathe([(.196, 1.150), (.146, 1.225), (.100, 1.300), (.090, 1.345), (.088, 1.392)], 28).color(grad((1.15, '#BBF7D0'), (1.26, '#CFF8F4'), (1.40, '#EFFFFD'))).gloss(.98).emit(.16).bone('head'))
+    g.add(lathe(prof, 30).color('#D9FBFF').halo(.22).bone('head'), tube([(np.cos(t) * .100, 1.402, np.sin(t) * .100) for t in np.linspace(0, 2 * np.pi, 25)[:-1]], .015, 7, closed=True).color('#E0F7FF').gloss(.98).emit(.15).bone('head'))
     g.add(tube(bez((-.200, .950, .175), (-.165, 1.09, .125), (-.105, 1.22, .085), n=7), [.003, .012, .015, .015, .013, .009, .002], 6).color('#FFFFFF').glow().emit(.7).bone('head'))
     g.hf, glass = liquid, g.hf
     g.eyes(.100, 1.035, .090, .45, iris='#14532D', pr=.46, lid=22, skin='#4ADE80', look=(-.06, .02), sizes=(1.08, .94))
@@ -564,8 +565,9 @@ def zhuzha():
     for s, n in SIDES:
         g.bone('wing' + n, 'body', (s * .09, .90, -.08))
         for (a, b, r, q) in (((s * .10, .905, -.07), (s * .44, 1.02, -.12), .115, .42), ((s * .09, .90, -.13), (s * .33, .93, -.27), .085, .36)):
-            w = blob(lambda p, a=a, b=b, r=r: s_cap(np.stack([p[:, 0], a[1] + (p[:, 1] - a[1] - (np.abs(p[:, 0]) - .1) * (b[1] - a[1]) / (abs(b[0]) - .1)) * 7, p[:, 2]], 1), (a[0], a[1], a[2]), (b[0], a[1], b[2]), .020, r) * .5, .016, 220)
-            g.add(w.color('#DFF9FF').gloss(.95).emit(.35).noao().bone('wing' + n))
+            L = np.subtract(b, a)
+            w = ball(1, 20, 8).scale(np.linalg.norm(L) * .5, .007, r * .72).rot('z', np.degrees(np.arctan2(L[1], abs(L[0]))) * s).rot('y', np.degrees(np.arctan2(-L[2], abs(L[0]))) * s).move(*((np.array(a) + b) / 2))
+            g.add(w.color(lambda v, n: mix(hexc('#A5F3FC'), hexc('#F4FEFF'), .5 + .5 * np.sin(v[:, 0] * 60))).gloss(.95).emit(.35).noao().bone('wing' + n))
         g.add(ball(.034, 11, 8).move(s * .09, .90, -.10).color(DARK).gloss(.7).bone('body'))
     g.m.bone('antenna', 'body', (0, .92, .10))
     g.pair(bez((.055, .91, .11), (.075, 1.03, .13), (.135, 1.08, .19), n=6), .011, DARK, 'antenna', 6)
