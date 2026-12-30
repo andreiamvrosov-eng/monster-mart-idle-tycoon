@@ -1,32 +1,62 @@
+using MonsterMart.Core;
 using UnityEngine;
 
 namespace MonsterMart.Game
 {
-    /// <summary>Улица и город вокруг магазина. Некоторые предметы живые и отзываются на касание.</summary>
+    /// <summary>
+    /// Улица, двор и пейзаж вокруг магазина. У каждого мира своя дорога и свои окрестности.
+    /// Некоторые предметы живые и отзываются на касание.
+    /// </summary>
     public sealed class StreetView
     {
-        private readonly Prop _plant, _trash, _lamp, _lampFar, _hydrant, _bench;
+        private readonly GameSimulation _game;
+        private readonly Transform _root;
+        private readonly Prop _plant, _trash, _lamp, _lampFar, _lampBack, _hydrant, _bench;
+        private ModelInstance _road;
+        private GameObject _yard, _scenery;
+        private string _shown;
         private float _time, _peek, _peekTarget, _peekAt = 6f, _snap;
 
-        public StreetView(Transform parent)
+        public StreetView(GameSimulation game, Transform parent)
         {
-            var root = new GameObject("Street").transform;
-            root.SetParent(parent, false);
-            ModelLibrary.Spawn("street", root);
-            ModelLibrary.Spawn("city", root);
-            _lamp = Place(root, "street_lamp", new Vector3(-2.62f, 0f, 5.6f), 0);
-            _lampFar = Place(root, "street_lamp", new Vector3(-2.62f, 0f, -3.6f), 0);
-            _bench = Place(root, "bench", new Vector3(-0.55f, 0f, 5.6f), 270);
-            _trash = Place(root, "trash", new Vector3(-0.62f, 0f, 7.0f), 0);
-            _hydrant = Place(root, "hydrant", new Vector3(-2.55f, 0f, 0.55f), 0);
-            _plant = Place(root, "plant", new Vector3(-0.58f, 0f, 1.05f), 0);
+            _game = game;
+            _root = new GameObject("Street").transform;
+            _root.SetParent(parent, false);
+            _lamp = Place("street_lamp", new Vector3(-2.62f, 0f, 5.6f), 0);
+            _lampFar = Place("street_lamp", new Vector3(-2.62f, 0f, -3.6f), 0);
+            _lampBack = Place("street_lamp", new Vector3(-2.62f, 0f, 14.8f), 0);
+            _bench = Place("bench", new Vector3(-0.55f, 0f, 5.6f), 270);
+            _trash = Place("trash", new Vector3(-0.62f, 0f, 7.0f), 0);
+            _hydrant = Place("hydrant", new Vector3(-2.55f, 0f, 0.55f), 0);
+            _plant = Place("plant", new Vector3(-0.58f, 0f, 1.05f), 0);
         }
 
-        private static Prop Place(Transform root, string model, Vector3 at, int yaw)
+        private Prop Place(string model, Vector3 at, int yaw)
         {
-            var prop = new Prop(model, root, at, yaw);
+            var prop = new Prop(model, _root, at, yaw);
             prop.Show(model);
             return prop;
+        }
+
+        /// <summary>Подогнать двор и пейзаж под размер здания и мир.</summary>
+        public void Fit(ShopPlan plan)
+        {
+            int world = _game.Worlds.Current;
+            string key = plan.Right + "/" + plan.Back + "/" + plan.Front + "/" + world;
+            if (key == _shown) return;
+            _shown = key;
+            string id = _game.Worlds.Definition.id;
+            if (_road != null) Object.Destroy(_road.Root);
+            if (_yard != null) Object.Destroy(_yard);
+            if (_scenery != null) Object.Destroy(_scenery);
+            string road = "road_" + id;
+            _road = ModelLibrary.Spawn(ModelLibrary.Exists(road) ? road : "street", _root);
+            _yard = YardBuilder.BuildYard(plan, world, _root);
+            _scenery = YardBuilder.BuildScenery(plan, id, 40 + world, _root);
+            bool city = world <= 2;
+            _hydrant.Holder.gameObject.SetActive(city);
+            _bench.Holder.gameObject.SetActive(world != 7);
+            _lampBack.Holder.gameObject.SetActive(plan.Back > 9f);
         }
 
         public Vector3 LampLight { get { return _lamp.Model.Socket("light"); } }
@@ -46,6 +76,15 @@ namespace MonsterMart.Game
                 _peekTarget = _peekTarget > 0f ? 0f : 1f;
                 _peekAt = 3f;
                 AudioManager.PlayVaried("door", 0.4f, 0.1f);
+                return true;
+            }
+            // Маленькая красная кнопка на фонарном столбе: одна из пасхалок.
+            Vector3 button = _lamp.Holder.position + new Vector3(-0.08f, 0.95f, -0.08f);
+            if (WorldMath.Hit(ray, button, new Vector3(0.16f, 0.2f, 0.16f)) >= 0f)
+            {
+                FxSystem.Sparkle(button, new Color32(255, 90, 110, 255), 12, 0.2f);
+                AudioManager.Play("button", 0.8f, 0.7f);
+                _game.Eggs.PressHiddenButton();
                 return true;
             }
             return false;

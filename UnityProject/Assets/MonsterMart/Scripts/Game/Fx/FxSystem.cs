@@ -242,6 +242,29 @@ namespace MonsterMart.Game
             Emit(at, new Burst { sprite = FxSprite.Spark, count = 1, up = 1.5f, drag = 0.4f, life = 1.5f, size = 0.55f, sizeEnd = 0.02f, spin = 140f, color = new Color32(255, 226, 120, 255), colorEnd = new Color32(255, 170, 40, 0), glow = true });
         }
 
+        /// <summary>Монета падает сверху и подскакивает на полу.</summary>
+        public static void CoinRain(Vector3 at)
+        {
+            Emit(at, new Burst { sprite = FxSprite.Coin, count = 1, speed = 0.2f, spread = 0.2f, gravity = 8f, life = 1.5f, size = 0.24f, sizeEnd = 0.18f, color = White, colorEnd = White });
+        }
+
+        /// <summary>Клубок цветного тумана у пола.</summary>
+        public static void Mist(Vector3 at, Color32 color)
+        {
+            Emit(at, new Burst { sprite = FxSprite.Puff, count = 1, speed = 0.12f, up = 0.12f, drag = 0.4f, life = 3.2f, size = 0.9f, sizeEnd = 1.8f, color = color, colorEnd = new Color32(color.r, color.g, color.b, 0) });
+        }
+
+        /// <summary>Искра летит из одной точки в другую.</summary>
+        public static void Pull(Vector3 from, Vector3 to, Color32 color, float seconds)
+        {
+            Vector3 v = (to - from) / Mathf.Max(0.05f, seconds);
+            if (_instance == null || _instance._count >= Capacity) return;
+            _instance._items[_instance._count++] = new Particle
+            {
+                position = from, velocity = v, life = seconds, size = 0.16f, sizeEnd = 0.03f, color = color, colorEnd = color, sprite = (int)FxSprite.Spark, frames = 1, glow = true
+            };
+        }
+
         public static void Tap(Vector3 at)
         {
             Emit(at, new Burst { sprite = FxSprite.Spark, count = 3, speed = 1.1f, up = 0.4f, life = 0.28f, size = 0.26f, sizeEnd = 0.02f, spin = 90f, color = new Color32(160, 255, 140, 255), colorEnd = new Color32(80, 255, 90, 0), glow = true });
@@ -251,7 +274,7 @@ namespace MonsterMart.Game
     /// <summary>Мягкие тени и круги на полу одной сеткой.</summary>
     public sealed class GroundMarks
     {
-        private const int Capacity = 64;
+        private const int Capacity = 160;
         private readonly Mesh _mesh;
         private readonly GameObject _object;
         private readonly Vector3[] _vertices = new Vector3[Capacity * 4];
@@ -284,12 +307,13 @@ namespace MonsterMart.Game
 
         public void Begin() { _count = 0; }
 
-        public void Shadow(Vector3 position, float radius, float height)
+        /// <summary>Тень под предметом: height — высота над полом, floor — высота самого пола.</summary>
+        public void Shadow(Vector3 position, float radius, float height, float floor = 0f)
         {
             if (!ShadowsOn) return;
             // Чем выше предмет над полом, тем шире и бледнее тень.
             float k = 1f / (1f + Mathf.Max(0f, height) * 1.4f);
-            Add(new Vector3(position.x, 0.012f, position.z), radius * (1.25f - 0.25f * k), 0f, (int)FxSprite.Blob, new Color32(22, 10, 48, (byte)(150f * k)));
+            Add(new Vector3(position.x, floor + 0.012f, position.z), radius * (1.25f - 0.25f * k), 0f, (int)FxSprite.Blob, new Color32(22, 10, 48, (byte)(150f * k)));
         }
 
         public void Mark(Vector3 position, float radius, float angle, FxSprite sprite, Color32 color)
@@ -323,7 +347,7 @@ namespace MonsterMart.Game
             _mesh.SetColors(_colors, 0, _count * 4);
             _mesh.SetUVs(0, _uv, 0, _count * 4);
             _mesh.SetTriangles(_triangles, 0, _count * 6, 0, false);
-            _mesh.bounds = new Bounds(new Vector3(3.5f, 0f, 3.5f), new Vector3(60f, 1f, 60f));
+            _mesh.bounds = new Bounds(new Vector3(8f, 0f, 6f), new Vector3(80f, 6f, 80f));
         }
     }
 }

@@ -258,7 +258,7 @@ namespace MonsterMart.Game
                 case TutorialStep.HireCashier:
                     Reveal(true, true, false, true);
                     ShowHireTask();
-                    b.GuideTo(new Vector3(4.0f, 1.45f, 0.2f), _game.World.Cashier.Position);
+                    b.GuideTo(new Vector3(4.0f, 1.45f, 0.2f), _game.World.Staff[0].Position);
                     b.Say(L.Get("byte.tutorial.hire"), ByteMood.Suspicious, 4.6f, 2);
                     break;
                 case TutorialStep.Finished:

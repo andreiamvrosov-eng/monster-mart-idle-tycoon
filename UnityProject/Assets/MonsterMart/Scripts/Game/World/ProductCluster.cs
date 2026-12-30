@@ -21,6 +21,7 @@ namespace MonsterMart.Game
 
         private readonly Transform _root;
         private readonly Transform[] _bones = new Transform[Slots];
+        private readonly Vector3[] _rest = new Vector3[Slots];
         private readonly Spring[] _size = new Spring[Slots];
         private readonly float[] _delay = new float[Slots];
         private readonly bool[] _visible = new bool[Slots];
@@ -49,7 +50,7 @@ namespace MonsterMart.Game
             {
                 int index;
                 if (s.name.Length < 2 || s.name[0] != 's' || !int.TryParse(s.name.Substring(1), out index) || index >= Slots) continue;
-                _bones[index].localPosition = s.position;
+                _bones[index].localPosition = _rest[index] = s.position;
                 _bones[index].localRotation = Quaternion.Euler(0f, (index * 37 % 11 - 5) * 2.4f, 0f);
             }
         }
@@ -103,6 +104,17 @@ namespace MonsterMart.Game
             }
             Count = count;
             _settled = false;
+        }
+
+        /// <summary>Невесомость: предметы всплывают и медленно вращаются. 0 — стоят на местах.</summary>
+        public void Float(float amount, float time)
+        {
+            for (int i = 0; i < Slots; i++)
+            {
+                float a = time * (0.7f + i % 4 * 0.13f) + i * 1.7f;
+                _bones[i].localPosition = _rest[i] + new Vector3(Mathf.Sin(a) * 0.10f, 0.30f + Mathf.Sin(a * 1.3f) * 0.16f + i / PerRow * 0.12f, -0.28f + Mathf.Cos(a * 0.8f) * 0.12f) * amount;
+                _bones[i].localRotation = Quaternion.Euler(Mathf.Sin(a * 0.6f) * 40f * amount, (i * 37 % 11 - 5) * 2.4f + a * 40f * amount, Mathf.Cos(a * 0.7f) * 40f * amount);
+            }
         }
 
         /// <summary>Место предмета, который исчезнет следующим.</summary>

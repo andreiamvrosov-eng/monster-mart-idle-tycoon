@@ -10,14 +10,14 @@ namespace MonsterMart.Game
     public sealed class CameraController
     {
         private const float Yaw = 45f, Pitch = 40f, Distance = 40f;
-        private const float MinWidth = 4.6f, MaxWidth = 15f;
-        private static readonly Vector2 Home = new Vector2(3.35f, 3.35f);
-
+        private const float MinWidth = 4.6f;
+        private Vector2 Home = new Vector2(3.35f, 3.35f), _min = new Vector2(-2.5f, -2.5f), _max = new Vector2(8.5f, 8.5f);
+        private float _homeWidth = 10.1f, _maxWidth = 15f;
         public readonly Camera Camera;
         public readonly Transform Transform;
         private readonly GameSettings _settings;
 
-        private Vector2 _focus = Home, _velocity, _goalFocus = Home;
+        private Vector2 _focus = new Vector2(3.35f, 3.35f), _velocity, _goalFocus = new Vector2(3.35f, 3.35f);
         private float _size, _goalSize, _cover, _goalCover;
         private bool _flying, _dragging;
         private float _flyTime, _flyLength, _fromSize;
@@ -33,9 +33,9 @@ namespace MonsterMart.Game
             Camera = go.AddComponent<Camera>();
             Camera.orthographic = true;
             Camera.clearFlags = CameraClearFlags.SolidColor;
-            Camera.backgroundColor = WorldLighting.Background;
+            Camera.backgroundColor = new Color32(0x17, 0x10, 0x27, 255);
             Camera.nearClipPlane = 1f;
-            Camera.farClipPlane = 90f;
+            Camera.farClipPlane = 110f;
             Camera.allowHDR = false;
             Camera.useOcclusionCulling = false;
             go.AddComponent<AudioListener>();
@@ -50,8 +50,22 @@ namespace MonsterMart.Game
         private static float Aspect { get { return Screen.width / (float)Mathf.Max(1, Screen.height); } }
 
         /// <summary>Половина высоты кадра, при которой виден весь магазин.</summary>
-        private static float HomeSize { get { return Mathf.Max(10.1f / Aspect * 0.5f, 7.4f); } }
+        private float HomeSize { get { return Mathf.Max(_homeWidth / Aspect * 0.5f, 7.4f * _homeWidth / 10.1f); } }
 
+        /// <summary>Размер магазина изменился: другие «дом», пределы сдвига и отдаление.</summary>
+        public void Fit(ShopPlan plan, bool move)
+        {
+            Home = plan.Home;
+            _homeWidth = plan.HomeWidth;
+            _maxWidth = plan.MaxWidth;
+            _min = plan.ClampMin;
+            _max = plan.ClampMax;
+            if (move) GoHome();
+            else Jump(Home, _homeWidth);
+            if (!move) { _size = _goalSize = HomeSize; Place(); }
+        }
+
+        public float HomeWidth { get { return _homeWidth; } }
         private static float SizeOfWidth(float width) { return width / Aspect * 0.5f; }
 
         /// <summary>Доля экрана, закрытая снизу панелью.</summary>
@@ -88,7 +102,9 @@ namespace MonsterMart.Game
         /// <summary>Показать точку магазина, не меняя масштаб: например, полку, которую улучшают.</summary>
         public void LookAt(Vec2 point)
         {
-            Fly(Vector2.Lerp(Home, new Vector2(point.x, point.z), 0.35f), Mathf.Min(_goalSize, HomeSize), 0.45f);
+            // В маленьком магазине хватает лёгкого наклона, в большом надо подъехать к самому месту.
+            float k = Mathf.Lerp(0.35f, 0.85f, Mathf.InverseLerp(10.1f, 14f, _homeWidth));
+            Fly(Vector2.Lerp(Home, new Vector2(point.x, point.z), k), Mathf.Min(_goalSize, HomeSize), 0.45f);
         }
 
         public void BeginDrag()
@@ -118,7 +134,7 @@ namespace MonsterMart.Game
         {
             _flying = false;
             float before = _size;
-            _goalSize = Mathf.Clamp(_goalSize * factor, SizeOfWidth(MinWidth), Mathf.Max(SizeOfWidth(MaxWidth), HomeSize * 1.25f));
+            _goalSize = Mathf.Clamp(_goalSize * factor, SizeOfWidth(MinWidth), Mathf.Max(SizeOfWidth(_maxWidth), HomeSize * 1.25f));
             _size = _goalSize;
             Vector2 offset = centre - new Vector2(Screen.width, Screen.height) * 0.5f;
             float k = before > 0f ? _size / before : 1f;
@@ -133,10 +149,10 @@ namespace MonsterMart.Game
 
         private void Clamp()
         {
-            _goalFocus.x = Mathf.Clamp(_goalFocus.x, -2.5f, 8.5f);
-            _goalFocus.y = Mathf.Clamp(_goalFocus.y, -2.5f, 8.5f);
-            _focus.x = Mathf.Clamp(_focus.x, -2.5f, 8.5f);
-            _focus.y = Mathf.Clamp(_focus.y, -2.5f, 8.5f);
+            _goalFocus.x = Mathf.Clamp(_goalFocus.x, _min.x, _max.x);
+            _goalFocus.y = Mathf.Clamp(_goalFocus.y, _min.y, _max.y);
+            _focus.x = Mathf.Clamp(_focus.x, _min.x, _max.x);
+            _focus.y = Mathf.Clamp(_focus.y, _min.y, _max.y);
         }
 
         public void Tick(float dt)

@@ -155,7 +155,7 @@ namespace MonsterMart.Game
                 g.Shape.Style = known ? UiTheme.Card() : UiTheme.CardLocked();
                 g.Name.Text = known ? L.Get(g.Def.NameKey) : "???";
                 bool later = Sim.Building.ShopLevel < g.Def.requiredShopLevel;
-                g.Ability.Text = known ? L.Get(g.Def.AbilityKey) : later ? L.Get("ui.guest_at_shop", g.Def.requiredShopLevel) : L.Get("ui.guest_soon");
+                g.Ability.Text = known ? L.Get(g.Def.AbilityKey, L.Num(g.Def.AbilityValue)) : later ? L.Get("ui.guest_at_shop", g.Def.requiredShopLevel) : L.Get("ui.guest_soon");
                 g.Visits.Text = known ? L.Plural("ui.visits", visits) : "";
                 foreach (UiIcon icon in g.Loves) Ui.Show(icon, known);
             }

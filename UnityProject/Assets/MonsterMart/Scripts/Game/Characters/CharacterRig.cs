@@ -3,16 +3,14 @@ using UnityEngine;
 
 namespace MonsterMart.Game
 {
-    public enum Pose { Idle, Browse, Carry, Cheer, Angry, Work, Wave, Sleep }
-
+    public enum Pose { Idle, Browse, Carry, Cheer, Angry, Work, Wave, Sleep, Sweep, Fix, Think }
     /// <summary>
     /// Процедурная анимация персонажа: походка, дыхание, моргание, жесты. Каждый вид движется по-своему —
-    /// зомби шаркает, скелет частит, слизень прыгает, призрак плывёт, робот катится.
+    /// зомби шаркает, скелет частит, слизень прыгает, призрак плывёт, робот катится, голем топает, паук перебирает лапами.
     /// </summary>
     public sealed class CharacterRig
     {
-        private enum Gait { Shuffle, Brisk, Hop, Float, Roll, Tentacles, Hover }
-
+        private enum Gait { Shuffle, Brisk, Hop, Float, Roll, Tentacles, Hover, Waddle, Stomp, Crawl, Flap, HandStand }
         public readonly ModelInstance Model;
         public readonly string Kind;
         public Pose Pose = Pose.Idle;
@@ -23,10 +21,13 @@ namespace MonsterMart.Game
         /// <summary>0..1: насколько прикрыты глаза (усталость, недовольство).</summary>
         public float Squint;
         public bool Holding;
-
+        /// <summary>0..1: инструмент в руках (швабра, ключ, колба) достаётся только на время работы.</summary>
+        public float Tool;
+        /// <summary>Сбой: персонаж дрожит и «рассыпается».</summary>
+        public float Glitch;
         private readonly Gait _gait;
-        private readonly Transform _hips, _body, _head, _armR, _armL, _handR, _handL, _legR, _legL, _jaw, _hat, _scarf, _tip, _cap, _capEnd, _antenna, _wheel, _brain, _crown, _lidR, _lidL, _pupilR, _pupilL, _earR, _earL, _jet;
-        private readonly Transform[] _tentacles;
+        private readonly Transform _hips, _body, _head, _armR, _armL, _handR, _handL, _legR, _legL, _jaw, _hat, _scarf, _tip, _cap, _capEnd, _antenna, _wheel, _brain, _crown, _lidR, _lidL, _pupilR, _pupilL, _earR, _earL, _jet, _wingR, _wingL, _tail, _tail2, _cape, _orbit, _spin, _flame, _toolBone;
+        private readonly Transform[] _tentacles, _legs;
         private readonly Vector3 _hipsRest, _bodyRest;
         private readonly bool _hasScreen;
         private readonly float _seed;
@@ -54,31 +55,93 @@ namespace MonsterMart.Game
             _lidR = Model.Bone("lidR"); _lidL = Model.Bone("lidL");
             _pupilR = Model.Bone("pupilR"); _pupilL = Model.Bone("pupilL");
             _earR = Model.Bone("earR"); _earL = Model.Bone("earL"); _jet = Model.Bone("jet");
+            _wingR = Model.Bone("wingR"); _wingL = Model.Bone("wingL");
+            _tail = Model.Bone("tail"); _tail2 = Model.Bone("tail2"); _cape = Model.Bone("cape");
+            _orbit = Model.Bone("orbit"); _spin = Model.Bone("spin"); _flame = Model.Bone("flame"); _toolBone = Model.Bone("tool");
             _hipsRest = Model.RestPosition("hips");
             _bodyRest = Model.RestPosition("body");
+            string look = kind;
+            int variant = kind.IndexOfAny(new[] { '#', '@' });
+            if (variant > 0) look = kind.Substring(0, variant);
+            Family = look;
+            _gait = GaitOf(look);
             if (Model.Bone("leg0") != null)
             {
-                _tentacles = new Transform[5];
-                for (int i = 0; i < 5; i++) _tentacles[i] = Model.Bone("leg" + i);
+                int n = 0;
+                while (Model.Bone("leg" + n) != null) n++;
+                var legs = new Transform[n];
+                for (int i = 0; i < n; i++) legs[i] = Model.Bone("leg" + i);
+                if (_gait == Gait.Crawl) _legs = legs; else _tentacles = legs;
             }
             _hasScreen = Model.RendererOf(MeshKind.Screen) != null;
-            switch (kind)
-            {
-                case "zombie": _gait = Gait.Shuffle; break;
-                case "slime": _gait = Gait.Hop; break;
-                case "little_ghost": _gait = Gait.Float; break;
-                case "robot": _gait = Gait.Roll; break;
-                case "octavia": _gait = Gait.Tentacles; break;
-                case "byte": _gait = Gait.Hover; break;
-                default: _gait = Gait.Brisk; break;
-            }
+            _robotFace = _hasScreen && look != "byte";
             _seed = Random.value * 10f;
             _time = _seed;
             _blinkAt = Random.Range(1f, 4f);
         }
 
+        /// <summary>Модель без учёта перекраски.</summary>
+        public readonly string Family;
+        private readonly bool _robotFace;
+
+        private static Gait GaitOf(string look)
+        {
+            switch (look)
+            {
+                case "zombie":
+                case "sand_monster": return Gait.Shuffle;
+                case "slime":
+                case "electric_slime":
+                case "slime_king":
+                case "magnet_monster":
+                case "giant_register": return Gait.Hop;
+                case "little_ghost":
+                case "witch":
+                case "vampire":
+                case "fire_monster":
+                case "portal_king":
+                case "lightning_lord":
+                case "planet_eater":
+                case "infinity_guardian":
+                case "dimension_lord":
+                case "living_black_hole":
+                case "reality_glitch":
+                case "space_whale":
+                case "intergalactic_emperor":
+                case "dr_flask":
+                case "phasik": return Gait.Float;
+                case "robot":
+                case "bip":
+                case "unknown_404": return Gait.Roll;
+                case "octavia": return Gait.Tentacles;
+                case "byte": return Gait.Hover;
+                case "mushroom_man":
+                case "snowman":
+                case "living_fridge":
+                case "golden_monster":
+                case "space_tourist":
+                case "bobo":
+                case "bubble": return Gait.Waddle;
+                case "stone_monster":
+                case "ice_monster":
+                case "dragon":
+                case "ancient_dragon":
+                case "huge_robot":
+                case "electric_titan":
+                case "diamond_golem":
+                case "crystal_titan": return Gait.Stomp;
+                case "mech_spider": return Gait.Crawl;
+                case "bat":
+                case "zhuzha": return Gait.Flap;
+                case "upside_down": return Gait.HandStand;
+                default: return Gait.Brisk;
+            }
+        }
+
         public Transform Transform { get { return Model.Transform; } }
 
+        /// <summary>Насколько персонаж парит над полом: для тени.</summary>
+        public float Lift { get { return _gait == Gait.Flap ? 0.7f : _gait == Gait.Float ? 0.25f : 0f; } }
         /// <summary>Высота макушки: туда ставятся подсказки.</summary>
         public Vector3 Top { get { return Model.Socket("top"); } }
 
@@ -106,9 +169,12 @@ namespace MonsterMart.Game
             Look = Vector2.zero;
             Squint = 0f;
             Holding = false;
+            Tool = Glitch = 0f;
             _walk = _hop = _faceHold = 0f;
             _jolt.Reset(0f);
-            _face = Kind == "robot" ? FaceFrame.RobotNormal : FaceFrame.Normal;
+            _face = _robotFace ? FaceFrame.RobotNormal : FaceFrame.Normal;
+            Model.SetColor(MeshKind.Lit, Materials.Tint, Color.white);
+            Model.SetColor(MeshKind.Lit, Materials.Add, Color.clear);
         }
 
         private static float To(float value, float target, float k) { return value + (target - value) * k; }
@@ -122,7 +188,7 @@ namespace MonsterMart.Game
         {
             _time += dt;
             _walk = To(_walk, Speed > 0.05f ? 1f : 0f, 1f - Mathf.Exp(-dt * 10f));
-            float cadence = _gait == Gait.Shuffle ? 5.2f : _gait == Gait.Hop ? 5.6f : _gait == Gait.Brisk ? 5.0f : 5f;
+            float cadence = _gait == Gait.Shuffle ? 5.2f : _gait == Gait.Hop ? 5.6f : _gait == Gait.Stomp ? 4.0f : _gait == Gait.Waddle ? 5.8f : 5f;
             _phase += dt * Speed * cadence;
             float turn = Mathf.DeltaAngle(_yaw, _targetYaw);
             _yaw += turn * (1f - Mathf.Exp(-dt * 9f));
@@ -190,6 +256,49 @@ namespace MonsterMart.Game
                     headZ = Mathf.Sin(t * 6f) * 6f;
                     headX = -6f;
                     break;
+                case Pose.Carry:
+                    // Несёт коробку перед собой двумя руками.
+                    armRx = -62f + s * 3f * _walk; armLx = -62f - s * 3f * _walk;
+                    armRz = -7f; armLz = 7f;
+                    handX = -20f;
+                    bodyX = -4f;
+                    headX = -3f;
+                    break;
+                case Pose.Sweep:
+                {
+                    // Широкие взмахи шваброй из стороны в сторону.
+                    float mop = Mathf.Sin(t * 6.5f);
+                    armRx = -52f + mop * 8f; armLx = -58f - mop * 8f;
+                    armRz = 4f + mop * 20f; armLz = -4f + mop * 20f;
+                    handX = -16f;
+                    bodyX = 9f;
+                    bodyZ = mop * 5f;
+                    headX = 12f;
+                    headY = mop * 14f;
+                    break;
+                }
+                case Pose.Fix:
+                {
+                    // Чинит: резкие удары ключом, вторая рука держит корпус.
+                    float hit = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * 8f)), 3f);
+                    armRx = -118f + hit * 74f;
+                    armRz = 8f;
+                    armLx = -58f;
+                    handX = -10f;
+                    bodyX = 8f + hit * 6f;
+                    headX = 11f + hit * 6f;
+                    break;
+                }
+                case Pose.Think:
+                    // Рука у подбородка, голова покачивается.
+                    armRx = -128f + Mathf.Sin(t * 2.1f) * 4f;
+                    armRz = -16f;
+                    handX = -46f;
+                    armLx = -30f;
+                    armLz = 10f;
+                    headX = 6f + Mathf.Sin(t * 1.7f) * 4f;
+                    headZ = 9f;
+                    break;
                 case Pose.Sleep:
                     headX = 17f + Mathf.Sin(t * 1.3f) * 4f;
                     headZ = 6f;
@@ -256,6 +365,51 @@ namespace MonsterMart.Game
                     roll = Mathf.Sin(t * 1.6f) * 1.6f;
                     lift = Mathf.Sin(_phase * 2f) * 0.008f * _walk;
                     break;
+                case Gait.Waddle:
+                    // Вразвалку, как пингвин.
+                    legR = s * swing * 0.8f; legL = -s * swing * 0.8f;
+                    lift = Mathf.Abs(c) * 0.030f * _walk;
+                    roll = s * 9f * _walk;
+                    lean = 3f * _walk;
+                    squash += Mathf.Sin(t * 2.2f) * 0.008f;
+                    addL = s * 14f * _walk;
+                    if (!Holding) addR = -s * 14f * _walk;
+                    break;
+                case Gait.Stomp:
+                {
+                    // Тяжёлые шаги: тело проседает в момент удара ноги о пол.
+                    legR = s * swing * 1.05f; legL = -s * swing * 1.05f;
+                    float drop = Mathf.Pow(Mathf.Abs(s), 6f);
+                    lift = (Mathf.Abs(c) * 0.055f) * _walk;
+                    squash -= drop * 0.035f * _walk;
+                    roll = s * 4.5f * _walk;
+                    lean = 6f * _walk;
+                    addL = s * 24f * _walk;
+                    if (!Holding) addR = -s * 24f * _walk;
+                    break;
+                }
+                case Gait.Crawl:
+                    lift = Mathf.Abs(Mathf.Sin(_phase * 2f)) * 0.02f * _walk + Mathf.Sin(t * 2.4f) * 0.012f;
+                    lean = 3f * _walk;
+                    if (_legs != null)
+                        for (int i = 0; i < _legs.Length; i++)
+                        {
+                            float w = _phase * 1.6f + (i % 2 == 0 ? 0f : Mathf.PI) + i * 0.5f;
+                            Rot(_legs[i], Mathf.Sin(w) * 22f * _walk, 0f, Mathf.Max(0f, Mathf.Cos(w)) * (i < _legs.Length / 2 ? 14f : -14f) * _walk);
+                        }
+                    break;
+                case Gait.Flap:
+                    lift = 0.10f + Mathf.Sin(t * 9f) * 0.045f;
+                    lean = 12f * _walk;
+                    roll = Mathf.Sin(t * 2.1f) * 4f;
+                    break;
+                case Gait.HandStand:
+                    // Ходит на руках: руки-«ноги» переставляются, ноги болтаются в воздухе.
+                    addR = s * 26f * _walk; addL = -s * 26f * _walk;
+                    legR = Mathf.Sin(t * 2.6f) * 10f; legL = -Mathf.Sin(t * 2.6f + 0.6f) * 10f;
+                    lift = Mathf.Abs(c) * 0.03f * _walk;
+                    roll = s * 4f * _walk;
+                    break;
                 case Gait.Tentacles:
                     lift = Mathf.Sin(t * 2.1f) * 0.014f;
                     roll = Mathf.Sin(t * 1.5f) * 2f;
@@ -279,6 +433,12 @@ namespace MonsterMart.Game
                     break;
             }
 
+            if (Glitch > 0f)
+            {
+                float g = Mathf.PerlinNoise(t * 17f, _seed);
+                roll += (g - 0.5f) * 26f * Glitch;
+                squash += (Mathf.PerlinNoise(t * 23f, _seed + 3f) - 0.5f) * 0.35f * Glitch;
+            }
             float height = lift + _hop + Mathf.Max(0f, jolt) * 0.25f;
             float tall = Mathf.Clamp(1f + squash, 0.72f, 1.35f), wide = 1f / Mathf.Sqrt(tall);
             Transform pelvis = _hips != null ? _hips : _body;
@@ -303,6 +463,23 @@ namespace MonsterMart.Game
             Rot(_capEnd, 0f, 0f, sway * 15f);
             Rot(_antenna, sway * 7f + 10f * _walk, 0f, Mathf.Cos(t * 4.1f) * 6f + jolt * 60f);
             Rot(_crown, sway * 2f, 0f, Mathf.Cos(t * 2.1f) * 3f);
+            if (_wingR != null)
+            {
+                float beat = _gait == Gait.Flap ? Mathf.Sin(t * 17f) * 42f : Mathf.Sin(t * 2.4f) * 7f + (_walk * 0.6f + _hop * 4f) * Mathf.Sin(t * 11f) * 16f;
+                Rot(_wingR, 0f, 0f, beat);
+                Rot(_wingL, 0f, 0f, -beat);
+            }
+            Rot(_tail, sway * 4f, Mathf.Sin(t * 2.7f + _seed) * (12f + 10f * _walk), 0f);
+            Rot(_tail2, 0f, Mathf.Sin(t * 2.7f + _seed - 0.8f) * (16f + 10f * _walk), 0f);
+            Rot(_cape, 10f + sway * 4f + 22f * _walk + Mathf.Max(0f, jolt) * 40f, 0f, drag * 0.5f);
+            if (_orbit != null) _orbit.localRotation = Quaternion.Euler(Mathf.Sin(t * 0.9f) * 9f, t * 48f, 0f);
+            if (_spin != null) _spin.localRotation = Quaternion.Euler(0f, 0f, t * 70f);
+            if (_flame != null)
+            {
+                float f = 1f + Mathf.Sin(t * 13f + _seed) * 0.10f + Mathf.Sin(t * 21f) * 0.06f;
+                _flame.localScale = new Vector3(2f - f, f, 2f - f);
+            }
+            if (_toolBone != null) _toolBone.localScale = Vector3.one * Mathf.Max(0.001f, Tool);
             float chat = Pose == Pose.Cheer || _faceHold > 0f ? Mathf.Abs(Mathf.Sin(t * 14f)) * 13f : Mathf.Max(0f, Mathf.Sin(t * 0.9f + _seed) - 0.93f) * 90f;
             Rot(_jaw, chat, 0f, 0f);
 
@@ -323,7 +500,7 @@ namespace MonsterMart.Game
             Rot(_pupilR, py, px, 0f);
             Rot(_pupilL, py, px, 0f);
             if (!_hasScreen) return;
-            bool robot = Kind == "robot";
+            bool robot = _robotFace;
             _faceHold -= dt;
             FaceFrame normal = robot ? FaceFrame.RobotNormal : FaceFrame.Normal, blink = robot ? FaceFrame.RobotBlink : FaceFrame.Blink;
             FaceFrame show = _faceHold > 0f ? _face : normal;

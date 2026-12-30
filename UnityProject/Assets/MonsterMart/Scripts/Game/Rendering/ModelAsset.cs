@@ -74,6 +74,23 @@ namespace MonsterMart.Game
             return -1;
         }
 
+        /// <summary>Та же модель в других цветах: форма и кости общие, меняются только цвета вершин.</summary>
+        public ModelAsset Recolored(string name, Func<Color32, Color32> paint)
+        {
+            var parts = new Part[Parts.Length];
+            for (int i = 0; i < parts.Length; i++)
+            {
+                Part p = Parts[i];
+                var colors = new Color32[p.colors.Length];
+                for (int k = 0; k < colors.Length; k++) colors[k] = paint(p.colors[k]);
+                parts[i] = new Part
+                {
+                    kind = p.kind, vertices = p.vertices, normals = p.normals, colors = colors, uv = p.uv, bones = p.bones, triangles = p.triangles, bounds = p.bounds
+                };
+            }
+            return new ModelAsset { Name = name, Bones = Bones, Sockets = Sockets, Parts = parts, Bounds = Bounds };
+        }
+
         public static ModelAsset Parse(string name, byte[] data)
         {
             using (var r = new BinaryReader(new MemoryStream(data, false), Encoding.UTF8))

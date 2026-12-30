@@ -8,6 +8,7 @@ namespace MonsterMart.Game
     {
         private const int MaxShown = 3;
 
+        private readonly GameSimulation _game;
         private readonly ObjectPoolManager _pool;
         private readonly Transform _root;
         private readonly ModelInstance[] _goods = new ModelInstance[MaxShown];
@@ -15,7 +16,7 @@ namespace MonsterMart.Game
         private CharacterRig _rig;
         private ModelInstance _basket;
         private Vector3 _position, _lastPosition;
-        private float _speed, _angry, _joy, _basketSwing, _appear, _footstep;
+        private float _speed, _angry, _joy, _basketSwing, _appear, _footstep, _size = 1f, _float, _time, _glitter;
         private int _shownGoods;
         private bool _basketOnHead;
 
@@ -24,8 +25,9 @@ namespace MonsterMart.Game
         public Vector3 Position { get { return _position; } }
         public Vector3 Head { get { return _rig.Top; } }
 
-        public CustomerView(ObjectPoolManager pool, Transform root)
+        public CustomerView(GameSimulation game, ObjectPoolManager pool, Transform root)
         {
+            _game = game;
             _pool = pool;
             _root = root;
         }
@@ -33,14 +35,24 @@ namespace MonsterMart.Game
         public void Bind(CustomerAI ai)
         {
             AI = ai;
-            _rig = _pool.TakeCharacter(ai.Def.id, _root);
-            _basketOnHead = ai.Def.id == "slime";
-            _position = _lastPosition = WorldMath.At(ai.Position);
+            _rig = _pool.TakeCharacter(CharacterModels.Of(ai.Def), _root);
+            _basketOnHead = CharacterModels.CarriesOnHead(ai.Def.id);
+            _position = _lastPosition = Ground(ai.Position);
+            _size = 1f;
+            _float = 0f;
+            _time = ai.Id * 1.7f;
+            if (ai.Golden)
+            {
+                _rig.Model.SetColor(MeshKind.Lit, Materials.Tint, new Color(1.35f, 1.05f, 0.42f));
+                _rig.Model.SetColor(MeshKind.Lit, Materials.Add, new Color(0.16f, 0.09f, 0f));
+            }
             _rig.Transform.localPosition = _position;
             _rig.FaceDirection(ai.Facing.x, ai.Facing.z, true);
             _speed = _angry = _joy = _basketSwing = _appear = 0f;
             _shownGoods = 0;
         }
+
+        private Vector3 Ground(Vec2 p) { return WorldMath.At(p, _game.Building.Layout.HeightAt(p)); }
 
         public void Release()
         {
@@ -56,7 +68,7 @@ namespace MonsterMart.Game
         public void ShowBasket()
         {
             if (_basket != null) return;
-            _basket = _pool.TakeModel("basket", _root);
+            _basket = _pool.TakeModel(_game.Cosmetics.IsStandard(CosmeticKind.Cart) ? "basket" : "basket@FFD447@FFF1A8", _root);
             Transform t = _basket.Transform;
             Tween.Run(t, 1, 0.25f, Ease.OutBack, k => t.localScale = Vector3.one * (0.4f + 0.6f * k));
             _rig.Holding = !_basketOnHead;
@@ -67,7 +79,7 @@ namespace MonsterMart.Game
         public void AddGoods(string product)
         {
             if (_basket == null || _shownGoods >= MaxShown) return;
-            ModelInstance item = _pool.TakeModel("shelf_product_" + product, _basket.Transform);
+            ModelInstance item = _pool.TakeModel(ModelLibrary.ProductModel(product), _basket.Transform);
             int i = _shownGoods++;
             _goods[i] = item;
             item.Transform.localPosition = new Vector3((i - 1) * 0.075f, 0.035f + (i == 1 ? 0.02f : 0f), i == 1 ? 0.03f : -0.02f);
@@ -134,7 +146,7 @@ namespace MonsterMart.Game
 
         private void Face(FaceFrame frame, float seconds)
         {
-            if (AI.Def.id == "robot") _rig.SetFace(frame, seconds);
+            _rig.SetFace(frame, seconds);
         }
 
         /// <summary>Игрок коснулся покупателя.</summary>
@@ -147,19 +159,35 @@ namespace MonsterMart.Game
 
         public void Tick(float dt, GroundMarks marks)
         {
-            Vector3 target = WorldMath.At(AI.Position + AI.Avoidance);
+            _time += dt;
+            Vector3 target = WorldMath.At(AI.Position + AI.Avoidance, _game.Building.Layout.HeightAt(AI.Position));
             _position = Vector3.Lerp(_position, target, 1f - Mathf.Exp(-dt * 16f));
-            float moved = dt > 0f ? (_position - _lastPosition).magnitude / dt : 0f;
+            Vector3 step = _position - _lastPosition;
+            step.y = 0f;
+            float moved = dt > 0f ? step.magnitude / dt : 0f;
             _lastPosition = _position;
             _speed = Mathf.Lerp(_speed, AI.IsMoving ? Mathf.Max(moved, 0.3f) : moved < 0.12f ? 0f : moved, 1f - Mathf.Exp(-dt * 12f));
-            _rig.Transform.localPosition = _position;
+            // События меняют покупателей: великаны, невесомость, ходьба задом наперёд.
+            EventManager events = _game.Events;
+            float lift = events.Is(EventManager.Gravity) ? 0.34f + Mathf.Sin(_time * 1.6f) * 0.16f : 0f;
+            _float = Mathf.Lerp(_float, lift, 1f - Mathf.Exp(-dt * 2.5f));
+            _size = Mathf.Lerp(_size, events.Is(EventManager.GiantsShop) ? 1.5f : 1f, 1f - Mathf.Exp(-dt * 3f));
+            _rig.Transform.localPosition = _position + Vector3.up * _float;
             _rig.Speed = _speed < 0.08f ? 0f : _speed;
-            _rig.FaceDirection(AI.Facing.x, AI.Facing.z);
-
+            float back = events.Is(EventManager.Reverse) ? -1f : 1f;
+            _rig.FaceDirection(AI.Facing.x * back, AI.Facing.z * back);
             _appear = Mathf.Min(1f, _appear + dt * 3f);
-            float gone = AI.State == CustomerState.Leaving ? Mathf.Clamp01((8f - Mathf.Abs(AI.Position.z - 2.6f)) * 1.2f) : 1f;
-            _rig.Transform.localScale = Vector3.one * Mathf.Max(0.02f, Mathf.Min(_appear, gone));
-
+            float gone = AI.State == CustomerState.Leaving ? EdgeFade(AI.Position.z) : 1f;
+            _rig.Transform.localScale = Vector3.one * (Mathf.Max(0.02f, Mathf.Min(_appear, gone)) * _size);
+            if (AI.Golden || AI.IsFriend)
+            {
+                _glitter -= dt;
+                if (_glitter <= 0f && AI.Golden)
+                {
+                    _glitter = 0.16f;
+                    FxSystem.Sparkle(_position + Vector3.up * 0.8f, new Color32(255, 222, 110, 255), 1, 0.5f);
+                }
+            }
             _angry = Mathf.Max(0f, _angry - dt);
             _joy = Mathf.Max(0f, _joy - dt);
             float patience = AI.Patience01;
@@ -179,10 +207,17 @@ namespace MonsterMart.Game
                     if (_position.x > 0f) AudioManager.PlayRare("step", 0.13f, 0.12f);
                 }
             }
-            float height = _rig.Kind == "little_ghost" ? 0.25f : 0f;
-            marks.Shadow(_position, _rig.Kind == "slime" ? 0.50f : 0.42f, height);
+            marks.Shadow(_position, 0.44f * _size, _rig.Lift + _float, _position.y);
         }
 
+        /// <summary>У края улицы покупатель плавно исчезает.</summary>
+        private float EdgeFade(float z)
+        {
+            System.Collections.Generic.List<Vec2> ends = _game.Building.Layout.SpawnPoints;
+            float near = float.MaxValue;
+            for (int i = 0; i < ends.Count; i++) near = Mathf.Min(near, Mathf.Abs(ends[i].z - z));
+            return Mathf.Clamp01((near - 1.2f) * 0.8f);
+        }
         private Pose PoseNow(float patience)
         {
             if (AI.State == CustomerState.Celebrating) return AI.Stars >= 4 ? Pose.Cheer : Pose.Idle;

@@ -25,16 +25,22 @@ namespace MonsterMart.Game
         private readonly List<Courier> _couriers = new List<Courier>();
         private float _time;
 
-        public readonly Vector3 Position;
-
+        public Vector3 Position { get; private set; }
         public StorageView(GameSimulation game, Transform parent, ObjectPoolManager pool)
         {
             _game = game;
             _pool = pool;
             _root = parent;
-            Position = WorldMath.At(game.Building.Layout.StorageCenter);
+            Position = WorldMath.At(game.Building.Layout.Storage.Center);
             _prop = new Prop("Storage", parent, Position, 0);
             Refresh(false);
+        }
+
+        /// <summary>Здание выросло: склад переезжает в новый угол.</summary>
+        public void Relocate()
+        {
+            Position = WorldMath.At(_game.Building.Layout.Storage.Center);
+            _prop.Place(Position, 0);
         }
 
         public float Height { get { return _prop.Model.Asset.Bounds.max.y; } }

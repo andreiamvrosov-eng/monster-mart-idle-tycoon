@@ -39,7 +39,39 @@ namespace MonsterMart.Preview
                         for (int guard = 0; Sim.Upgrades.Level(c[1]) < target && guard < 500; guard++) { Sim.Wallet.AddCoins(Sim.Upgrades.Quote(d, BuyMode.One).Cost); Sim.Upgrades.TryPurchase(d, BuyMode.One); }
                         break;
                     }
-                case "hire": { EmployeeState e = Sim.Employees.All[0]; Sim.Wallet.AddCoins(e.Def.hireCost); Sim.Employees.Hire(e); break; }
+                case "hire":
+                    // hire — кассир Октавия, hire all — все доступные, hire имя — один.
+                    foreach (EmployeeState e in Sim.Employees.All)
+                    {
+                        if (e.Hired || (c.Length < 2 ? e != Sim.Employees.All[0] : c[1] != "all" && c[1] != e.Def.id)) continue;
+                        if (e.Def.requiredShopLevel > Sim.Building.ShopLevel) continue;
+                        Sim.Wallet.AddCoins(e.Def.hireCost);
+                        Sim.Employees.Hire(e);
+                    }
+                    break;
+                case "checkouts": foreach (CheckoutStation s in Sim.Checkouts.All) if (!s.Built) { Sim.Wallet.AddCoins(Sim.Checkouts.SlotOf(s).cost); Sim.Checkouts.Buy(s); } break;
+                case "assort":
+                    {
+                        // Разные товары на всех полках: последние открытые — на первых местах.
+                        var open = Sim.Inventory.Products.Where(p => Sim.Inventory.IsUnlocked(p)).Reverse().ToList(); int n = 0;
+                        foreach (ShelfState s in Sim.Building.Shelves) if (s.Built) Sim.Building.AssignProduct(s, open[n++ % open.Count]);
+                        break;
+                    }
+                case "travel": Expect(Sim.Worlds.Travel((int)N(c[1])), "мир " + c[1] + " не открылся"); break;
+                case "event": Expect(Sim.Events.Start(c[1]) != null, "событие " + c[1] + " не началось"); break;
+                case "noevents": Sim.Events.StopAll(); Sim.Events.Auto = false; break;
+                case "giant": Expect(Sim.Events.StartGiant(Sim.Database.Customer(c[1]), false) != null, "великан не пришёл"); break;
+                case "look": Give(RewardItem.Look(c[1])); Expect(Sim.Cosmetics.Select(c[1]), "облик " + c[1] + " не надет"); break;
+                case "decor":
+                    foreach (DecorDefinition d in Sim.Database.decor)
+                        if (c[1] == "all" || c[1] == d.id) { Give(RewardItem.Decor(d.id)); if (Sim.Decor.Place(d) == null) Console.WriteLine("  не поместилось: " + d.id); }
+                    break;
+                case "litter": for (int i = 0; i < (int)N(c[1]); i++) Dirt(); break;
+                case "break": typeof(CheckoutStation).GetMethod("Break", Hidden).Invoke(Sim.Checkouts.All[(int)N(c[1])], null); break;
+                case "profile": while (Sim.Experience.Level < (int)N(c[1])) Sim.Experience.Add(Sim.Experience.Required * 1.01, "стенд"); break;
+                case "guests": foreach (string id in c.Skip(1)) Sim.Customers.Spawn(Sim.Database.Customer(id), false); break;
+                case "home": Game.Camera.GoHome(); break;
+                case "time": UnityEngine.Time.timeScale = (float)N(c[1]); break;
                 case "spawn": Sim.Customers.Spawn(Sim.Database.Customer(c[1]), false); break;
                 case "turbo": for (int i = 0; i < 400 && !Sim.Combo.TurboActive; i++) Sim.Combo.RegisterAction(); break;
                 case "lang": Game.SetLanguage(c[1]); break;
@@ -59,6 +91,18 @@ namespace MonsterMart.Preview
                 case "shopis": Expect(Sim.Building.ShopLevel == (int)N(c[1]), "уровень магазина " + Sim.Building.ShopLevel + ", ожидался " + c[1]); break;
                 default: throw new Exception("неизвестная команда " + c[0]);
             }
+        }
+
+        private const System.Reflection.BindingFlags Hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+        private static int _gifts;
+
+        private static void Give(RewardItem item) { Sim.RewardBox.TryGrant("stand_" + _gifts++, new[] { item }); }
+
+        private static void Dirt()
+        {
+            object at = typeof(BuildingManager).GetMethod("RandomFloorPoint", Hidden).Invoke(Sim.Building, null);
+            int before = Sim.Litter.All.Count;
+            for (int i = 0; i < 200 && Sim.Litter.All.Count == before; i++) typeof(LitterManager).GetMethod("MaybeDrop", Hidden).Invoke(Sim.Litter, new[] { at });
         }
 
         private static void Expect(bool ok, string message) { if (!ok) Program.Fail(message); }
@@ -95,7 +139,7 @@ namespace MonsterMart.Preview
             var parts = new (string name, Action run)[]
             {
                 ("Sim", () => Sim.Tick(Dt)), ("Director", () => dirTick(Dt)), ("Tween", () => Tween.Tick(Dt)), ("Camera", () => Game.Camera.Tick(Dt)),
-                ("Покупатели", () => { marks.Begin(); foreach (CustomerView v in w.Customers) v.Tick(Dt, marks); }), ("Октавия", () => w.Cashier.Tick(Dt, marks)), ("Байт", () => w.Byte.Tick(Dt, marks)), ("Монеты", () => w.Coins.Tick(Dt, marks)),
+                ("Покупатели", () => { marks.Begin(); foreach (CustomerView v in w.Customers) v.Tick(Dt, marks); }), ("Сотрудники", () => { foreach (EmployeeView v in w.Staff) v.Tick(Dt, marks); }), ("Украшения", () => w.Decor.Tick(Dt)), ("Мусор", () => w.Litter.Tick(Dt)), ("События", () => w.Events.Tick(Dt, marks)), ("Байт", () => w.Byte.Tick(Dt, marks)), ("Монеты", () => w.Coins.Tick(Dt, marks)),
                 ("Полки", () => { foreach (ShelfController c in w.Shelves) c.Tick(Dt); }), ("Касса", () => w.Checkout.Tick(Dt)), ("Склад", () => w.Storage.Tick(Dt)), ("Улица", () => w.Street.Tick(Dt)), ("Полёты", () => w.Flights.Tick(Dt)),
                 ("Дверь", () => door(Dt)), ("Вывеска", () => sign(Dt)), ("Свет", () => light(Dt, Game.Camera.Transform)), ("Метки", () => marks.End()), ("Частицы", () => fx.Tick(Dt, Game.Camera.Transform)), ("Feedback", () => fbTick(Dt)), ("Ui.Pad", () => Game.Ui.Pad.Tick(Dt)), ("Ui.Badges", () => Game.Ui.Badges.Tick(Dt)), ("Ui.Floats", () => Game.Ui.Floats.Tick(Dt)), ("Ui.Bubble", () => Game.Ui.Bubble.Tick(Dt)), ("Ui.Hud", () => Game.Ui.Hud.Tick(Dt)), ("Ui.Tutorial", () => Game.Ui.Tutorial.Tick(Dt)), ("Ui.Toasts", () => Game.Ui.Toasts.Tick(Dt)), ("Ui.Flight", () => Game.Ui.Flight.Tick(Dt)), ("Движок и холсты", () => UnityEngine.PreviewEngine.Frame(Dt)),
             };

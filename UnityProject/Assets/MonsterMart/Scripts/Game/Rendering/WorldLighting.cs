@@ -21,8 +21,8 @@ namespace MonsterMart.Game
         private static readonly int FogCol = Shader.PropertyToID("_MMFogCol");
         private static readonly int FogArea = Shader.PropertyToID("_MMFogArea");
 
-        public static readonly Color Background = new Color32(0x17, 0x10, 0x27, 255);
-
+        /// <summary>Цвет воздуха: им заливается фон и в него уходит даль.</summary>
+        public Color background = new Color32(0x17, 0x10, 0x27, 255);
         private readonly Vector4[] _positions = new Vector4[MaxLights];
         private readonly Vector4[] _colors = new Vector4[MaxLights];
 
@@ -57,7 +57,7 @@ namespace MonsterMart.Game
             Shader.SetGlobalVector(Ground, (Vector4)(ground * level));
             Shader.SetGlobalVector(ViewDir, -cameraForward.normalized);
             Shader.SetGlobalVector(Rim, (Vector4)(rim * exposure));
-            Shader.SetGlobalVector(FogCol, (Vector4)Background);
+            Shader.SetGlobalVector(FogCol, (Vector4)background);
             Shader.SetGlobalVector(FogArea, new Vector4(fogCentre.x, fogCentre.y, fogStart, 1f / Mathf.Max(0.01f, fogEnd - fogStart)));
         }
     }

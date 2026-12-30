@@ -8,17 +8,38 @@ namespace MonsterMart.Game
     {
         private static readonly Dictionary<string, ModelAsset> Cache = new Dictionary<string, ModelAsset>();
 
+        private static readonly HashSet<string> Missing = new HashSet<string>();
+
         public static bool Exists(string name) { return Get(name, false) != null; }
 
+        /// <summary>
+        /// Модель по имени. «имя#120» — та же модель со сдвигом оттенка на 120 градусов,
+        /// «имя@RRGGBB@RRGGBB» — перекрашенная: первый цвет вместо фиолетового, второй вместо остальных ярких.
+        /// </summary>
         public static ModelAsset Get(string name, bool required = true)
         {
             ModelAsset asset;
             if (Cache.TryGetValue(name, out asset)) return asset;
+            if (!required && Missing.Contains(name)) return null;
+            int mark = name.IndexOfAny(new[] { '#', '@' });
+            if (mark > 0)
+            {
+                ModelAsset source = Get(name.Substring(0, mark), required);
+                if (source == null) return null;
+                asset = Repaint(source, name, name.Substring(mark));
+                Cache[name] = asset;
+                return asset;
+            }
             var file = Resources.Load<TextAsset>("Models/" + name);
             if (file == null)
             {
-                if (required) Debug.LogError("Не найдена модель " + name);
-                return null;
+                Missing.Add(name);
+                if (!required) return null;
+                // Ошибка в данных не должна останавливать игру: вместо пропавшей модели показывается похожая.
+                Debug.LogError("Не найдена модель " + name);
+                asset = Get(Substitute(name));
+                Cache[name] = asset;
+                return asset;
             }
             asset = ModelAsset.Parse(name, file.bytes);
             Cache[name] = asset;
@@ -32,9 +53,74 @@ namespace MonsterMart.Game
             return asset == null ? null : new ModelInstance(asset, parent);
         }
 
-        public static void Clear() { Cache.Clear(); }
-    }
+        public static void Clear()
+        {
+            Cache.Clear();
+            Missing.Clear();
+        }
 
+        private static string Substitute(string name)
+        {
+            if (name.StartsWith("shelf_product_") || name.StartsWith("product_")) return "shelf_product_moon_cookies";
+            if (name.StartsWith("litter_")) return "coin";
+            if (name.StartsWith("decor_")) return "plant";
+            if (name.StartsWith("road_")) return "street";
+            if (name.StartsWith("scene_") || name == "saucer" || name == "portal" || name == "black_hole" || name.StartsWith("giant_")) return "crystal";
+            return Resources.Load<TextAsset>("Models/zombie") != null && name != "zombie" ? "zombie" : "box";
+        }
+
+        public static string ProductModel(string id) { return "shelf_product_" + id; }
+        public static string DecorModel(string id) { return "decor_" + id; }
+
+        // ---------- перекраска ----------
+
+        private static ModelAsset Repaint(ModelAsset source, string name, string rule)
+        {
+            float turn = 0f;
+            Color main = Color.white, second = Color.white;
+            bool replace = rule[0] == '@';
+            if (replace)
+            {
+                string[] parts = rule.Split(new[] { '@' }, System.StringSplitOptions.RemoveEmptyEntries);
+                main = UiTheme.Parse("#" + parts[0]);
+                second = UiTheme.Parse("#" + (parts.Length > 1 ? parts[1] : parts[0]));
+            }
+            else turn = int.Parse(rule.Substring(1)) / 360f;
+
+            var known = new Dictionary<int, Color32>();
+            return source.Recolored(name, c =>
+            {
+                int key = c.r << 16 | c.g << 8 | c.b;
+                Color32 result;
+                if (!known.TryGetValue(key, out result))
+                {
+                    result = replace ? Replace(c, main, second) : Shift(c, turn);
+                    known[key] = result;
+                }
+                result.a = c.a;
+                return result;
+            });
+        }
+
+        private static Color32 Shift(Color32 c, float turn)
+        {
+            float h, s, v;
+            Color.RGBToHSV(c, out h, out s, out v);
+            if (s < 0.16f) return c;
+            return Color.HSVToRGB(Mathf.Repeat(h + turn, 1f), s, v);
+        }
+
+        /// <summary>Фиолетовое становится первым цветом, прочее яркое — вторым; светлота и насыщенность сохраняют рисунок.</summary>
+        private static Color32 Replace(Color32 c, Color main, Color second)
+        {
+            float h, s, v, th, ts, tv;
+            Color.RGBToHSV(c, out h, out s, out v);
+            if (s < 0.22f || v < 0.12f) return c;
+            bool violet = h > 0.66f && h < 0.84f;
+            Color.RGBToHSV(violet ? main : second, out th, out ts, out tv);
+            return Color.HSVToRGB(th, Mathf.Clamp01(ts * Mathf.Lerp(0.75f, 1.1f, s)), Mathf.Clamp01(v * Mathf.Lerp(0.75f, 1.12f, tv)));
+        }
+    }
     /// <summary>Экземпляр модели: корень, кости и видимые части.</summary>
     public sealed class ModelInstance
     {

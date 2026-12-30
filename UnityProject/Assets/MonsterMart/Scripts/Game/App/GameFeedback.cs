@@ -22,9 +22,9 @@ namespace MonsterMart.Game
             _sim = game.Sim;
             _ui = game.Ui;
             _world = game.World;
-            _sim.Checkout.Tapped += OnTap;
-            _sim.Checkout.ItemSold += OnItemSold;
-            _sim.Checkout.CustomerServed += OnServed;
+            _sim.Checkouts.Tapped += OnTap;
+            _sim.Checkouts.ItemSold += OnItemSold;
+            _sim.Checkouts.CustomerServed += OnServed;
             _sim.Combo.StepReached += OnCombo;
             _sim.Combo.TurboStarted += OnTurbo;
             _sim.Combo.TurboEnded += OnTurboEnded;
@@ -54,7 +54,7 @@ namespace MonsterMart.Game
 
         // Касса ---------------------------------------------------------------------------
 
-        private void OnTap(bool success)
+        private void OnTap(CheckoutStation station, bool success)
         {
             _ui.Hud.PulseScan();
             if (!success)
@@ -68,14 +68,14 @@ namespace MonsterMart.Game
             _emptyTaps = 0;
             Haptics.Light();
             AudioManager.Play("tap", 0.55f, 1f + Mathf.Min(0.35f, _sim.Combo.Actions * 0.008f));
-            FxSystem.Tap(_world.Checkout.ScanPoint + Vector3.up * 0.1f);
+            FxSystem.Tap(_world.ControllerOf(station).ScanPoint + Vector3.up * 0.1f);
         }
 
         private void OnItemSold(SaleInfo sale)
         {
             _sinceSale = 0f;
             _coinPitch = Mathf.Min(1.5f, _coinPitch + 0.045f);
-            Vector3 at = _world.Checkout.RegisterPoint + Vector3.up * 0.25f;
+            Vector3 at = _world.ControllerOf(sale.Station).RegisterPoint + Vector3.up * 0.25f;
             _ui.Floats.Money(at, sale.Income, sale.Multiplier);
             AudioManager.PlayVaried("scan", sale.Manual ? 0.5f : 0.3f, 0.03f);
             AudioManager.Play("coin", sale.Manual ? 0.6f : 0.35f, _coinPitch);
@@ -90,7 +90,7 @@ namespace MonsterMart.Game
         private void OnServed(SaleReceipt receipt)
         {
             AudioManager.PlayVaried("register", 0.55f, 0.04f);
-            Vector3 at = _world.Checkout.RegisterPoint + Vector3.up * 0.75f;
+            Vector3 at = _world.ControllerOf(receipt.Station).RegisterPoint + Vector3.up * 0.75f;
             if (receipt.Tip.IsPositive) _ui.Floats.Show(at + Vector3.down * 0.5f, L.Get("ui.tip", L.Num(receipt.Tip)), UiTheme.Hex(0xFFF7D6), UiTheme.GoldDark, 40f, 1.2f, false);
             if (receipt.BonusCrystals > 0) GiveCrystals(at, receipt.BonusCrystals);
             CustomerView view = _world.ViewOf(receipt.Customer);
@@ -249,7 +249,7 @@ namespace MonsterMart.Game
             // Первый зомби — часть сценки обучения, отдельное сообщение только отвлечёт.
             if (_sim.Tutorial.IsActive && _sim.Stats.CustomersServed == 0) return;
             AudioManager.Play("reward", 0.6f);
-            _ui.Toasts.Show("customer_" + def.id, L.Get("ui.new_guest_toast", L.Get(def.NameKey)), L.Get(def.AbilityKey) + (crystals > 0 ? "  <crystal>\u00A0+" + crystals : ""), UiTheme.Teal, 3.6f);
+            _ui.Toasts.Show("customer_" + def.id, L.Get("ui.new_guest_toast", L.Get(def.NameKey)), L.Get(def.AbilityKey, L.Num(def.AbilityValue)) + (crystals > 0 ? "  <crystal>\u00A0+" + crystals : ""), UiTheme.Teal, 3.6f);
             if (crystals > 0) _ui.Hud.PulseCrystals();
         }
 

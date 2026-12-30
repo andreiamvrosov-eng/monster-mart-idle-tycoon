@@ -50,17 +50,28 @@ namespace MonsterMart.Game
         public ModelInstance Model { get; private set; }
         public string Name { get; private set; }
         private GameObject _shadow;
-        private readonly int _yaw;
-
+        private bool _withShadow;
+        private int _yaw;
         public Prop(string holderName, Transform parent, Vector3 position, int yaw)
         {
             Holder = new GameObject(holderName).transform;
             Holder.SetParent(parent, false);
-            Holder.localPosition = position;
-            Holder.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            _yaw = ((yaw % 360) + 360) % 360;
+            _yaw = -1;
+            Place(position, yaw);
         }
 
+        /// <summary>Переставить предмет. При повороте берётся другая запечённая тень.</summary>
+        public void Place(Vector3 position, int yaw)
+        {
+            Holder.localPosition = position;
+            yaw = ((yaw % 360) + 360) % 360;
+            if (yaw == _yaw) return;
+            _yaw = yaw;
+            Holder.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            if (Model == null || !_withShadow) return;
+            if (_shadow != null) Object.Destroy(_shadow);
+            _shadow = CreateShadow(Name);
+        }
         /// <summary>Показать модель; null — убрать.</summary>
         public void Show(string model, bool withShadow = true)
         {
@@ -70,6 +81,7 @@ namespace MonsterMart.Game
             if (_shadow != null) Object.Destroy(_shadow);
             Model = null;
             _shadow = null;
+            _withShadow = withShadow;
             if (model == null) return;
             Model = ModelLibrary.Spawn(model, Holder);
             if (withShadow) _shadow = CreateShadow(model);
@@ -98,7 +110,6 @@ namespace MonsterMart.Game
                     material.SetTexture(Materials.MainTex, texture);
                     material.SetColor(Materials.Tint, ShadowTint);
                 }
-                else Debug.LogError("Нет запечённой тени " + name);
                 ShadowMaterials[name] = material;
             }
             if (material == null) return null;

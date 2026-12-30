@@ -180,12 +180,12 @@ namespace MonsterMart.Game
 
         // Действия игрока -------------------------------------------------------------------
 
-        /// <summary>Нажатие на кассу или большую кнопку.</summary>
-        public void TapRegister(Vector2? screen)
+        /// <summary>Нажатие на кассу; null — большая кнопка: работает касса, где нужнее всего.</summary>
+        public void TapRegister(CheckoutStation station)
         {
             if (InIntro) return;
             World.Byte.NoticePlayer();
-            Sim.Checkout.Tap();
+            if (station != null) Sim.Checkouts.Tap(station); else Sim.Checkouts.Tap();
         }
 
         /// <summary>Нажатие на полку: пополнить, если есть чем, иначе открыть её панель.</summary>

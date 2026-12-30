@@ -188,7 +188,12 @@ namespace MonsterMart.Game
             }
             ShopLevelDefinition next = _game.Building.NextShopLevel;
             if (next != null && _game.Wallet.CanAfford(next.cost)) { _lastMood = ByteMood.Joy; return L.Get("byte.can_expand"); }
-            if (_game.Checkout.Queue.Count >= 4) { _lastMood = ByteMood.Scared; return L.Get("byte.queue"); }
+            foreach (CheckoutStation s in _game.Checkouts.All)
+                if (s.Built && s.Broken) { _lastMood = ByteMood.Scared; return L.Get("byte.broken"); }
+            if (_game.Litter.All.Count >= 5) { _lastMood = ByteMood.Annoyed; return L.Get("byte.dirty"); }
+            if (_game.Quests.Ready > 0) { _lastMood = ByteMood.Joy; return L.Get("byte.quest_ready"); }
+            if (_game.LevelRoad.Ready > 0) { _lastMood = ByteMood.Love; return L.Get("byte.gift_ready"); }
+            if (_game.Checkouts.Waiting >= 4 * _game.Checkouts.BuiltCount) { _lastMood = ByteMood.Scared; return L.Get("byte.queue"); }
             return null;
         }
 

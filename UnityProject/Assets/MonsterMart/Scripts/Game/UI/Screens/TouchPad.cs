@@ -22,6 +22,7 @@ namespace MonsterMart.Game
         private Vector2 _from;
         private float _held, _repeat, _pinch;
         private bool _dragging, _onCheckout, _longDone;
+        private CheckoutStation _station;
 
         public TouchPad(GameManager game, Transform parent)
         {
@@ -44,7 +45,8 @@ namespace MonsterMart.Game
             // Касса срабатывает сразу при касании: серия нажатий должна ощущаться мгновенно.
             _onCheckout = Peek(e.position, false, out found) == WorldTarget.Checkout;
             if (!_onCheckout) return;
-            _game.TapRegister(e.position);
+            _station = ((CheckoutController)found).Station;
+            _game.TapRegister(_station);
             _repeat = 0.35f;
         }
 
@@ -72,8 +74,10 @@ namespace MonsterMart.Game
                     _game.TapShelf((ShelfController)found, isLong);
                     break;
                 case WorldTarget.BuildSpot:
+                case WorldTarget.CheckoutSpot:
                     ui.Open(SheetKind.Build);
                     break;
+                case WorldTarget.Decor: _game.World.Decor.Poke((DecorView.Item)found); break;
                 case WorldTarget.Storage:
                     _game.World.Storage.Bump();
                     ui.Open(SheetKind.Goods);
@@ -81,7 +85,7 @@ namespace MonsterMart.Game
                 case WorldTarget.Byte: _game.World.Byte.Poke(); break;
                 case WorldTarget.Customer: ((CustomerView)found).Poke(); break;
                 case WorldTarget.Employee:
-                    _game.World.Cashier.Poke();
+                    ((EmployeeView)found).Poke();
                     break;
                 case WorldTarget.Coin: Haptics.Medium(); break;
                 case WorldTarget.None:
@@ -122,7 +126,7 @@ namespace MonsterMart.Game
                     if (_repeat <= 0f)
                     {
                         _repeat = 1f / _game.Sim.Config.clicker.holdTapsPerSecond;
-                        _game.TapRegister(_from);
+                        _game.TapRegister(_station);
                     }
                 }
                 else if (!_longDone && _held > 0.5f && Input.touchCount < 2)
