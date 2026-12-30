@@ -27,9 +27,6 @@
 keystore.properties
 google-services.json
 
-# Полное задание владельца: в нём промокоды и устройство закрытой панели
-/Docs/TZ_V3.txt
-
 # Инструменты
 bin/
 obj/
