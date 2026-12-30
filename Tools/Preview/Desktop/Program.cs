@@ -90,7 +90,7 @@ namespace MonsterMart.Preview
         internal static void Step(float seconds)
         {
             int n = Math.Max(1, (int)Math.Round(seconds / s_Dt)); var w = new Stopwatch();
-            for (int i = 0; i < n; i++) { long before = GC.GetAllocatedBytesForCurrentThread(); w.Restart(); PreviewEngine.Frame(s_Dt); s_Bytes += GC.GetAllocatedBytesForCurrentThread() - before; s_ByteFrames++; double ms = w.Elapsed.TotalMilliseconds; if (s_Frames > 5) s_WorstMs = Math.Max(s_WorstMs, ms); s_SumMs += ms; s_Frames++; }
+            for (int i = 0; i < n; i++) { long before = GC.GetAllocatedBytesForCurrentThread(); w.Restart(); PreviewEngine.Frame(s_Dt); GameCommands.TickGallery(s_Dt); s_Bytes += GC.GetAllocatedBytesForCurrentThread() - before; s_ByteFrames++; double ms = w.Elapsed.TotalMilliseconds; if (s_Frames > 5) s_WorstMs = Math.Max(s_WorstMs, ms); s_SumMs += ms; s_Frames++; }
         }
         private static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
         private static void Tap(float x, float y, float hold = 0f) { UnityEngine.Input.PreviewTouch(0, 0, x, y); Step(Math.Max(s_Dt * 2, hold)); UnityEngine.Input.PreviewTouch(0, 2, x, y); Step(s_Dt * 2); }

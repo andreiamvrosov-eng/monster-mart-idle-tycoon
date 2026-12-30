@@ -70,6 +70,8 @@ namespace MonsterMart.Preview
                 case "break": typeof(CheckoutStation).GetMethod("Break", Hidden).Invoke(Sim.Checkouts.All[(int)N(c[1])], null); break;
                 case "profile": while (Sim.Experience.Level < (int)N(c[1])) Sim.Experience.Add(Sim.Experience.Required * 1.01, "стенд"); break;
                 case "guests": foreach (string id in c.Skip(1)) Sim.Customers.Spawn(Sim.Database.Customer(id), false); break;
+                case "gallery": Gallery((int)N(c[1]), (float)N(c[2]), (float)N(c[3]), c.Skip(4).ToArray()); break;
+                case "pose": foreach (CharacterRig r in s_Models) { r.Pose = (Pose)Enum.Parse(typeof(Pose), c[1]); r.Speed = c.Length > 2 ? (float)N(c[2]) : 0f; r.Tool = r.Pose == Pose.Sweep || r.Pose == Pose.Fix || r.Pose == Pose.Think ? 1f : 0f; } break;
                 case "home": Game.Camera.GoHome(); break;
                 case "time": UnityEngine.Time.timeScale = (float)N(c[1]); break;
                 case "spawn": Sim.Customers.Spawn(Sim.Database.Customer(c[1]), false); break;
@@ -104,6 +106,47 @@ namespace MonsterMart.Preview
             int before = Sim.Litter.All.Count;
             for (int i = 0; i < 200 && Sim.Litter.All.Count == before; i++) typeof(LitterManager).GetMethod("MaybeDrop", Hidden).Invoke(Sim.Litter, new[] { at });
         }
+
+        private static readonly System.Collections.Generic.List<CharacterRig> s_Models = new System.Collections.Generic.List<CharacterRig>();
+        private static UnityEngine.GameObject s_Gallery;
+
+        /// <summary>Выставка моделей на пустом полу: сколько в ряд, шаг между ними, поворот (225 — лицом к камере).</summary>
+        private static void Gallery(int columns, float step, float yaw, string[] names)
+        {
+            if (s_Gallery != null) UnityEngine.Object.Destroy(s_Gallery);
+            s_Models.Clear();
+            s_Gallery = new UnityEngine.GameObject("Gallery");
+            UnityEngine.Transform root = s_Gallery.transform;
+            ((UnityEngine.Transform)typeof(ShopView).GetField("_root", Hidden).GetValue(Game.World)).gameObject.SetActive(false);
+            var floor = new MeshKit().Paint(new UnityEngine.Color(0.36f, 0.33f, 0.52f), 0.1f);
+            floor.Grid(Surface.Floor(-60f, 0f, -60f), 0f, 0f, 120f, 120f, 0f, 6f);
+            floor.Spawn("Floor", root, MeshKind.Lit);
+            UnityEngine.Vector3 right = new UnityEngine.Vector3(1f, 0f, -1f).normalized, deep = new UnityEngine.Vector3(1f, 0f, 1f).normalized;
+            int rows = (names.Length + columns - 1) / columns;
+            for (int i = 0; i < names.Length; i++)
+            {
+                int row = i / columns, inRow = Math.Min(columns, names.Length - row * columns);
+                UnityEngine.Vector3 p = right * ((i % columns - (inRow - 1) * 0.5f) * step) + deep * (((rows - 1) * 0.5f - row) * step * 1.75f);
+                if (ModelLibrary.Get(names[i]).BoneIndex("body") >= 0)
+                {
+                    var rig = new CharacterRig(names[i], root);
+                    rig.Transform.localPosition = p;
+                    rig.FaceDirection(UnityEngine.Mathf.Sin(yaw * UnityEngine.Mathf.Deg2Rad), UnityEngine.Mathf.Cos(yaw * UnityEngine.Mathf.Deg2Rad), true);
+                    s_Models.Add(rig);
+                }
+                else
+                {
+                    ModelInstance m = ModelLibrary.Spawn(names[i], root);
+                    m.Transform.localPosition = p;
+                    m.Transform.localRotation = UnityEngine.Quaternion.Euler(0f, yaw, 0f);
+                }
+            }
+            float width = columns * step * 1.12f;
+            Game.Camera.Jump(new UnityEngine.Vector2(0f, 0f), width);
+            for (int i = 0; i < 10; i++) TickGallery(0.05f);
+        }
+
+        internal static void TickGallery(float dt) { foreach (CharacterRig r in s_Models) r.Tick(dt); }
 
         private static void Expect(bool ok, string message) { if (!ok) Program.Fail(message); }
 

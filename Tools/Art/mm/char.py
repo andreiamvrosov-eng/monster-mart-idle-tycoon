@@ -23,21 +23,21 @@ def disc(c, r, sq=1.0):
     return lambda p: np.hypot(p[:, 0] - c[0], (p[:, 1] - c[1]) / sq) - r
 
 
-def eye(side, c, r, parent='head', white='#FFF7D6', iris='#2B1548', pr=.45, look=(0, 0), skin='#7FD75E', lid=28, shine=True, prefix=None, sq=1.0):
+def eye(side, c, r, parent='head', white='#FFF7D6', iris='#2B1548', pr=.45, look=(0, 0), skin='#7FD75E', lid=28, shine=True, prefix=None, sq=1.0, slit=1.0, glow=.05):
     """Глаз: белок, зрачок с бликом и веко. Возвращает (кости, детали).
     lid — насколько градусов веко опущено в спокойном состоянии."""
     s = prefix or ('R' if side > 0 else 'L')
     c = np.asarray(c, F)
     f = lambda p: s_ell(p, c, (r, r * sq, r))
-    parts = [ball(r, 18, 12).scale(1, sq, 1).move(*c).color(white).gloss(.92).emit(.05).bone(parent)]
+    parts = [ball(r, 18, 12).scale(1, sq, 1).move(*c).color(white).gloss(.92).emit(glow).bone(parent)]
     pc = (c[0] + look[0] * r, c[1] + look[1] * r)
     rr = r * pr
-    pup = patch(f, disc(pc, rr, sq), (pc[0] - rr * 1.4, pc[1] - rr * 1.6, c[2]), (pc[0] + rr * 1.4, pc[1] + rr * 1.6, c[2] + r * 1.3), max(rr / 7, .003), 170, r * .012, r * .035)
+    pup = patch(f, lambda p: np.hypot((p[:, 0] - pc[0]) / slit, (p[:, 1] - pc[1]) / sq) - rr if slit == 1 else (np.hypot((p[:, 0] - pc[0]) / slit, (p[:, 1] - pc[1]) / sq) - rr) * slit, (pc[0] - rr * 1.4, pc[1] - rr * 1.6, c[2]), (pc[0] + rr * 1.4, pc[1] + rr * 1.6, c[2] + r * 1.3), max(rr / 7, .003), 170, r * .012, r * .035)
     parts.append(pup.color(iris).gloss(.95).bone('pupil' + s))
     if shine:
-        hc = snap(f, (pc[0] - rr * .38, pc[1] + rr * .42, c[2] + r))
+        hc = snap(f, (pc[0] - rr * .38 * slit, pc[1] + rr * .42, c[2] + r))
         parts.append(ball(rr * .30, 8, 6).scale(1, 1, .45).move(*(hc + np.array([0, 0, r * .05]))).color('#FFFFFF').emit(1.2).noao().bone('pupil' + s))
-        hc = snap(f, (pc[0] + rr * .36, pc[1] - rr * .34, c[2] + r))
+        hc = snap(f, (pc[0] + rr * .36 * slit, pc[1] - rr * .34, c[2] + r))
         parts.append(ball(rr * .15, 6, 5).scale(1, 1, .45).move(*(hc + np.array([0, 0, r * .05]))).color('#FFFFFF').emit(.8).noao().bone('pupil' + s))
     # Веко — половина сферы-скорлупы, поворачивается вокруг центра глаза.
     a = np.radians(lid)

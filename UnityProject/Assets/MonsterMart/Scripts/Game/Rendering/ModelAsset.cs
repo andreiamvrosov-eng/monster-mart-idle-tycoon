@@ -74,6 +74,14 @@ namespace MonsterMart.Game
             return -1;
         }
 
+        /// <summary>Имя кости, к которой привязан сокет. Пустая строка — такого сокета нет.</summary>
+        public string SocketBone(string socket)
+        {
+            for (int i = 0; i < Sockets.Length; i++)
+                if (Sockets[i].name == socket) return Bones[Sockets[i].bone].name;
+            return "";
+        }
+
         /// <summary>Та же модель в других цветах: форма и кости общие, меняются только цвета вершин.</summary>
         public ModelAsset Recolored(string name, Func<Color32, Color32> paint)
         {

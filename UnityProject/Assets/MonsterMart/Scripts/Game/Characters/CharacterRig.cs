@@ -33,7 +33,7 @@ namespace MonsterMart.Game
         private readonly float _seed;
 
         private float _time, _phase, _walk, _blinkAt, _blink, _yaw, _targetYaw;
-        private float _armRx, _armRz, _armLx, _armLz, _handX, _bodyX, _bodyZ, _headX, _headY, _headZ, _hop, _lid;
+        private float _armRx, _armRz, _armLx, _armLz, _handX, _handLx, _bodyX, _bodyZ, _headX, _headY, _headZ, _hop, _lid;
         private Spring _jolt;
         private FaceFrame _face, _faceShown = (FaceFrame)(-1);
         private float _faceHold;
@@ -75,6 +75,7 @@ namespace MonsterMart.Game
             }
             _hasScreen = Model.RendererOf(MeshKind.Screen) != null;
             _robotFace = _hasScreen && look != "byte";
+            _leftHold = Model.Asset.SocketBone("hold") == "handL";
             _seed = Random.value * 10f;
             _time = _seed;
             _blinkAt = Random.Range(1f, 4f);
@@ -83,7 +84,8 @@ namespace MonsterMart.Game
         /// <summary>Модель без учёта перекраски.</summary>
         public readonly string Family;
         private readonly bool _robotFace;
-
+        /// <summary>Корзина в левой руке: правая занята тростью, посохом или планшетом.</summary>
+        private readonly bool _leftHold;
         private static Gait GaitOf(string look)
         {
             switch (look)
@@ -132,7 +134,7 @@ namespace MonsterMart.Game
                 case "crystal_titan": return Gait.Stomp;
                 case "mech_spider": return Gait.Crawl;
                 case "bat":
-                case "zhuzha": return Gait.Flap;
+                case "drone": return Gait.Flap;
                 case "upside_down": return Gait.HandStand;
                 default: return Gait.Brisk;
             }
@@ -199,7 +201,7 @@ namespace MonsterMart.Game
             float jolt = _jolt.Value;
 
             float t = _time, s = Mathf.Sin(_phase), c = Mathf.Cos(_phase), breath = Mathf.Sin(t * 1.9f);
-            float armRx = -4f + breath * 2f, armLx = -4f - breath * 2f, armRz = 7f + breath, armLz = -7f - breath, handX = -8f;
+            float armRx = -4f + breath * 2f, armLx = -4f - breath * 2f, armRz = 7f + breath, armLz = -7f - breath, handX = -8f, handLx = Pose == Pose.Cheer ? -8f : -10f;
             float bodyX = 0f, bodyZ = 0f, headX = 0f, headY = Look.x, headZ = Mathf.Sin(t * 0.7f) * 2f, hop = 0f, lid = Squint;
             headX -= Look.y;
 
@@ -309,15 +311,16 @@ namespace MonsterMart.Game
             }
             if (Holding && Pose != Pose.Cheer && Pose != Pose.Wave && Pose != Pose.Browse)
             {
-                armRx = -46f + s * 4f * _walk;
-                handX = -34f;
-                armRz = 3f;
+                float arm = -46f + s * 4f * _walk;
+                if (_leftHold) { armLx = arm; armLz = -3f; handLx = -34f; }
+                else { armRx = arm; armRz = 3f; handX = -34f; }
             }
-
+            bool freeR = !Holding || _leftHold, freeL = !Holding || !_leftHold;
             float k = 1f - Mathf.Exp(-dt * 13f);
             _armRx = To(_armRx, armRx, k); _armRz = To(_armRz, armRz, k);
             _armLx = To(_armLx, armLx, k); _armLz = To(_armLz, armLz, k);
             _handX = To(_handX, handX, k);
+            _handLx = To(_handLx, handLx, k);
             _bodyX = To(_bodyX, bodyX, k); _bodyZ = To(_bodyZ, bodyZ, k);
             _headX = To(_headX, headX, k); _headY = To(_headY, headY, k); _headZ = To(_headZ, headZ, k);
             _hop = To(_hop, hop, Pose == Pose.Cheer ? 1f : k);
@@ -333,7 +336,7 @@ namespace MonsterMart.Game
                     roll = s * 5.5f * _walk;
                     lean = 5f * _walk;
                     addL = -52f * _walk + c * 7f * _walk;
-                    if (!Holding) addR = -48f * _walk - c * 7f * _walk;
+                    if (freeR) addR = -48f * _walk - c * 7f * _walk;
                     break;
                 case Gait.Brisk:
                     legR = s * swing * 1.25f; legL = -s * swing * 1.25f;
@@ -341,7 +344,7 @@ namespace MonsterMart.Game
                     roll = s * 2.5f * _walk;
                     lean = 4f * _walk;
                     addL = s * 30f * _walk;
-                    if (!Holding) addR = -s * 30f * _walk;
+                    if (freeR) addR = -s * 30f * _walk;
                     break;
                 case Gait.Hop:
                 {
@@ -356,7 +359,7 @@ namespace MonsterMart.Game
                     lift = 0.03f + Mathf.Sin(t * 2.3f) * 0.045f;
                     lean = 11f * _walk;
                     roll = Mathf.Sin(t * 1.7f) * 3f;
-                    addR = Holding ? 0f : -18f + Mathf.Sin(t * 3.1f) * 16f;
+                    if (freeR) addR = -18f + Mathf.Sin(t * 3.1f) * 16f;
                     addL = -18f - Mathf.Sin(t * 3.1f + 1f) * 16f;
                     break;
                 case Gait.Roll:
@@ -373,7 +376,7 @@ namespace MonsterMart.Game
                     lean = 3f * _walk;
                     squash += Mathf.Sin(t * 2.2f) * 0.008f;
                     addL = s * 14f * _walk;
-                    if (!Holding) addR = -s * 14f * _walk;
+                    if (freeR) addR = -s * 14f * _walk;
                     break;
                 case Gait.Stomp:
                 {
@@ -385,7 +388,7 @@ namespace MonsterMart.Game
                     roll = s * 4.5f * _walk;
                     lean = 6f * _walk;
                     addL = s * 24f * _walk;
-                    if (!Holding) addR = -s * 24f * _walk;
+                    if (freeR) addR = -s * 24f * _walk;
                     break;
                 }
                 case Gait.Crawl:
@@ -449,9 +452,10 @@ namespace MonsterMart.Game
             Rot(_legR, legR, 0f, 0f);
             Rot(_legL, legL, 0f, 0f);
             Rot(_armR, _armRx + addR, 0f, _armRz);
+            if (!freeL) addL = 0f;
             Rot(_armL, _armLx + addL, 0f, _armLz);
             Rot(_handR, _handX, 0f, 0f);
-            Rot(_handL, Pose == Pose.Cheer ? -8f : -10f + addL * 0.15f, 0f, 0f);
+            Rot(_handL, _handLx + addL * 0.15f, 0f, 0f);
 
             // Мелочи, из-за которых персонаж кажется живым.
             float sway = Mathf.Sin(t * 3.3f + _seed), drag = s * 9f * _walk;
