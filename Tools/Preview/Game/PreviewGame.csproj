@@ -9,7 +9,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <DefineConstants>UNITY_2022_3_OR_NEWER;UNITY_6000_0_OR_NEWER;UNITY_6000_3_OR_NEWER;$(ExtraDefines)</DefineConstants>
+    <DefineConstants>UNITY_2022_3_OR_NEWER;UNITY_6000_0_OR_NEWER;UNITY_6000_3_OR_NEWER;MM_LIGHT;$(ExtraDefines)</DefineConstants>
     <NoWarn>CS0649;CS0169;CS0414;CS1591</NoWarn>
     <Assets>$(MSBuildThisFileDirectory)../../../UnityProject/Assets/MonsterMart</Assets>
   </PropertyGroup>
@@ -17,6 +17,5 @@
     <Compile Include="$(Assets)/Scripts/Core/**/*.cs" />
     <Compile Include="$(Assets)/Scripts/Game/**/*.cs" />
     <ProjectReference Include="../UnityShim/UnityShim.csproj" />
-    <ProjectReference Include="../UGUI/PreviewUGUI.csproj" />
   </ItemGroup>
 </Project>

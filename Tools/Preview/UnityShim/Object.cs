@@ -156,7 +156,7 @@ namespace UnityEngine
         public bool destroyCancellationTokenRaised => false;
     }
 
-    internal enum Message { Awake, OnEnable, OnDisable, OnDestroy, Start, Update, LateUpdate, FixedUpdate, OnRectTransformDimensionsChange, OnChildRectTransformDimensionsChange, OnBeforeTransformParentChanged, OnTransformParentChanged, OnTransformChildrenChanged, OnCanvasGroupChanged, OnCanvasHierarchyChanged, OnApplicationPause, OnApplicationFocus, OnApplicationQuit, Count }
+    internal enum Message { Awake, OnEnable, OnDisable, OnDestroy, Start, Update, LateUpdate, FixedUpdate, OnApplicationPause, OnApplicationFocus, OnApplicationQuit, Count }
 
     internal sealed class MessageTable
     {
@@ -198,6 +198,8 @@ namespace UnityEngine
         internal Transform m_Transform;
         private bool m_ActiveSelf = true;
         internal bool m_ActiveInHierarchy;
+        // Части интерфейса хранятся отдельно: холст обходит их каждый кадр, искать по списку было бы долго.
+        internal Canvas m_Canvas; internal CanvasGroup m_Group; internal CanvasRenderer m_Renderer; internal UI.Graphic m_Graphic; internal UI.RectMask2D m_Mask;
         public int layer { get; set; }
         public string tag { get; set; } = "Untagged";
         public bool isStatic { get; set; }
@@ -267,8 +269,6 @@ namespace UnityEngine
             foreach (Component c in g.m_Components) if (c is T t) { l.Add(t); if (first) return; }
             for (int i = 0; i < g.m_Transform.childCount; i++) { Collect(g.m_Transform.GetChild(i).m_GameObject, inactive, l, first); if (first && l.Count > 0) return; }
         }
-        internal void Broadcast(Message m, object arg = null) { for (int i = 0; i < m_Components.Count; i++) if (m_Components[i] is MonoBehaviour b && b.m_Awake) b.m_Table.Call(b, m, arg); }
-        internal bool Listens(Message m) { for (int i = 0; i < m_Components.Count; i++) if (m_Components[i] is MonoBehaviour b && b.m_Table != null && b.m_Table.Has(m)) return true; return false; }
         internal override void DestroyNow()
         {
             if (m_Destroyed) return;
@@ -302,7 +302,7 @@ namespace UnityEngine
             foreach (Transform c in o.m_Children) { c.m_Parent = this; m_Children.Add(c); }
             o.m_Children.Clear();
         }
-        internal void Detach() { if (m_Parent != null) { Transform p = m_Parent; p.m_Children.Remove(this); m_Parent = null; if (!p.m_Destroyed && p.m_GameObject.activeInHierarchy) p.m_GameObject.Broadcast(Message.OnTransformChildrenChanged); } else PlayerLoop.RemoveRoot(this); }
+        internal void Detach() { if (m_Parent != null) { m_Parent.m_Children.Remove(this); m_Parent = null; } else PlayerLoop.RemoveRoot(this); }
         internal virtual void Changed() { MarkDirty(); }
         internal void MarkDirty()
         {
@@ -355,9 +355,7 @@ namespace UnityEngine
         {
             if (ReferenceEquals(p, m_Parent)) return;
             Vector3 wp = position; Quaternion wr = rotation; Vector3 ws = lossyScale;
-            m_GameObject.BroadcastDown(Message.OnBeforeTransformParentChanged);
-            Transform old = m_Parent;
-            if (old != null) old.m_Children.Remove(this); else PlayerLoop.RemoveRoot(this);
+            if (m_Parent != null) m_Parent.m_Children.Remove(this); else PlayerLoop.RemoveRoot(this);
             m_Parent = p;
             if (p != null) p.m_Children.Add(this); else PlayerLoop.AddRoot(this);
             if (worldPositionStays && !(this is RectTransform))
@@ -367,15 +365,12 @@ namespace UnityEngine
             }
             m_Dirty = false; MarkDirty(); ParentChanged();
             m_GameObject.UpdateActive();
-            m_GameObject.BroadcastDown(Message.OnTransformParentChanged);
-            if (old != null && !old.m_Destroyed) old.m_GameObject.Broadcast(Message.OnTransformChildrenChanged);
-            if (p != null) p.m_GameObject.Broadcast(Message.OnTransformChildrenChanged);
         }
         internal virtual void ParentChanged() { }
         public int childCount => m_Children.Count;
         public Transform GetChild(int i) => m_Children[i];
         public int GetSiblingIndex() => m_Parent != null ? m_Parent.m_Children.IndexOf(this) : PlayerLoop.Roots.IndexOf(this);
-        public void SetSiblingIndex(int i) { List<Transform> l = m_Parent != null ? m_Parent.m_Children : PlayerLoop.Roots; l.Remove(this); l.Insert(Mathf.Clamp(i, 0, l.Count), this); if (m_Parent != null) m_Parent.m_GameObject.Broadcast(Message.OnTransformChildrenChanged); }
+        public void SetSiblingIndex(int i) { List<Transform> l = m_Parent != null ? m_Parent.m_Children : PlayerLoop.Roots; l.Remove(this); l.Insert(Mathf.Clamp(i, 0, l.Count), this); }
         public void SetAsFirstSibling() => SetSiblingIndex(0);
         public void SetAsLastSibling() => SetSiblingIndex(int.MaxValue);
         public bool IsChildOf(Transform p) { for (Transform t = this; t != null; t = t.m_Parent) if (ReferenceEquals(t, p)) return true; return false; }
@@ -389,33 +384,14 @@ namespace UnityEngine
         public IEnumerator GetEnumerator() => m_Children.ToArray().GetEnumerator();
     }
 
-    internal static class HierarchyMessages
-    {
-        internal static void BroadcastDown(this GameObject g, Message m)
-        {
-            g.Broadcast(m); Transform t = g.transform;
-            for (int i = 0; i < t.childCount; i++) t.GetChild(i).gameObject.BroadcastDown(m);
-        }
-    }
-
-    [Flags] public enum DrivenTransformProperties { None = 0, All = -1, AnchoredPositionX = 2, AnchoredPositionY = 4, AnchoredPositionZ = 8, Rotation = 16, ScaleX = 32, ScaleY = 64, ScaleZ = 128, AnchorMinX = 256, AnchorMinY = 512, AnchorMaxX = 1024, AnchorMaxY = 2048, SizeDeltaX = 4096, SizeDeltaY = 8192, PivotX = 16384, PivotY = 32768, AnchoredPosition = 6, AnchoredPosition3D = 14, Scale = 224, AnchorMin = 768, AnchorMax = 3072, Anchors = 3840, SizeDelta = 12288, Pivot = 49152 }
-    public struct DrivenRectTransformTracker { public void Add(Object d, RectTransform r, DrivenTransformProperties p) { } public void Clear() { } public void Clear(bool revert) { } }
-
     public sealed class RectTransform : Transform
     {
         public enum Edge { Left, Right, Top, Bottom }
         public enum Axis { Horizontal, Vertical }
-        public delegate void ReapplyDrivenProperties(RectTransform t);
-        public static event ReapplyDrivenProperties reapplyDrivenProperties;
         private Vector2 m_AnchorMin = new Vector2(0.5f, 0.5f), m_AnchorMax = new Vector2(0.5f, 0.5f), m_Anchored, m_SizeDelta = new Vector2(100, 100), m_Pivot = new Vector2(0.5f, 0.5f);
         private float m_Z;
         private Vector2 m_Size = new Vector2(100, 100);
         private Vector3 m_ComputedLocal;
-        internal Canvas m_DrivenByCanvas;
-        public Object drivenByObject => null;
-        public bool sendChildDimensionsChange { get; set; }
-        public void ForceUpdateRectTransforms() { }
-        internal static void SendReapply(RectTransform t) => reapplyDrivenProperties?.Invoke(t);
         internal override Vector3 LocalPosition => m_ComputedLocal;
         internal override void OnAttached() { Recalculate(false); }
         private Vector2 ParentSize(out Vector2 min) { if (m_Parent is RectTransform p) { min = new Vector2(-p.m_Pivot.x * p.m_Size.x, -p.m_Pivot.y * p.m_Size.y); return p.m_Size; } min = default; return default; }
@@ -435,13 +411,11 @@ namespace UnityEngine
         internal void PropagateSize(bool notify)
         {
             for (int i = 0; i < m_Children.Count; i++) if (m_Children[i] is RectTransform r) r.Recalculate(notify);
-            if (!notify || m_GameObject == null || !m_GameObject.activeInHierarchy) return;
-            m_GameObject.Broadcast(Message.OnRectTransformDimensionsChange);
-            if (m_Parent is RectTransform p && p.sendChildDimensionsChange) p.m_GameObject.Broadcast(Message.OnChildRectTransformDimensionsChange);
+            if (notify && m_GameObject != null) m_GameObject.m_Graphic?.SetVerticesDirty();
         }
         internal override void Changed() { MarkDirty(); }
         internal override void ParentChanged() { Recalculate(true); }
-        internal void PivotChanged() { for (int i = 0; i < m_Children.Count; i++) if (m_Children[i] is RectTransform r) r.Recalculate(true); if (m_GameObject.activeInHierarchy) m_GameObject.Broadcast(Message.OnRectTransformDimensionsChange); }
+        internal void PivotChanged() { for (int i = 0; i < m_Children.Count; i++) if (m_Children[i] is RectTransform r) r.Recalculate(true); m_GameObject.m_Graphic?.SetVerticesDirty(); }
         public Rect rect => new Rect(-m_Pivot.x * m_Size.x, -m_Pivot.y * m_Size.y, m_Size.x, m_Size.y);
         public Vector2 anchorMin { get => m_AnchorMin; set { if (m_AnchorMin.Equals(value)) return; m_AnchorMin = value; Recalculate(true); } }
         public Vector2 anchorMax { get => m_AnchorMax; set { if (m_AnchorMax.Equals(value)) return; m_AnchorMax = value; Recalculate(true); } }
@@ -485,8 +459,6 @@ namespace UnityEngine.SceneManagement
     public enum LoadSceneMode { Single, Additive }
     public static class SceneManager
     {
-        public static event UnityEngine.Events.UnityAction<Scene, LoadSceneMode> sceneLoaded;
-        internal static void Raise() => sceneLoaded?.Invoke(default, LoadSceneMode.Single);
         public static Scene GetActiveScene() => default;
         public static void LoadScene(int i) => PlayerLoop.RequestReload();
         public static void LoadScene(string n) => PlayerLoop.RequestReload();

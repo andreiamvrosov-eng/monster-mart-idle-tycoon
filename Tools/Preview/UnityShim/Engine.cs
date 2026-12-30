@@ -20,7 +20,8 @@ namespace UnityEngine
         void Log(LogType type, string message);
         string LoadPrefs();
         void SavePrefs(string text);
-        void Vibrate(int milliseconds);
+        /// <summary>Короткий отклик на касание: 3 — лёгкий, 1 — заметный, 0 — сильный (как в Android).</summary>
+        void Haptic(int kind);
         void OpenUrl(string url);
         void Quit();
     }
@@ -105,7 +106,6 @@ namespace UnityEngine
                             var at = (RuntimeInitializeOnLoadMethodAttribute)Attribute.GetCustomAttribute(m, typeof(RuntimeInitializeOnLoadMethodAttribute));
                             if (at != null && at.loadType == phase) m.Invoke(null, null);
                         }
-                if (phase == RuntimeInitializeLoadType.BeforeSceneLoad) SceneManagement.SceneManager.Raise();
             }
         }
 
@@ -207,7 +207,7 @@ namespace UnityEngine
     {
         public static string persistentDataPath => PreviewEngine.Host.PersistentPath;
         public static string dataPath => ".";
-        public static string version => "0.1.0";
+        public static string version => PreviewDevice.Version;
         public static string identifier => "com.novagames.monstermart.preview";
         public static string productName => "Monster Mart: Idle Tycoon";
         public static string companyName => "NOVA Games";
@@ -267,7 +267,13 @@ namespace UnityEngine
     }
 
     /// <summary>Устройство, под которое маскируется стенд: браузерный хост подставляет сюда настоящие данные.</summary>
-    public static class PreviewDevice { public static int Memory = 6000, Cores = 8; }
+    /// <summary>Что известно об устройстве и о сборке. Заполняет хост.</summary>
+    public static class PreviewDevice
+    {
+        public static int Memory = 6000, Cores = 8;
+        public static string Version = "0.1.0";
+        public static void Haptic(int kind) => PreviewEngine.Host.Haptic(kind);
+    }
     public static class SystemInfo
     {
         public static int systemMemorySize => PreviewDevice.Memory;
@@ -288,8 +294,6 @@ namespace UnityEngine
     public static class QualitySettings { public static int vSyncCount { get; set; } public static int antiAliasing { get; set; } = 4; public static ColorSpace activeColorSpace => ColorSpace.Gamma; public static int GetQualityLevel() => 0; public static void SetQualityLevel(int i, bool b) { } public static int globalTextureMipmapLimit { get; set; } public static float lodBias { get; set; } = 1f; public static SkinWeights skinWeights { get; set; } }
     public enum SkinWeights { None, OneBone = 1, TwoBones = 2, FourBones = 4 }
     public enum ColorSpace { Uninitialized = -1, Gamma, Linear }
-    public static class Handheld { public static void Vibrate() => PreviewEngine.Host.Vibrate(400); }
-    public static class PreviewVibration { public static void Pulse(int ms) => PreviewEngine.Host.Vibrate(ms); }
     public static class GUIUtility { public static string systemCopyBuffer { get; set; } = ""; }
     public static class Cursor { public static bool visible { get; set; } public static CursorLockMode lockState { get; set; } }
     public enum CursorLockMode { None, Locked, Confined }
@@ -319,7 +323,6 @@ namespace UnityEngine
             else if (t == typeof(Sprite)) { if (Load(path, typeof(Texture2D)) is Texture2D x) o = Sprite.Create(x, new Rect(0, 0, x.width, x.height), new Vector2(.5f, .5f)); }
             else if (t == typeof(AudioClip)) { if (Find(path, s_Audio, out full, out d)) o = new AudioClip(full); }
             else if (t == typeof(Shader)) { if (Find(path, s_Shader, out full, out d)) o = Shader.FromSource(Encoding.UTF8.GetString(d)); }
-            else if (t == typeof(Font)) { if (Find(path, s_Font, out full, out d)) o = new Font(); }
             if (!(o is null)) { int i = path.LastIndexOf('/'); if (!(o is Shader)) o.name = path.Substring(i + 1); s_Cache[key] = o; }
             return o;
         }
@@ -385,7 +388,7 @@ namespace UnityEngine
             else if (f != null) { f.pos = new Vector2(x, y); if (phase == 2) f.released = true; }
         }
         public static void PreviewMouse(int phase, float x, float y) { s_Mouse = new Vector3(x, y, 0f); if (phase == 0) s_NextDownM = true; else if (phase == 2) s_NextUpM = true; }
-        public static void PreviewScroll(float dy) { s_NextScroll.y += dy; }
+        public static void PreviewScroll(float dy, float x, float y) { s_NextScroll.y += dy; s_Mouse = new Vector3(x, y, 0f); }
         public static void PreviewKey(KeyCode k, bool down) { if (down) { s_NextDown.Add(k); s_Held.Add(k); } else s_Held.Remove(k); }
         internal static void BeginFrame()
         {

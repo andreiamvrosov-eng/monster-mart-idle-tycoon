@@ -1,8 +1,58 @@
-// Браузерная часть стенда: загрузка, WebGL2, звук, касания и сохранение.
+// Страница игры: загрузка, WebGL2, звук, касания и сохранение. Одна и та же в браузере, в файле MonsterMart.html и в приложении Android.
 // Правила игры, интерфейс и сцена работают в WebAssembly — это тот же код, что лежит в проекте Unity.
 const $ = id => document.getElementById(id);
 const canvas = $('game'), box = $('screen');
-let runtime = null, game = null, low = false, detail = 1;
+/** Приложение Android: файлы на диске телефона, отклик на касания, размеры выреза экрана. В браузере его нет. */
+const app = window.MonsterMartApp || null, phone = app ? JSON.parse(app.info()) : null;
+let runtime = null, game = null, low = false, detail = 1, running = false, insets = phone ? phone.insets : null;
+if (app) document.documentElement.classList.add('app');
+
+// ---------- тексты страницы (у самой игры свои переводы) ----------
+const TEXTS = {
+  ru: {
+    loading: 'Загружаем магазин…', opening: 'Открываем магазин…', again: 'Обновить', play: 'Играть дальше',
+    noGl: 'Здесь нет WebGL 2', noGlText: 'Откройте игру в свежем Chrome, Safari, Firefox или Edge.', noGlApp: 'Видеочип этого телефона не подходит для игры.',
+    old: 'Браузер устарел', oldText: 'Обновите его до свежей версии и откройте игру снова.',
+    broken: 'Не удалось загрузить игру', brokenText: 'Обновите страницу. Если не поможет, проверьте интернет.', brokenFile: 'Откройте файл ещё раз в Chrome, Edge, Firefox или Safari.', brokenApp: 'Закройте игру и откройте снова. Прогресс сохранён.',
+    stopped: 'Игра остановилась', stoppedText: 'Прогресс сохранён. Нажмите «Обновить».',
+    bye: 'Магазин закрыт', byeText: 'Прогресс сохранён, вкладку можно закрыть.',
+    noSaves: 'Здесь прогресс не сохранится: браузер запретил этой странице хранить данные.',
+    controls: 'Управление', click: 'Клик', clickText: 'монеты, полки, касса, кнопки', drag: 'Перетаскивание', dragText: 'осмотреть магазин', wheel: 'Колесо', wheelText: 'приблизить, отдалить, листать списки', escText: 'назад',
+    saves: 'Это ранняя версия игры. Прогресс сохраняется сам и только в этом браузере.'
+  },
+  cs: {
+    loading: 'Načítáme obchod…', opening: 'Otevíráme obchod…', again: 'Načíst znovu', play: 'Hrát dál',
+    noGl: 'Chybí WebGL 2', noGlText: 'Otevřete hru v novém Chromu, Safari, Firefoxu nebo Edgi.', noGlApp: 'Grafický čip tohoto telefonu hru nezvládne.',
+    old: 'Prohlížeč je zastaralý', oldText: 'Aktualizujte ho a otevřete hru znovu.',
+    broken: 'Hru se nepodařilo načíst', brokenText: 'Načtěte stránku znovu. Pokud to nepomůže, zkontrolujte internet.', brokenFile: 'Otevřete soubor znovu v Chromu, Edgi, Firefoxu nebo Safari.', brokenApp: 'Zavřete hru a otevřete ji znovu. Postup je uložený.',
+    stopped: 'Hra se zastavila', stoppedText: 'Postup je uložený. Klepněte na „Načíst znovu“.',
+    bye: 'Obchod je zavřený', byeText: 'Postup je uložený, kartu můžete zavřít.',
+    noSaves: 'Tady se postup neuloží: prohlížeč této stránce nedovolil ukládat data.',
+    controls: 'Ovládání', click: 'Klik', clickText: 'mince, regály, pokladna, tlačítka', drag: 'Tažení', dragText: 'prohlédnout obchod', wheel: 'Kolečko', wheelText: 'přiblížit, oddálit, posouvat seznamy', escText: 'zpět',
+    saves: 'Toto je raná verze hry. Postup se ukládá sám a jen v tomto prohlížeči.'
+  },
+  en: {
+    loading: 'Loading the shop…', opening: 'Opening the shop…', again: 'Reload', play: 'Keep playing',
+    noGl: 'WebGL 2 is missing', noGlText: 'Open the game in a recent Chrome, Safari, Firefox or Edge.', noGlApp: 'This phone’s graphics chip cannot run the game.',
+    old: 'Your browser is out of date', oldText: 'Update it and open the game again.',
+    broken: 'The game did not load', brokenText: 'Reload the page. If that does not help, check your internet connection.', brokenFile: 'Open the file again in Chrome, Edge, Firefox or Safari.', brokenApp: 'Close the game and open it again. Your progress is saved.',
+    stopped: 'The game stopped', stoppedText: 'Your progress is saved. Press “Reload”.',
+    bye: 'The shop is closed', byeText: 'Your progress is saved. You can close this tab.',
+    noSaves: 'Progress will not be saved here: the browser does not let this page store data.',
+    controls: 'Controls', click: 'Click', clickText: 'coins, shelves, checkout, buttons', drag: 'Drag', dragText: 'look around the shop', wheel: 'Wheel', wheelText: 'zoom in and out, scroll lists', escText: 'back',
+    saves: 'This is an early version of the game. Progress is saved automatically, in this browser only.'
+  }
+};
+const language = (phone ? phone.language : navigator.language || 'en').toLowerCase().slice(0, 2), T = TEXTS[language] || TEXTS.en;
+document.documentElement.lang = TEXTS[language] ? language : 'en';
+for (const e of document.querySelectorAll('[data-text]')) e.textContent = T[e.dataset.text];
+$('status').textContent = T.loading;
+
+function message(title, text, button, action) {
+  $('loading').hidden = true; $('message').hidden = false; $('messageTitle').textContent = title; $('messageText').textContent = text;
+  $('messageButton').textContent = button || ''; $('messageButton').hidden = !button; $('messageButton').onclick = action;
+}
+const fail = (title, text) => message(title, text, T.again, () => location.reload());
 
 // ---------- WebGL2 ----------
 const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance' });
@@ -122,7 +172,7 @@ const audio = (() => {
       const buffer = await ctx.decodeAudioData(bytes); clips.set(path, { buffer, loop });
       for (const [id, w] of waiting) if (w.path === path) { waiting.delete(id); start(id, clips.get(path), w.volume, w.pitch, true); }
     },
-    wake(on) { if (ctx && !document.hidden === on) (on ? ctx.resume() : ctx.suspend()).catch(() => { }); },
+    wake(on) { if (ctx && !(on && (document.hidden || paused))) (on ? ctx.resume() : ctx.suspend()).catch(() => { }); },
     play(path, volume, pitch, loop) {
       if (!ctx) return 0;
       const clip = clips.get(path), id = next++;
@@ -140,15 +190,20 @@ const audio = (() => {
   };
 })();
 
-// ---------- сохранение: память страницы и копия в браузере ----------
+// ---------- сохранение: память страницы и копия в браузере или на диске телефона ----------
 const store = (() => {
   const prefix = 'monster-mart/', memory = new Map();
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(prefix)) memory.set(k.slice(prefix.length), localStorage.getItem(k)); } } catch { }
-  const quiet = f => { try { f(); } catch { } };
+  const quiet = f => { try { f(); return true; } catch { return false; } };
+  const disk = app || {
+    list: () => Object.keys(localStorage).filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length)).join('\n'),
+    read: k => localStorage.getItem(prefix + k), write: (k, v) => localStorage.setItem(prefix + k, v), remove: k => localStorage.removeItem(prefix + k)
+  };
+  quiet(() => { for (const k of disk.list().split('\n')) { const v = k && disk.read(k); if (v !== '' && v != null) memory.set(k, v); } });
   return {
+    works: !!app || quiet(() => { disk.write('check', '1'); disk.remove('check'); }),
     get: k => memory.has(k) ? memory.get(k) : null,
-    set(k, v) { memory.set(k, v); quiet(() => localStorage.setItem(prefix + k, v)); },
-    remove(k) { memory.delete(k); quiet(() => localStorage.removeItem(prefix + k)); },
+    set(k, v) { memory.set(k, v); quiet(() => disk.write(k, v)); },
+    remove(k) { memory.delete(k); quiet(() => disk.remove(k)); },
     names: () => [...memory.keys()].join('\n'),
     all: () => Object.fromEntries(memory),
     restore(saved) { if (!memory.size && saved) for (const [k, v] of Object.entries(saved)) this.set(k, String(v)); }
@@ -157,8 +212,13 @@ const store = (() => {
 
 const sys = {
   log(type, text) { (type === 0 || type === 4 ? console.error : type === 2 ? console.warn : console.log)(text); },
-  vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch { } },
-  quality(isLow) { low = isLow; layout(); }
+  haptic(kind) { try { if (app) app.haptic(kind); else if (navigator.vibrate) navigator.vibrate(kind === 3 ? 8 : kind === 1 ? 14 : 28); } catch { } },
+  quality(isLow) { low = isLow; layout(); },
+  quit() {
+    if (app) return app.quit();
+    message(T.bye, T.byeText, T.play, () => { $('message').hidden = true; pause(false); });
+    pause(true);
+  }
 };
 
 // ---------- экран ----------
@@ -166,15 +226,31 @@ function layout() {
   const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
   // Рисуем немного крупнее, чем показываем: края ровнее. Верхняя граница бережёт слабые видеочипы.
   const wide = Math.round(detail * (low ? 540 : Math.min(1080, Math.max(720, w * Math.min(window.devicePixelRatio || 1, 2.5)))));
-  const pw = wide, ph = Math.round(wide * h / w);
-  if (canvas.width === pw && canvas.height === ph) return;
-  canvas.width = pw; canvas.height = ph; if (game) game.Resize(pw, ph);
+  const pw = wide, ph = Math.round(wide * h / w), edges = safe(pw / w), key = [pw, ph, ...edges].join();
+  if (layout.last === key) return;
+  layout.last = key;
+  if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+  if (game && layout.started) game.Resize(pw, ph, ...edges);
+}
+/** Отступы слева, сверху, справа и снизу в точках картинки: туда игра не ставит кнопки. */
+function safe(scale) {
+  if (insets) return insets.map(x => Math.round(x / (window.devicePixelRatio || 1) * scale));
+  const s = getComputedStyle($('safe'));
+  return [s.paddingLeft, s.paddingTop, s.paddingRight, s.paddingBottom].map(x => Math.round((parseFloat(x) || 0) * scale));
+}
+
+// ---------- пауза ----------
+let paused = false;
+function pause(on) {
+  if (!layout.started || paused === on) return;
+  paused = on; if (running) game.Pause(on); audio.wake(!on);
 }
 
 // ---------- ввод ----------
 function bindInput() {
   const fingers = new Map();
-  const send = (e, slot, phase) => { const r = canvas.getBoundingClientRect(); game.Touch(slot, phase, (e.clientX - r.left) * canvas.width / r.width, canvas.height - (e.clientY - r.top) * canvas.height / r.height); };
+  const place = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * canvas.width / r.width, canvas.height - (e.clientY - r.top) * canvas.height / r.height]; };
+  const send = (e, slot, phase) => game.Touch(slot, phase, ...place(e));
   canvas.addEventListener('pointerdown', e => {
     if (e.button > 0) return; let slot = 0; while ([...fingers.values()].includes(slot)) slot++;
     fingers.set(e.pointerId, slot); try { canvas.setPointerCapture(e.pointerId); } catch { } send(e, slot, 0); e.preventDefault();
@@ -182,91 +258,118 @@ function bindInput() {
   canvas.addEventListener('pointermove', e => { if (fingers.has(e.pointerId)) send(e, fingers.get(e.pointerId), 1); });
   const up = e => { if (!fingers.has(e.pointerId)) return; send(e, fingers.get(e.pointerId), 2); fingers.delete(e.pointerId); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { game.Wheel(Math.max(-3, Math.min(3, -e.deltaY / 100))); e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('wheel', e => { game.Wheel(Math.max(-3, Math.min(3, -e.deltaY / 100)), ...place(e)); e.preventDefault(); }, { passive: false });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('keydown', e => { if (e.key === 'Escape' && !e.repeat) game.Back(true); }); addEventListener('keyup', e => { if (e.key === 'Escape') game.Back(false); });
   for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, () => audio.wake(true), true);
 }
 
 // ---------- загрузка ----------
+// Все файлы игры лежат одним блоком: внутри этой страницы, рядом с ней в виде текста или как есть в приложении.
 const progress = { total: 1, got: 0, add(n) { this.got += n; const k = Math.min(1, this.got / this.total); $('bar').style.width = (k * 100).toFixed(1) + '%'; $('percent').textContent = Math.round(k * 100) + '%'; } };
-async function download(url, count = true) {
+async function download(url) {
   const response = await fetch(url); if (!response.ok) throw new Error(url + ': ' + response.status);
-  if (!response.body) { const b = new Uint8Array(await response.arrayBuffer()); if (count) progress.add(b.length); return b; }
   const reader = response.body.getReader(), parts = []; let size = 0;
-  for (; ;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); size += value.length; if (count) progress.add(value.length); }
+  for (; ;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); size += value.length; progress.add(value.length); }
   const all = new Uint8Array(size); let at = 0; for (const p of parts) { all.set(p, at); at += p.length; } return all;
 }
-const readJson = async url => JSON.parse(new TextDecoder().decode(await download(url)));
-function fromBase64(text) { const raw = atob(text), bytes = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i); return bytes; }
-/** Модели лежат одним сжатым блоком со списком [имя, начало, длина]. */
-async function unpack(pack) {
-  const stream = new Blob([fromBase64(pack.data)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  const all = new Uint8Array(await new Response(stream).arrayBuffer());
-  return pack.files.map(([name, from, size]) => [name, all.subarray(from, from + size)]);
+const STEP = 1 << 20;
+/** Разбирает текст по частям, чтобы полоса загрузки двигалась. */
+async function fromBase64(size, piece) {
+  const tail = piece(size - 2, size), bytes = new Uint8Array(size / 4 * 3 - (tail === '==' ? 2 : tail[1] === '=' ? 1 : 0));
+  for (let from = 0, to = 0; from < size; from += STEP) {
+    const raw = atob(piece(from, Math.min(size, from + STEP))); for (let i = 0; i < raw.length; i++) bytes[to++] = raw.charCodeAt(i);
+    if (inside) { progress.add(STEP); await nextPaint(); }
+  }
+  return bytes;
 }
-const nextPaint = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
-
-function fail(title, text) { $('loading').hidden = true; $('error').hidden = false; $('errorTitle').textContent = title; $('errorText').textContent = text; }
+const inflate = async bytes => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+const nextPaint = () => new Promise(r => { const t = setTimeout(r, 100); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r, 0); }); });
+const inside = $('pack');
+async function unpack() {
+  let bytes;
+  if (inside) { const text = inside.textContent; progress.total = text.length; bytes = await inflate(await fromBase64(text.length, (a, b) => text.slice(a, b))); inside.remove(); }
+  else {
+    const { url, size } = document.querySelector('meta[name=pack]').dataset; progress.total = +size;
+    bytes = await download(url);
+    if (url.endsWith('.txt')) { const text = bytes, ascii = new TextDecoder('ascii'); bytes = await inflate(await fromBase64(text.length, (a, b) => ascii.decode(text.subarray(a, b)))); }
+  }
+  const head = 4 + new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(bytes.subarray(4, head)));
+  return { ...info, files: new Map(info.files.map(([name, from, size]) => [name, bytes.subarray(head + from, head + from + size)])) };
+}
 
 async function start(state) {
-  if (!gl) return fail('Здесь нет WebGL 2', 'Откройте страницу в свежем Chrome, Safari, Firefox или Edge.');
-  if (!window.DecompressionStream || !window.WebAssembly) return fail('Браузер устарел', 'Обновите его до свежей версии и откройте страницу снова.');
+  if (!window.DecompressionStream || !window.WebAssembly) return fail(T.old, T.oldText);
+  if (!gl) return message(T.noGl, app ? T.noGlApp : T.noGlText);
   store.restore(state && state.saves);
-  const index = await (await fetch('files.json')).json(); progress.total = index.total;
-  const [modules, models, media, { dotnet }] = await Promise.all([
-    Promise.all(index.code.map(async name => [name, await download('engine/' + name)])), readJson('models.json').then(unpack), readJson('media.json'), import('./engine/dotnet.js')]);
-  const code = new Map(modules);
-  $('status').textContent = 'Открываем магазин…'; await nextPaint();
-  runtime = await dotnet
-    .withResourceLoader((type, name) => { const file = code.get(name); return file ? Promise.resolve(new Response(file, { headers: { 'content-type': 'application/wasm' } })) : null; })
-    .withApplicationArguments()
-    .create();
+  await nextPaint();
+  let pack = await unpack(); const { files, version, music } = pack, engine = name => files.get('engine/' + name);
+  $('status').textContent = T.opening; await nextPaint();
+  const script = name => URL.createObjectURL(new Blob([engine(name)], { type: 'text/javascript' }));
+  const { dotnet } = await import(inside ? script('dotnet.js') : './engine/dotnet.js');
+  runtime = await dotnet.withResourceLoader((type, name) => {
+    if (type === 'dotnetjs') return inside ? script(name) : null;
+    const file = engine(name); return file ? Promise.resolve(new Response(file, { headers: { 'content-type': 'application/wasm' } })) : null;
+  }).withApplicationArguments().create();
   runtime.setModuleImports('mm', { gfx, audio, store, sys });
   const exports = await runtime.getAssemblyExports(runtime.getConfig().mainAssemblyName); game = exports.MonsterMart.Preview.Program;
   await runtime.runMain();
-  code.clear();
-  const sounds = [];
-  for (const [path, bytes] of models) game.AddFile(path, bytes);
-  for (const [path, text] of Object.entries(index.texts)) game.AddFile(path, new TextEncoder().encode(text));
-  for (const [path, uri] of Object.entries(media)) {
-    const bytes = fromBase64(uri.slice(uri.indexOf(',') + 1)), isSound = uri.startsWith('data:audio');
-    game.AddFile(path, isSound ? new Uint8Array(0) : bytes);
-    if (isSound) sounds.push(audio.add(path, bytes.buffer).catch(() => { }));
+  const sounds = [], nothing = new Uint8Array(0);
+  for (const [name, bytes] of files) {
+    if (!name.startsWith('game/')) continue;
+    const path = name.slice(5), isSound = /\.(wav|mp3)$/.test(path);
+    game.AddFile(path, isSound ? nothing : bytes);
+    if (path.endsWith('.wav')) sounds.push(audio.add(path, bytes.slice().buffer).catch(() => { }));
   }
-  for (const m of index.music) { game.AddFile(m.path, new Uint8Array(0)); download(m.url, false).then(b => audio.add(m.path, b.buffer, m.loop)).catch(() => { }); }
+  for (const [path, loop] of music) audio.add(path, files.get('game/' + path).slice().buffer, loop).catch(() => { });
+  files.clear(); pack = null;
   await Promise.all(sounds); await nextPaint();
   gl.frontFace(gl.CW); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   // Компьютер с четырьмя потоками справляется лучше телефона с четырьмя ядрами.
-  const cores = Math.max(navigator.hardwareConcurrency || 6, matchMedia('(pointer: coarse)').matches ? 1 : 6);
-  layout(); game.Start(canvas.width, canvas.height, (navigator.language || 'en').toLowerCase(), Math.round((navigator.deviceMemory || 6) * 1000), cores);
+  const cores = phone ? phone.cores : Math.max(navigator.hardwareConcurrency || 6, matchMedia('(pointer: coarse)').matches ? 1 : 6);
+  const memory = phone ? phone.memory : Math.round((navigator.deviceMemory || 6) * 1000);
+  layout(); game.Start(version, language, memory, cores, canvas.width, canvas.height, ...safe(canvas.width / box.clientWidth)); layout.started = true;
   bindInput(); new ResizeObserver(layout).observe(box); addEventListener('resize', layout);
-  let last = performance.now(), running = true, shown = false, spent = 0, worst = 0, frames = 0, since = last;
+  let last = performance.now(), shown = false, spent = 0, worst = 0, frames = 0, since = last;
+  running = true;
   const frame = now => {
     if (!running) return;
     requestAnimationFrame(frame);
+    if (paused) { last = now; return; }
     const begin = performance.now();
-    try { game.Frame(Math.max(0, now - last) / 1000); } catch (e) { running = false; console.error(e); return fail('Игра остановилась', 'Обновите страницу: сохранение осталось в этом браузере.'); }
+    try { game.Frame(Math.max(0, now - last) / 1000); } catch (e) { running = false; console.error(e); return fail(T.stopped, T.stoppedText); }
     last = now; const ms = performance.now() - begin; spent += ms; worst = Math.max(worst, ms); frames++;
-    if (!shown) { shown = true; $('loading').classList.add('gone'); setTimeout(() => { $('loading').hidden = true; }, 400); }
+    if (!shown) { shown = true; $('loading').classList.add('gone'); setTimeout(() => { $('loading').hidden = true; }, 400); if (!store.works) warn(T.noSaves); }
   };
   requestAnimationFrame(t => { last = t; frame(t); });
   // Если видеочип не успевает, уменьшаем разрешение картинки: управление важнее резкости.
   let beats = 0; const beat = () => { beats++; requestAnimationFrame(beat); }; requestAnimationFrame(beat);
-  setInterval(() => { const rate = beats / 4; beats = 0; if (!document.hidden && rate < 24 && detail > 0.6) { detail *= 0.85; layout(); } }, 4000);
-  document.addEventListener('visibilitychange', () => { game.Pause(document.hidden); audio.wake(!document.hidden); last = performance.now(); });
-  addEventListener('pagehide', () => game.Pause(true));
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; game.Pause(true); fail('Видеокарта перезапустилась', 'Обновите страницу: сохранение осталось в этом браузере.'); });
+  setInterval(() => { const rate = beats / 4; beats = 0; if (!document.hidden && !paused && rate < 24 && detail > 0.6) { detail *= 0.85; layout(); } }, 4000);
+  document.addEventListener('visibilitychange', () => pause(document.hidden));
+  addEventListener('pagehide', () => pause(true)); addEventListener('pageshow', () => pause(document.hidden));
+  if (document.hidden) pause(true);
+  // Телефон может отобрать видеопамять, пока игра свёрнута. Прогресс уже сохранён, поэтому открываем её заново.
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault(); if (!running) return; pause(true); running = false;
+    const recent = Date.now() - ((history.state && history.state.lost) || 0) < 60000;
+    if (recent) return fail(T.stopped, T.stoppedText);
+    history.replaceState({ lost: Date.now() }, '');
+    if (document.hidden) document.addEventListener('visibilitychange', () => location.reload(), { once: true }); else location.reload();
+  });
   window.claude?.hot?.snapshot?.(() => { game.Pause(true); game.Pause(false); return { saves: store.all() }; });
-  // Диагностика для разработчика: monsterMart.stats() в консоли браузера. Изменить игру отсюда нельзя.
   window.monsterMart = {
+    // Для оболочки Android.
+    pause, insets(...edges) { insets = edges; layout(); },
+    back() { if (!running) return false; game.Back(true); setTimeout(() => game.Back(false), 50); return true; },
+    // Диагностика для разработчика: monsterMart.stats() в консоли браузера. Изменить игру отсюда нельзя.
     stats() {
       const [calls, triangles, errors, objects, memory] = game.Stats().split(';').map(Number), now = performance.now();
-      const r = { calls, triangles, errors, objects, memory, fps: +(frames * 1000 / (now - since)).toFixed(1), frameMs: +(spent / Math.max(1, frames)).toFixed(2), worstMs: +worst.toFixed(1), size: canvas.width + 'x' + canvas.height, sound: audio.state() };
+      const r = { calls, triangles, errors, objects, memory, fps: +(frames * 1000 / (now - since)).toFixed(1), frameMs: +(spent / Math.max(1, frames)).toFixed(2), worstMs: +worst.toFixed(1), size: canvas.width + 'x' + canvas.height, sound: audio.state(), saves: store.works };
       spent = worst = frames = 0; since = now; return r;
     }
   };
 }
+function warn(text) { const n = $('note'); n.textContent = text; n.hidden = false; setTimeout(() => { n.hidden = true; }, 9000); }
 
-const boot = state => start(state).catch(e => { console.error(e); fail('Не удалось загрузить игру', 'Проверьте интернет и обновите страницу.'); });
+const boot = state => start(state).catch(e => { console.error(e); fail(T.broken, app ? T.brokenApp : inside ? T.brokenFile : T.brokenText); });
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});

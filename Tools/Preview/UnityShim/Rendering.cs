@@ -232,7 +232,6 @@ ENDCG } } }";
         public byte[] GetRawTextureData() => m_Data;
         public Color GetPixel(int x, int y) { int i = (Mathf.Clamp(y, 0, h - 1) * w + Mathf.Clamp(x, 0, w - 1)) * m_Channels; return m_Channels == 1 ? new Color(1, 1, 1, m_Data[i] / 255f) : new Color(m_Data[i] / 255f, m_Data[i + 1] / 255f, m_Data[i + 2] / 255f, m_Data[i + 3] / 255f); }
         public Color GetPixelBilinear(float u, float v) => GetPixel((int)(u * w), (int)(v * h));
-        public Experimental.Rendering.GraphicsFormat graphicsFormat => default;
         public void Apply() { m_Dirty = true; }
         public void Apply(bool mips) { m_Dirty = true; }
         public void Apply(bool mips, bool noLongerReadable) { m_Dirty = true; }
@@ -262,7 +261,6 @@ ENDCG } } }";
     {
         public Texture2D texture { get; private set; } public Rect rect { get; private set; } public Vector2 pivot { get; private set; } public float pixelsPerUnit { get; private set; } public Vector4 border { get; private set; }
         public Rect textureRect => rect; public Vector2 textureRectOffset => Vector2.zero; public bool packed => false; public SpritePackingMode packingMode => SpritePackingMode.Rectangle; public Texture2D associatedAlphaSplitTexture => null; public Bounds bounds => new Bounds(Vector3.zero, new Vector3(rect.width / pixelsPerUnit, rect.height / pixelsPerUnit, 0f));
-        public int GetSecondaryTextureCount() => 0; public int GetSecondaryTextures(SecondarySpriteTexture[] t) => 0;
         public Vector2[] vertices => new Vector2[0]; public ushort[] triangles => new ushort[0]; public Vector2[] uv => new Vector2[0];
         public static Sprite Create(Texture2D t, Rect r, Vector2 p) => Create(t, r, p, 100f, 0, SpriteMeshType.FullRect, Vector4.zero);
         public static Sprite Create(Texture2D t, Rect r, Vector2 p, float ppu) => Create(t, r, p, ppu, 0, SpriteMeshType.FullRect, Vector4.zero);
@@ -510,7 +508,7 @@ namespace UnityEngine
 
         internal static void BeginCanvas() { Invalidate(); s_W = Screen.width; s_H = Screen.height; s_V = Matrix4x4.identity; s_VP = Matrix4x4.Ortho(0, s_W, 0, s_H, -1000, 1000); s_Cam = Vector3.zero; C(GfxCommand.Viewport); C(0); C(0); C(s_W); C(s_H); }
 
-        internal static void Draw(int mesh, int indexCount, Material mat, ShaderPass pass, MaterialPropertyBlock block, in Matrix4x4 o2w, SkinnedMeshRenderer skin, Color tint, Texture main, Vector4? clip)
+        internal static void Draw(int mesh, int indexCount, Material mat, ShaderPass pass, MaterialPropertyBlock block, in Matrix4x4 o2w, SkinnedMeshRenderer skin, Color tint, Texture main, Vector4? clip, int from = 0)
         {
             GpuProgram g = mat.Program(pass, skin != null, clip.HasValue); bool fresh = g != s_LastProgram;
             if (fresh) { C(GfxCommand.Program); C(g.handle); s_LastProgram = g; }
@@ -547,7 +545,7 @@ namespace UnityEngine
             {
                 Transform[] bones = skin.bones; Matrix4x4[] bind = skin.sharedMesh.bindposes; C(GfxCommand.Matrix); C(g.bones.index); C(bones.Length); for (int i = 0; i < bones.Length; i++) { Matrix4x4 m = bones[i].localToWorldMatrix * bind[i]; if (Broken(m)) Report(bones[i]); M(m); }
             }
-            C(GfxCommand.Draw); C(mesh); C(0); C(indexCount); DrawCalls++; Triangles += indexCount / 3;
+            C(GfxCommand.Draw); C(mesh); C(from); C(indexCount); DrawCalls++; Triangles += indexCount / 3;
         }
         /// <summary>Модель «взорвалась»: масштаб или место стали огромными либо нечислом. В игре такого быть не должно.</summary>
         private static bool Broken(in Matrix4x4 m) => !(Mathf.Abs(m.m00) + Mathf.Abs(m.m01) + Mathf.Abs(m.m02) + Mathf.Abs(m.m10) + Mathf.Abs(m.m11) + Mathf.Abs(m.m12) + Mathf.Abs(m.m20) + Mathf.Abs(m.m21) + Mathf.Abs(m.m22) < 200f && Mathf.Abs(m.m03) + Mathf.Abs(m.m13) + Mathf.Abs(m.m23) < 5000f);

@@ -12,6 +12,5 @@
   <ItemGroup>
     <ProjectReference Include="../Game/PreviewGame.csproj" />
     <ProjectReference Include="../UnityShim/UnityShim.csproj" />
-    <ProjectReference Include="../UGUI/PreviewUGUI.csproj" />
   </ItemGroup>
 </Project>

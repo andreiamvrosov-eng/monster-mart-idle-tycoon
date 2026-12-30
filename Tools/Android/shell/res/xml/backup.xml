@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Что Android может сохранить в резервной копии: прогресс и настройки. -->
+<full-backup-content>
+    <include domain="external" path="saves" />
+    <include domain="file" path="saves" />
+    <include domain="file" path="prefs.txt" />
+</full-backup-content>

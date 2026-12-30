@@ -1,0 +1,6 @@
+# Имена, которые вызывает страница игры, менять нельзя. Остальное сжимается.
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keep class com.novagames.monstermart.MainActivity { <init>(); }
+-keepattributes RuntimeVisibleAnnotations,LineNumberTable
+-renamesourcefileattribute SourceFile
+-dontwarn **

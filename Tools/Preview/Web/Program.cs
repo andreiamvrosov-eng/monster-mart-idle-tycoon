@@ -1,4 +1,4 @@
-// Браузерный стенд: загружает ресурсы игры, передаёт касания, звук и сохранение. Тестовых команд здесь нет.
+// Игра в браузере и в приложении Android: загружает ресурсы, передаёт касания, звук и сохранение. Тестовых команд здесь нет.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -22,7 +22,8 @@ namespace MonsterMart.Preview
         [JSImport("store.remove", "mm")] internal static partial void StoreRemove(string key);
         [JSImport("store.names", "mm")] internal static partial string StoreNames();
         [JSImport("sys.log", "mm")] private static partial void JsLog(int type, string text);
-        [JSImport("sys.vibrate", "mm")] private static partial void JsVibrate(int ms);
+        [JSImport("sys.haptic", "mm")] private static partial void JsHaptic(int kind);
+        [JSImport("sys.quit", "mm")] private static partial void JsQuit();
         [JSImport("sys.quality", "mm")] internal static partial void JsQuality(bool low);
 
         private readonly Dictionary<string, byte[]> _files = new Dictionary<string, byte[]>();
@@ -38,9 +39,9 @@ namespace MonsterMart.Preview
         public void Log(LogType type, string message) => JsLog((int)type, message);
         public string LoadPrefs() => StoreGet("prefs") ?? "";
         public void SavePrefs(string text) => StoreSet("prefs", text);
-        public void Vibrate(int milliseconds) => JsVibrate(milliseconds);
+        public void Haptic(int kind) => JsHaptic(kind);
         public void OpenUrl(string url) { }
-        public void Quit() { }
+        public void Quit() { Program.StoreFiles(); JsQuit(); }
         public int Play(string path, float volume, float pitch, bool loop) => JsPlay(path, volume, pitch, loop);
         public void Stop(int voice) => JsStop(voice);
         public void SetVolume(int voice, float volume) => JsVolume(voice, volume);
@@ -62,15 +63,17 @@ namespace MonsterMart.Preview
         [JSExport] internal static void AddFile(string path, [JSMarshalAs<JSType.Array<JSType.Number>>] byte[] data) => s_Host.Add(path, data);
 
         [JSExport]
-        internal static void Start(int width, int height, string language, int memoryMb, int cores)
+        internal static void Start(string version, string language, int memoryMb, int cores, int width, int height, int left, int top, int right, int bottom)
         {
             s_Host.Language = language.StartsWith("ru") ? SystemLanguage.Russian : language.StartsWith("cs") ? SystemLanguage.Czech : SystemLanguage.English;
-            PreviewDevice.Memory = memoryMb; PreviewDevice.Cores = cores;
+            PreviewDevice.Version = version; PreviewDevice.Memory = memoryMb; PreviewDevice.Cores = cores;
             RestoreFiles();
-            PreviewEngine.Start(s_Host, new[] { typeof(MonsterMart.Game.GameManager).Assembly }, width, height, Dpi(width), new Rect(0, 0, width, height));
+            PreviewEngine.Start(s_Host, new[] { typeof(MonsterMart.Game.GameManager).Assembly }, width, height, Dpi(width), Safe(width, height, left, top, right, bottom));
         }
 
-        [JSExport] internal static void Resize(int width, int height) => PreviewEngine.Resize(width, height, Dpi(width), new Rect(0, 0, width, height));
+        [JSExport] internal static void Resize(int width, int height, int left, int top, int right, int bottom) => PreviewEngine.Resize(width, height, Dpi(width), Safe(width, height, left, top, right, bottom));
+        /// <summary>Часть экрана без выреза камеры и системных полос. Отсчёт снизу, как в Unity.</summary>
+        private static Rect Safe(int width, int height, int left, int top, int right, int bottom) => new Rect(left, bottom, width - left - right, height - top - bottom);
         private static float Dpi(int width) => 420f * width / 1080f;
 
         [JSExport]
@@ -85,12 +88,12 @@ namespace MonsterMart.Preview
         }
 
         [JSExport] internal static void Touch(int finger, int phase, float x, float y) => UnityEngine.Input.PreviewTouch(finger, phase, x, y);
-        [JSExport] internal static void Wheel(float amount) => UnityEngine.Input.PreviewScroll(amount);
+        [JSExport] internal static void Wheel(float amount, float x, float y) => UnityEngine.Input.PreviewScroll(amount, x, y);
         [JSExport] internal static void Back(bool down) => UnityEngine.Input.PreviewKey(KeyCode.Escape, down);
         [JSExport] internal static void Pause(bool paused) { PreviewEngine.Pause(paused); if (paused) StoreFiles(); }
         [JSExport] internal static string Stats() => $"{PreviewEngine.DrawCalls};{PreviewEngine.Triangles};{PreviewEngine.ErrorCount};{PreviewEngine.ObjectCount};{GC.GetTotalMemory(false) / 1048576}";
 
-        // Файлы сохранения живут в памяти страницы, поэтому их копия всегда лежит в хранилище браузера.
+        // Файлы сохранения живут в памяти страницы, поэтому их копия всегда лежит в хранилище браузера или на диске телефона.
         private static void RestoreFiles()
         {
             Directory.CreateDirectory(Data);
@@ -101,7 +104,7 @@ namespace MonsterMart.Preview
                 File.WriteAllText(path, WebHost.StoreGet(name)); s_Stamps[path] = File.GetLastWriteTimeUtc(path).Ticks;
             }
         }
-        private static void StoreFiles()
+        internal static void StoreFiles()
         {
             string[] files = Directory.GetFiles(Data, "*", SearchOption.AllDirectories);
             foreach (string path in files)

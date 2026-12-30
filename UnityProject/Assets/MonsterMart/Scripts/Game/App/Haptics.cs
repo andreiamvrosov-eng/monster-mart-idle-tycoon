@@ -40,6 +40,9 @@ namespace MonsterMart.Game
                 Enabled = false;
                 Debug.LogWarning("Вибрация недоступна: " + e.Message);
             }
+#elif MM_LIGHT
+            // Сборка без Unity: отклик выполняет оболочка приложения.
+            PreviewDevice.Haptic(constant);
 #endif
         }
 

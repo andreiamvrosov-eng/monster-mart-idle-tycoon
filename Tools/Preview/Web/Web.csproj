@@ -28,10 +28,8 @@
   <ItemGroup>
     <ProjectReference Include="../Game/PreviewGame.csproj" />
     <ProjectReference Include="../UnityShim/UnityShim.csproj" />
-    <ProjectReference Include="../UGUI/PreviewUGUI.csproj" />
     <!-- Стенд находит классы игры через отражение, поэтому их нельзя выбрасывать как неиспользуемые. -->
     <TrimmerRootAssembly Include="MonsterMart.Game" />
-    <TrimmerRootAssembly Include="UnityEngine.UI" />
     <TrimmerRootAssembly Include="UnityShim" />
   </ItemGroup>
 </Project>

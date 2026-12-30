@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="old_engine">Компонент Android System WebView устарел. Обновите его, и игра запустится.</string>
+    <string name="update">Обновить</string>
+</resources>

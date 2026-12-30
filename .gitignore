@@ -31,5 +31,5 @@ google-services.json
 bin/
 obj/
 __pycache__/
-/Tools/Preview/UGUI/source/
-/Tools/Preview/Web/dist/
+/Tools/Preview/Web/dist*/
+/Tools/Android/dist/

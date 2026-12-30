@@ -27,7 +27,7 @@ namespace MonsterMart.Preview
         private string Prefs => Path.Combine(PersistentPath, "prefs.txt");
         public string LoadPrefs() => File.Exists(Prefs) ? File.ReadAllText(Prefs) : "";
         public void SavePrefs(string t) => File.WriteAllText(Prefs, t);
-        public void Vibrate(int ms) { }
+        public void Haptic(int kind) { }
         public void OpenUrl(string u) => Console.WriteLine("open " + u);
         public void Quit() => Console.WriteLine("quit");
         private int m_Voice; private readonly HashSet<int> m_On = new HashSet<int>();
