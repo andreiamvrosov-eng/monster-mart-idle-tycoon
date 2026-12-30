@@ -20,6 +20,7 @@ namespace MonsterMart.Game
         private SplashScreen _splash;
         private SaveManager _saves;
         private TutorialDirector _director;
+        private CameraDirector _lens;
         private GameFeedback _feedback;
         private Transform _session;
         private int _loading;
@@ -102,10 +103,23 @@ namespace MonsterMart.Game
                 case 4:
                     _feedback = new GameFeedback(this);
                     _director = new TutorialDirector(this);
-                    foreach (CustomerDefinition c in Sim.Database.customers)
-                        if (c.requiredShopLevel <= Sim.Building.ShopLevel) World.Pool.Warm(c.id, c.id == "zombie" ? 2 : 1);
+                    _lens = new CameraDirector(this);
+                    WarmUp();
                     World.Tick(0.01f, Camera.Transform);
                     break;
+            }
+        }
+
+        /// <summary>Модели самых частых гостей готовятся заранее, чтобы их появление не вызывало рывка.</summary>
+        private void WarmUp()
+        {
+            int left = 10;
+            foreach (CustomerDefinition c in Sim.Database.customers)
+            {
+                if (left <= 0) return;
+                if (c.requiredShopLevel > Sim.Building.ShopLevel || (int)c.rarity > (int)Rarity.Uncommon) continue;
+                World.Pool.Warm(CharacterModels.Of(c), c.id == "zombie" ? 2 : 1);
+                left--;
             }
         }
 
@@ -160,6 +174,7 @@ namespace MonsterMart.Game
                 Sim.Tick(Mathf.Min(real, 0.5f));
             }
             _director.Tick(dt);
+            _lens.Tick();
             Tween.Tick(dt);
             Camera.Tick(dt);
             World.Tick(dt, Camera.Transform);
@@ -309,6 +324,7 @@ namespace MonsterMart.Game
             Prop.ClearCache();
             ProductCluster.ClearCache();
             _director = null;
+            _lens = null;
             _feedback = null;
             Audio.SetTempo(1f);
             _splash = new SplashScreen(transform);

@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Просмотрщик моделей: быстрый снимок одной или нескольких моделей с игровыми шейдерами. -->
+  <!-- Просмотрщик моделей: снимки одной или нескольких моделей с игровыми шейдерами и правилами перекраски. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -10,12 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Desktop/GlesGfx.cs" />
-    <Compile Include="../UnityShim/*.cs" />
-    <Compile Include="../../../UnityProject/Assets/MonsterMart/Scripts/Game/Rendering/ModelAsset.cs" />
-    <Compile Include="../../../UnityProject/Assets/MonsterMart/Scripts/Game/Characters/PixelFace.cs" />
-    <Compile Include="../../../UnityProject/Assets/MonsterMart/Scripts/Game/Rendering/ModelLibrary.cs" />
-    <Compile Include="../../../UnityProject/Assets/MonsterMart/Scripts/Game/Rendering/Materials.cs" />
-    <Compile Include="../../../UnityProject/Assets/MonsterMart/Scripts/Game/Rendering/WorldLighting.cs" />
-    <PackageReference Include="StbImageSharp" Version="2.30.15" />
+    <ProjectReference Include="../Game/PreviewGame.csproj" />
+    <ProjectReference Include="../UnityShim/UnityShim.csproj" />
   </ItemGroup>
 </Project>

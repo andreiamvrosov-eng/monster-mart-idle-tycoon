@@ -22,9 +22,20 @@ namespace MonsterMart.Game
             RoomStyle s = world > 1 ? OfWorld(world, game.Building.ShopLevel) : OfLevel(game.Building.ShopLevel);
             if (!game.Cosmetics.IsStandard(CosmeticKind.Floor)) s.UseFloor(game.Cosmetics.Selected(CosmeticKind.Floor));
             if (!game.Cosmetics.IsStandard(CosmeticKind.Wall)) s.UseWall(game.Cosmetics.Selected(CosmeticKind.Wall));
+            s.FloorA = Soft(s.FloorA);
+            s.FloorB = Soft(s.FloorB);
             return s;
         }
 
+        /// <summary>Светлый пол под яркими лампами не должен превращаться в белое пятно: персонажи на нём теряются.</summary>
+        private static Color Soft(Color c)
+        {
+            const float Limit = 0.60f;
+            float light = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+            if (light <= Limit) return c;
+            float k = (Limit + (light - Limit) * 0.22f) / light;
+            return new Color(c.r * k, c.g * k, c.b * k, 1f);
+        }
         /// <summary>По этой строке видно, что комнату пора перестроить.</summary>
         public static string KeyOf(GameSimulation game)
         {

@@ -44,8 +44,13 @@ namespace MonsterMart.Game
         {
             string model = def.model.Length > 0 ? def.model : def.id;
             if (!ModelLibrary.Exists(model)) model = "octavia";
-            // Осьминоги-кассиры отличаются цветом кожи, остальные — цветом формы.
-            return def.hue == 0f ? model : model + (def.role == EmployeeRole.Cashier ? "#" : "~") + Mathf.RoundToInt(def.hue);
+            // Осьминоги, совы, гонцы и учёные отличаются цветом целиком, остальные — только цветом формы.
+            return def.hue == 0f ? model : model + (WholeColour(def.role) ? "#" : "~") + Mathf.RoundToInt(def.hue);
+        }
+
+        private static bool WholeColour(EmployeeRole role)
+        {
+            return role == EmployeeRole.Cashier || role == EmployeeRole.Manager || role == EmployeeRole.Courier || role == EmployeeRole.Scientist;
         }
 
         /// <summary>Где сотрудник должен быть сейчас.</summary>

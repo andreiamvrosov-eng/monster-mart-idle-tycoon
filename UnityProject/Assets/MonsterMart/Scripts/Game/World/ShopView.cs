@@ -546,7 +546,9 @@ namespace MonsterMart.Game
             Color first, second;
             float level;
             LampColors(tier, out first, out second, out level);
-            float lamp = _lamp * shake * old, power = (0.62f + 0.10f * tier) * lamp * level;
+            // В большом зале лампы освещают больше пола: та же сила сделала бы его белым.
+            float hall = Mathf.Lerp(1f, 0.74f, Mathf.InverseLerp(7f, 14f, Plan.Width));
+            float lamp = _lamp * shake * old, power = (0.62f + 0.10f * tier) * lamp * level * hall;
             float boost = 1f + _turbo * (0.45f + 0.12f * Mathf.Sin(_time * 7f)) + _flash * 0.8f;
             Lighting.SetLight(0, Plan.LightA, Plan.LightRadius, Color.Lerp(first, Gold, _turbo * 0.8f), power * boost);
             Lighting.SetLight(1, Plan.LightB, Plan.LightRadius, Color.Lerp(second, Gold, _turbo * 0.8f), power * boost);

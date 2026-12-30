@@ -246,6 +246,8 @@ ENDCG } } }";
     public class RenderTexture : Texture
     {
         internal int target = -1;
+        /// <summary>Номер цели рисования: нужен просмотрщику моделей, чтобы сохранить снимок с прозрачным фоном.</summary>
+        public int PreviewTarget => target;
         public RenderTexture(int w, int h, int depth) { this.w = w; this.h = h; }
         public RenderTexture(int w, int h, int depth, RenderTextureFormat f) : this(w, h, depth) { }
         public int antiAliasing { get; set; }

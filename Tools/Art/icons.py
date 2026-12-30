@@ -1,6 +1,7 @@
 """Иконки интерфейса: объёмные рисует стенд (Tools/Preview/Viewer) из моделей повышенного качества,
 плоские рисуются здесь. Результат — атлас Textures/UI/icons.png и описание icons.txt. Запуск: python3 icons.py"""
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -13,25 +14,65 @@ VIEWER = os.path.abspath(os.path.join(HERE, '../Preview/Viewer'))
 TMP = os.environ.get('MM_TMP', '/tmp/mm-icons')
 UI = os.path.join(RES, 'Textures/UI')
 
-# имя иконки: (модель, рысканье, тангаж, увеличение, сдвиг по y, размер)
-SHOTS = dict(
-    coin=('coin', 205, 12, 1, 0, 200), crystal=('crystal', 200, 14, 1, 0, 200),
-    product_jelly_brains=('product_jelly_brains', 205, 24, 1, 0, 216), product_space_soda=('product_space_soda', 200, 18, 1, 0, 216),
-    product_ghost_ice_cream=('product_ghost_ice_cream', 196, 14, 1, 0, 216), product_moon_cookies=('product_moon_cookies', 196, 14, 1, 0, 216),
-    product_batteries=('product_batteries', 200, 18, 1, 0, 216),
-    customer_zombie=('zombie', 200, 8, 1.62, .42, 232), customer_skeleton=('skeleton', 200, 8, 1.75, .50, 232), customer_slime=('slime', 200, 10, 1.05, 0, 232),
-    customer_little_ghost=('little_ghost', 200, 8, 1.18, .12, 232), customer_robot=('robot', 200, 8, 1.62, .40, 232),
-    employee_octavia=('octavia', 200, 8, 1.60, .42, 232), byte=('byte', 196, 6, 1.0, 0, 232),
-    shelf_0=('shelf_0', 212, 22, 1, 0, 192), shelf_1=('shelf_1', 212, 22, 1, 0, 192), shelf_2=('shelf_2', 212, 22, 1, 0, 192), shelf_3=('shelf_3', 212, 22, 1, 0, 192),
-    checkout_0=('checkout_0', 28, 26, 1, 0, 192), checkout_1=('checkout_1', 28, 26, 1, 0, 192), checkout_2=('checkout_2', 28, 26, 1, 0, 192), checkout_3=('checkout_3', 28, 26, 1, 0, 192),
-    storage=('storage_0', 28, 28, 1, 0, 200), drone=('drone', 208, 20, 1, 0, 200), basket=('basket', 208, 24, 1, 0, 200), box=('box', 208, 26, 1, 0, 200),
-    lamp=('i_bulb', 16, 4, 1, 0, 200), register=('i_register', 28, 24, 1, 0, 200), logo=('i_logo', 14, 5, 1, 0, 256), sign=('sign_1', 14, 6, 1, 0, 216),
-    star=('i_star', 14, 6, 1, 0, 160), heart=('i_heart', 14, 6, 1, 0, 160), bolt=('i_bolt', 16, 6, 1, 0, 200), flame=('i_flame', 14, 6, 1, 0, 200), arrow=('i_arrow', 14, 8, 1, 0, 200),
-    hammer=('i_hammer', 20, 10, 1, 0, 200), gift=('i_gift', 24, 22, 1, 0, 200), hand=('i_hand', 12, 6, 1, 0, 256), trophy=('i_trophy', 14, 10, 1, 0, 200), shop=('i_shop', 22, 16, 1, 0, 216))
+CONTENT = os.path.abspath(os.path.join(HERE, '../../UnityProject/Assets/MonsterMart/Scripts/Core/Config/DefaultContent.cs'))
+
+# имя иконки: (модель, рысканье, тангаж, увеличение или p — портрет, сдвиг по y, размер)
+# Модели i_* рисуются только для иконок (icons3d.py), остальные берутся из игры.
+UI3D = dict(
+    coin=('coin', 205, 12, 1, 0, 160), crystal=('crystal', 200, 14, 1, 0, 160), byte=('byte;73FF57', 196, 6, 1.0, 0, 192),
+    shelf_0=('shelf_0', 212, 22, 1, 0, 128), shelf_1=('shelf_1', 212, 22, 1, 0, 128), shelf_2=('shelf_2', 212, 22, 1, 0, 128), shelf_3=('shelf_3', 212, 22, 1, 0, 128),
+    checkout_0=('checkout_0', 28, 26, 1, 0, 128), checkout_1=('checkout_1', 28, 26, 1, 0, 128), checkout_2=('checkout_2', 28, 26, 1, 0, 128), checkout_3=('checkout_3', 28, 26, 1, 0, 128),
+    storage=('storage_0', 28, 28, 1, 0, 160), drone=('drone', 208, 20, 1, 0, 128), basket=('basket', 208, 24, 1, 0, 128), box=('box', 208, 26, 1, 0, 160),
+    sign=('sign_1', 14, 6, 1, 0, 160), portal=('portal', 205, 10, 1, 0, 128), saucer=('saucer', 205, 12, 1, 0, 128), black_hole=('black_hole', 205, 14, 1, 0, 128),
+    giant_hand=('giant_hand', 200, 14, 1, 0, 128), litter=('litter_3', 200, 24, 1, 0, 128),
+    world_2=('scene_night_city_s', 205, 10, 1, 0, 128), world_3=('scene_monster_forest_t', 205, 12, 1, 0, 128), world_4=('scene_underground_s', 215, 12, 1, 0, 128),
+    world_5=('scene_ice_planet_t', 200, 8, 1, 0, 128), world_6=('scene_volcano_city_t', 200, 8, 'p', 0, 128), world_7=('scene_underwater_t', 205, 16, 1, 0, 128),
+    world_8=('scene_space_station_d', 215, 16, 1, 0, 128), world_9=('scene_crystal_galaxy_s', 205, 12, 1, 0, 128), world_10=('scene_infinity_b', 185, 8, 1, 0, 128))
+
+ICON = {k: (v[0], v[1], v[2], 1, 0, v[3]) for k, v in dict(
+    lamp=('i_bulb', 16, 4, 128), register=('i_register', 28, 24, 128), logo=('i_logo', 14, 5, 224), star=('i_star', 14, 6, 128), heart=('i_heart', 14, 6, 128), bolt=('i_bolt', 16, 6, 128),
+    flame=('i_flame', 14, 6, 128), arrow=('i_arrow', 14, 8, 128), hammer=('i_hammer', 20, 10, 128), gift=('i_gift', 24, 22, 176), hand=('i_hand', 12, 6, 224), trophy=('i_trophy', 14, 10, 160),
+    shop=('i_shop', 22, 16, 160), key=('i_key', 16, 6, 128), crown=('i_crown', 14, 14, 160), quests=('i_quests', 16, 6, 128), medal=('i_medal', 16, 6, 128), album=('i_album', 16, 6, 128),
+    planet=('i_planet', 14, 10, 128), bag=('i_bag', 24, 14, 128), coins=('i_coins', 14, 16, 160), chest=('i_chest', 24, 16, 192), advert=('i_advert', 18, 8, 128), road=('i_road', 20, 14, 128),
+    core=('i_core', 12, 8, 128), ticket=('i_ticket', 14, 8, 128), car=('i_car', 200, 14, 128), pad=('i_pad', 14, 16, 128), cog=('i_cog', 20, 10, 128), chip=('i_chip', 22, 20, 128),
+    chart=('i_chart', 22, 14, 128), moon=('i_moon', 14, 6, 128), party=('i_party', 14, 8, 128), crystals2=('i_crystals2', 16, 8, 128), crystals3=('i_crystals3', 16, 14, 160),
+    bucket=('i_bucket', 16, 14, 128), nova=('i_nova', 14, 6, 128), loop=('i_loop', 14, 8, 128), scanner=('i_scanner', 18, 10, 128), calendar=('i_calendar', 20, 12, 128)).items()}
+
+# Наряды, под которыми антенна Байта прячется. Тот же список — в ByteLooks.cs.
+NO_ANTENNA = 'cap chef detective party pirate wizard crest crown santa pumpkin aerial crystals rainbow tophat'.split()
+
+
+def content():
+    """Иконки по данным игры: покупатели, товары, сотрудники, украшения, облики."""
+    src = open(CONTENT, encoding='utf-8').read()
+    out = {}
+    for i in re.findall(r'\bC\(l, \d+, "(\w+)"', src):
+        model = 'byte@FFD447@FFF1A8' if i == 'golden_byte' else i
+        out['customer_' + i] = (model, 200, 8, 'p', 0, 128)
+    for i in sorted(f[8:-6] for f in os.listdir(os.path.join(RES, 'Models')) if f.startswith('product_') and f.endswith('.bytes')):
+        out['product_' + i] = ('product_' + i, 200, 18, 1, 0, 120)
+    staff = {'octavia': ('octavia', 0, 'Cashier')}
+    for i, role, model, hue in re.findall(r'\bE\(l, "(\w+)", EmployeeRole\.(\w+), .*?, "(\w+)", (\d+)f, "#', src):
+        staff[i] = (model, int(hue), role)
+    for i, hue in re.findall(r'\bLoader\(l, "(\w+)", \d+, (\d+)f', src):
+        staff[i] = ('bobo', int(hue), 'Loader')
+    for i, (model, hue, role) in staff.items():
+        out['employee_' + i] = (model + (('#' if role in ('Cashier', 'Manager', 'Courier', 'Scientist') else '~') + str(hue) if hue else ''), 200, 8, 'p', 0, 128)
+    for f in sorted(os.listdir(os.path.join(RES, 'Models'))):
+        if f.startswith('decor_') and f.endswith('.bytes'):
+            out[f[:-6]] = (f[:-6], 205, 16, 1, 0, 112)
+    for i, a, b, acc in re.findall(r'\bLook\(l, "(\w+)", Rarity\.\w+, \d+, "#(\w+)", "#(\w+)", "(\w*)"\)', src):
+        model = 'byte' if i == 'byte_classic' else f'byte@{a}@{b}'
+        out['look_' + i] = (model + ('+byte_' + acc if acc else '') + ';' + b + (';-antenna' if acc in NO_ANTENNA else ''), 196, 6, 1, 0, 120)
+    for kind, i, a, b in re.findall(r'CosmeticKind\.(Sign|Checkout|Furniture), "(\w+)", Rarity\.\w+, \d+, \d+, "#(\w+)", "#(\w+)"', src):
+        model, yaw, pitch = dict(Sign=('sign_3', 14, 6), Checkout=('checkout_2', 28, 26), Furniture=('shelf_3', 212, 22))[kind]
+        out['look_' + i] = (f'{model}@{a}@{b}', yaw, pitch, 1, 0, 112)
+    out['look_cart_golden'] = ('basket@FFD447@FFF1A8', 208, 24, 1, 0, 112)
+    return out
 
 
 def models():
-    """Модели повышенного качества во временной папке Resources."""
+    """Модели повышенного качества для крупных иконок — во временной папке Resources."""
     code = '''
 import sys, os
 sys.path.insert(0, %r)
@@ -47,7 +88,8 @@ def one(n):
     for t in (characters, props, env):
         if n in t.ALL:
             return t.build(n)
-    icons3d.build(n, b.OUT)
+    if n in icons3d.ALL:
+        icons3d.build(n, b.OUT)
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(4) as p:
@@ -55,32 +97,36 @@ if __name__ == '__main__':
             r.result()
 ''' % (HERE, os.path.join(TMP, 'res/Models'))
     os.makedirs(os.path.join(TMP, 'res/Models'), exist_ok=True)
-    os.makedirs(os.path.join(TMP, 'res/Textures/World'), exist_ok=True)
-    shutil.copytree(os.path.join(RES, 'Shaders'), os.path.join(TMP, 'res/Shaders'), dirs_exist_ok=True)
-    faces = os.path.join(RES, 'Textures/World/faces.png')
-    if os.path.exists(faces):
-        shutil.copy(faces, os.path.join(TMP, 'res/Textures/World/faces.png'))
     with open(os.path.join(TMP, 'hq.py'), 'w') as f:
         f.write(code)
-    subprocess.run([sys.executable, os.path.join(TMP, 'hq.py')] + sorted({s[0] for s in SHOTS.values()}), check=True, stdout=subprocess.DEVNULL)
+    names = {s[0] for s in ICON.values()} | {'coin', 'crystal', 'byte', 'drone', 'basket', 'box'} | {f'{m}_{k}' for m in ('shelf', 'checkout') for k in range(4)} | {'storage_0', 'sign_1'}
+    subprocess.run([sys.executable, os.path.join(TMP, 'hq.py')] + sorted(names), check=True, stdout=subprocess.DEVNULL)
 
 
-def shots():
+def shots(table):
     out = os.path.join(TMP, 'png')
     shutil.rmtree(out, ignore_errors=True)
-    # Одна и та же модель может встретиться в нескольких иконках, поэтому снимаем по одной модели на запуск набора.
-    left = list(SHOTS.items())
-    while left:
-        batch, rest, used = [], [], set()
-        for k, s in left:
-            (rest if s[0] in used else batch).append((k, s))
-            used.add(s[0])
-        d = os.path.join(out, str(len(rest)))
-        spec = ','.join(f'{s[0]}:{s[1]}:{s[2]}:{s[3]}:{s[4]}' for _, s in batch)
-        subprocess.run(['dotnet', 'run', '--no-build', '--', spec, '--icon', '--out', d, '--cell', '256', '--res', os.path.join(TMP, 'res')], cwd=VIEWER, check=True, stdout=subprocess.DEVNULL)
-        for k, s in batch:
-            yield k, s, Image.open(os.path.join(d, s[0] + '.png')).convert('RGBA')
-        left = rest
+    # Две половины снимаются одновременно: так быстрее вдвое.
+    names, runs = list(table), []
+    for k in range(2):
+        spec = os.path.join(TMP, f'shots{k}.txt')
+        with open(spec, 'w') as f:
+            f.write('\n'.join(f'{n}=' + ':'.join(str(v) for v in table[n][:5]) for n in names[k::2]))
+        runs.append(subprocess.Popen(['dotnet', 'run', '--no-build', '--', '@' + spec, '--out', out, '--cell', '256', '--res', RES + ';' + os.path.join(TMP, 'res')], cwd=VIEWER, stdout=subprocess.DEVNULL))
+    if any(r.wait() for r in runs):
+        raise SystemExit('Просмотрщик моделей завершился с ошибкой')
+    for n in names:
+        yield n, table[n], Image.open(os.path.join(out, n + '.png')).convert('RGBA')
+
+
+def soften(im):
+    """Портрет обрезан снизу: край мягко растворяется."""
+    a = np.asarray(im, np.float32).copy()
+    h = a.shape[0]
+    if a[-3:, :, 3].max() > 40:
+        fade = np.clip((h - 1 - np.arange(h)) / (h * .07), 0, 1)
+        a[..., 3] *= (fade * fade * (3 - 2 * fade))[:, None]
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 
 def premul(im):
@@ -206,6 +252,31 @@ def glyphs():
     G['swap'] = Glyph().line([(20, 36), (72, 36)], 9).line([(58, 20), (76, 36), (58, 50)], 9).line([(76, 64), (24, 64)], 9).line([(38, 48), (20, 64), (38, 80)], 9)
     G['document'] = Glyph().poly([(24, 12), (58, 12), (76, 30), (76, 84), (24, 84)], 4).line([(36, 44), (64, 44)], 6, 0).line([(36, 57), (64, 57)], 6, 0).line([(36, 70), (54, 70)], 6, 0)
     G['fps'] = Glyph().box(12, 20, 84, 66, 7).box(20, 28, 76, 58, 2, 0).line([(28, 48), (40, 40), (50, 50), (68, 34)], 6).box(34, 72, 62, 80, 4)
+    G['home'] = Glyph().poly([(48, 14), (86, 48), (76, 48), (76, 82), (20, 82), (20, 48), (10, 48)], 4).box(39, 54, 57, 84, 3, 0)
+    G['search'] = Glyph().ring(41, 41, 24, 10).line([(60, 60), (80, 80)], 13)
+    G['rotate'] = Glyph().ring(48, 50, 27, 10, 40, 320).poly([(56, 14), (84, 28), (62, 46)], 3)
+    G['move'] = Glyph().line([(48, 16), (48, 80)], 9).line([(16, 48), (80, 48)], 9)
+    for dx, dy in ((0, -1), (0, 1), (1, 0), (-1, 0)):
+        c = np.array([48 + dx * 36, 48 + dy * 36])
+        n = np.array([-dy, dx]) * 12
+        G['move'].poly([tuple(c + np.array([dx, dy]) * 3), tuple(c + n - np.array([dx, dy]) * 12), tuple(c - n - np.array([dx, dy]) * 12)], 2)
+    G['heart_flat'] = Glyph().circle(33, 36, 19).circle(63, 36, 19).poly([(17, 46), (79, 46), (48, 80)], 4).poly([(30, 40), (66, 40), (48, 70)], 4)
+    G['crown_flat'] = Glyph().poly([(16, 30), (32, 48), (48, 20), (64, 48), (80, 30), (74, 72), (22, 72)], 4).circle(16, 27, 6).circle(48, 17, 6).circle(80, 27, 6)
+    G['bell'] = Glyph().poly([(48, 16), (64, 22), (70, 38), (72, 58), (82, 70), (14, 70), (24, 58), (26, 38), (32, 22)], 4).circle(48, 78, 9).circle(48, 14, 6)
+    G['cloud'] = Glyph().circle(34, 54, 18).circle(54, 42, 22).circle(68, 58, 15).box(22, 52, 78, 73, 10)
+    G['share'] = Glyph().line([(28, 48), (68, 26)], 8).line([(28, 48), (68, 70)], 8).circle(26, 48, 12).circle(70, 25, 12).circle(70, 71, 12)
+    G['back'] = Glyph().line([(26, 34), (60, 34), (74, 48), (60, 66), (34, 66)], 10).poly([(32, 14), (32, 54), (10, 34)], 3)
+    G['user'] = Glyph().circle(48, 32, 18).box(16, 56, 80, 84, 16)
+    G['question'] = Glyph().ring(48, 34, 18, 11, 180, 420).line([(57, 49), (48, 57), (48, 62)], 11).circle(48, 80, 7)
+    G['wifi'] = Glyph().ring(48, 74, 50, 9, 225, 315).ring(48, 74, 32, 9, 225, 315).circle(48, 72, 9)
+    G['wifi_off'] = Glyph().ring(48, 74, 50, 9, 225, 315).ring(48, 74, 32, 9, 225, 315).circle(48, 72, 9).line([(18, 14), (80, 84)], 18, 0).line([(18, 14), (80, 84)], 8)
+    G['cart'] = Glyph().line([(10, 20), (24, 20), (34, 58), (72, 58)], 8).poly([(27, 30), (82, 30), (74, 52), (33, 52)], 3).circle(40, 76, 8).circle(68, 76, 8)
+    G['flag'] = Glyph().line([(24, 14), (24, 84)], 9).poly([(28, 18), (76, 18), (64, 34), (76, 52), (28, 52)], 3)
+    G['list'] = Glyph().circle(20, 26, 7).circle(20, 48, 7).circle(20, 70, 7).line([(38, 26), (80, 26)], 9).line([(38, 48), (80, 48)], 9).line([(38, 70), (80, 70)], 9)
+    G['download'] = Glyph().line([(48, 14), (48, 54)], 11).line([(30, 38), (48, 56), (66, 38)], 11).line([(18, 60), (18, 78), (78, 78), (78, 60)], 9)
+    G['map'] = Glyph().poly([(12, 24), (34, 14), (34, 72), (12, 82)], 3).poly([(38, 14), (58, 24), (58, 82), (38, 72)], 3).poly([(62, 24), (84, 14), (84, 72), (62, 82)], 3)
+    G['expand'] = Glyph().line([(34, 18), (18, 18), (18, 34)], 9).line([(62, 18), (78, 18), (78, 34)], 9).line([(34, 78), (18, 78), (18, 62)], 9).line([(62, 78), (78, 78), (78, 62)], 9)
+    G['wrench'] = Glyph().line([(28, 72), (58, 40)], 16).circle(64, 32, 20).poly([(64, 32), (92, 24), (72, 4)], 3, 0).circle(28, 72, 4, 0)
     return {k: v.out() for k, v in G.items()}
 
 
@@ -243,17 +314,27 @@ def bleed(im, steps=4):
 
 def main():
     os.makedirs(UI, exist_ok=True)
-    models()
-    items = {k: fit(im, s[5]) for k, s, im in shots()}
+    if '--fast' not in sys.argv:
+        models()
+    table = dict(UI3D, **content())
+    table.update(ICON)
+    items = {}
+    for k, s, im in shots(table):
+        items[k] = soften(fit(im, s[5])) if s[3] == 'p' else fit(im, s[5])
     items.update(glyphs())
     h, pos = pack(items, 2048)
-    H = 1 << int(np.ceil(np.log2(h)))
+    H = (h + 255) // 256 * 256
     atlas = Image.new('RGBA', (2048, H), (0, 0, 0, 0))
     rows = []
     for k, im in items.items():
         atlas.paste(im, pos[k])
         rows.append(f'{k} {pos[k][0]} {H - pos[k][1] - im.size[1]} {im.size[0]} {im.size[1]}')
-    bleed(atlas).save(os.path.join(UI, 'icons.png'), optimize=True)
+    a = np.asarray(bleed(atlas)).copy()
+    # Младшие разряды цвета глазу не видны, а картинка без них весит почти вдвое меньше.
+    rgb = a[..., :3].astype(np.int32)
+    a[..., :3] = np.where(a[..., 3:] > 0, np.clip((rgb + 2) // 4 * 4 + rgb // 85, 0, 255), 0)
+    a[..., 3] = np.where(a[..., 3] < 6, 0, np.where(a[..., 3] > 250, 255, a[..., 3] // 4 * 4))
+    Image.fromarray(a, 'RGBA').save(os.path.join(UI, 'icons.png'), optimize=True)
     with open(os.path.join(UI, 'icons.txt'), 'w') as f:
         f.write('\n'.join(sorted(rows)) + '\n')
     print(f'{len(items)} иконок, атлас 2048x{H}, занято {h} строк, {os.path.getsize(os.path.join(UI, "icons.png")) // 1024} КБ')

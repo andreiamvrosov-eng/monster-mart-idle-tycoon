@@ -39,6 +39,9 @@ namespace MonsterMart.Game
         /// <summary>Куда смотреть камере.</summary>
         public Vector2 Focus { get { return new Vector2(Plan.Width * 0.62f, Plan.Depth * 0.66f); } }
 
+        /// <summary>Ширина кадра, в которую помещаются и магазин, и великан.</summary>
+        public float ViewWidth { get { return Mathf.Max(12.5f, (Plan.Right + Plan.Back) * 0.62f); } }
+
         public Vector3 Head { get { return _rig != null ? _rig.Top : Vector3.up * 6f; } }
 
         private void Begin(GiantVisit visit)
@@ -47,7 +50,7 @@ namespace MonsterMart.Game
             string model = CharacterModels.Of(visit.Guest);
             _rig = new CharacterRig(model, _root);
             _rig.Transform.localScale = Vector3.one * Size;
-            _hold = new Vector3(Plan.Right + 2.7f, -0.1f, Plan.Back + 2.7f);
+            _hold = new Vector3(Plan.Right + 1.7f, -0.1f, Plan.Back + 3.7f);
             _far = _hold + new Vector3(8.5f, 0f, 8.5f);
             _rig.Transform.position = _far;
             _rig.FaceDirection(-1f, -1f, true);

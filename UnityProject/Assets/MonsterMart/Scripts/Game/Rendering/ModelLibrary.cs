@@ -114,12 +114,15 @@ namespace MonsterMart.Game
         /// <summary>Фиолетовое становится первым цветом, прочее яркое — вторым; светлота и насыщенность сохраняют рисунок.</summary>
         private static Color32 Replace(Color32 c, Color main, Color second)
         {
-            float h, s, v, th, ts, tv;
+            float h, s, v;
             Color.RGBToHSV(c, out h, out s, out v);
             if (s < 0.22f || v < 0.12f) return c;
             bool violet = h > 0.66f && h < 0.84f;
-            Color.RGBToHSV(violet ? main : second, out th, out ts, out tv);
-            return Color.HSVToRGB(th, Mathf.Clamp01(ts * Mathf.Lerp(0.75f, 1.1f, s)), Mathf.Clamp01(v * Mathf.Lerp(0.75f, 1.12f, tv)));
+            Color to = violet ? main : second;
+            // Тени и блики исходной раскраски переносятся на любой цвет, в том числе на белый и на чёрный.
+            float shade = Mathf.Clamp(v / 0.96f, 0.42f, 1.04f), shine = violet ? Mathf.Clamp01(1f - s / 0.62f) * 0.5f : 0f;
+            var r = new Color(Mathf.Clamp01(to.r * shade), Mathf.Clamp01(to.g * shade), Mathf.Clamp01(to.b * shade));
+            return Color.Lerp(r, Color.white, shine);
         }
     }
     /// <summary>Экземпляр модели: корень, кости и видимые части.</summary>

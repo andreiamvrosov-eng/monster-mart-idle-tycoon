@@ -29,7 +29,7 @@ namespace MonsterMart.EditorTools
             t.alphaSource = font ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromInput;
             t.alphaIsTransparency = !font;
             t.textureCompression = TextureImporterCompression.Uncompressed;
-            t.maxTextureSize = 2048;
+            t.maxTextureSize = 4096;
             if (font) Force(t, TextureImporterFormat.R8);
             else if (assetPath.EndsWith("/icons.png") || assetPath.EndsWith("/fx.png")) Force(t, TextureImporterFormat.ASTC_4x4);
         }
@@ -40,7 +40,7 @@ namespace MonsterMart.EditorTools
             {
                 name = "Android",
                 overridden = true,
-                maxTextureSize = 2048,
+                maxTextureSize = 4096,
                 format = format,
                 compressionQuality = 100
             });
