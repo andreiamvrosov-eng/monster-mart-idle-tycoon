@@ -1,0 +1,18 @@
+# Кнопка «Пропустить». Первое нажатие убирает заставку, случайное второе сразу за ним ничего не ломает,
+# а осознанное, чуть позже, завершает обучение.
+run 2.2
+ready
+run 0.6
+click Skip
+run 0.2
+click Skip
+run 0.2
+click Skip
+run 1.5
+tutorial StockShelf
+shot skip_1
+click Skip
+run 2.5
+tutorial Finished
+shot skip_2
+state

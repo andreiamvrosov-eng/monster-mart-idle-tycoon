@@ -1,0 +1,70 @@
+# Как магазин меняется от гаража до ночного киоска, все ступени оборудования.
+run 2.2
+skip
+calm
+coins 100000000
+crystals 500
+stock 40
+fill
+hire
+calm
+shot g1_garage
+shop 2
+calm
+shelves
+stock 60
+assign 1 space_soda
+shelfup 0 9
+upgrade checkout 10
+upgrade signboard 10
+upgrade lighting 5
+fill
+calm
+shot g2_garage
+shop 3
+shelves
+stock 60
+assign 2 ghost_ice_cream
+fill
+shelfup 0 25
+shelfup 1 12
+shelfup 2 3
+fill
+calm
+shot g3_store
+shop 4
+stock 60
+assign 1 moon_cookies
+upgrade checkout 25
+upgrade signboard 25
+upgrade lighting 15
+shelfup 0 60
+shelfup 1 30
+shelfup 2 30
+stock 60
+fill
+stock 60
+fill
+calm
+shot g4_store
+shop 5
+stock 60
+assign 2 batteries
+fill
+shelfup 1 60
+shelfup 2 60
+stock 60
+fill
+stock 60
+fill
+calm
+spawn robot
+spawn little_ghost
+spawn slime
+run 5
+shot g5_kiosk
+turbo
+run 0.6
+shot g6_turbo
+run 3
+shot g7_turbo

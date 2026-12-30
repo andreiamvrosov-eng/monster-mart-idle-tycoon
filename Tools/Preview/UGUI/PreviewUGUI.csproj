@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Настоящий исходник uGUI (Unity Companion License) в проект не входит: его скачивает fetch-ugui.sh. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>UnityEngine.UI</AssemblyName>
+    <RootNamespace>UnityEngine.UI</RootNamespace>
+    <LangVersion>9</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>UNITY_2022_3_OR_NEWER;UNITY_6000_0_OR_NEWER;UNITY_6000_3_OR_NEWER;UNITY_ANDROID;ENABLE_LEGACY_INPUT_MANAGER</DefineConstants>
+    <NoWarn>CS0618;CS0649;CS0169;CS0414;CS0108;CS0114;CS0067;CS1591;CS0162;CS0672;CS0436;CS0109;CS0219</NoWarn>
+    <UguiSource Condition="'$(UguiSource)'==''">$(MSBuildThisFileDirectory)source</UguiSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(UguiSource)/**/*.cs" Exclude="$(UguiSource)/**/Text.cs;$(UguiSource)/**/InputField.cs;$(UguiSource)/**/Dropdown.cs;$(UguiSource)/**/FontData.cs;$(UguiSource)/**/FontUpdateTracker.cs;$(UguiSource)/**/DefaultControls.cs;$(UguiSource)/EventSystem/UIElements/*.cs;$(UguiSource)/**/Physics*Raycaster.cs;$(UguiSource)/**/AssemblyInfo.cs;$(UguiSource)/**/MultipleDisplayUtilities.cs" />
+    <Compile Include="Stubs.cs" />
+    <ProjectReference Include="../UnityShim/UnityShim.csproj" />
+  </ItemGroup>
+</Project>

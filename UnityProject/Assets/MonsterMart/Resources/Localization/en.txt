@@ -1,0 +1,320 @@
+# MONSTER MART — English.
+# Format: key = text. {0}, {1} are filled in by the game. \n starts a new line.
+
+# Tabs and main screen
+ui.tab.goods = Goods
+ui.tab.upgrades = Upgrades
+ui.tab.staff = Staff
+ui.tab.build = Build
+ui.scan = SCAN
+ui.combo = streak {0}
+ui.combo_step = COMBO {0}!
+ui.turbo_on = TURBO {0} s
+ui.per_second = /s
+ui.goal = Shop level {0}
+ui.goal_ready = Expand to level {0}!
+ui.level = Level {0}
+ui.level_short = Lv. {0}
+ui.level_up = Level {0}!
+ui.tip = tip +{0}$
+ui.skip = Skip
+ui.photo_hint = Tap the screen to go back
+
+# Common
+ui.cancel = Cancel
+ui.great = Awesome!
+ui.max = MAX
+ui.locked = Not available yet
+ui.need_coins = Not enough coins
+ui.need_shop = Shop level {0} required
+ui.no_space = The storage is full
+ui.nobody = Nobody at the register yet
+ui.unlock_at_shop = Unlocks at shop level {0}
+ui.plus_levels = +{0} lv.
+ui.new_look = new look: {0}
+ui.new_look_now = New look!
+ui.value.units = {0} pcs
+ui.value.seconds = {0} s
+ui.value.per_second = {0} items/s
+
+# Goods
+ui.goods.title = Goods & storage
+ui.goods.storage = Storage: {0} / {1}
+ui.goods.storage_way = Storage: {0} / {1}, {2} on the way
+ui.goods.stored = {0} stored
+ui.goods.on_shelf = on shelves {0}/{1}
+ui.goods.no_shelf = not on shelves
+ui.goods.on_way = {0} pcs coming — {1}
+ui.goods.order = Order {0} pcs
+ui.demand.best = Huge demand
+ui.demand.high = High demand
+ui.demand.normal = Normal demand
+ui.demand.low = Demand is falling
+ui.demand.none = Hardly anyone buys
+
+# Upgrades
+ui.upgrades.title = Upgrades
+ui.shelf_of = Shelf: {0}
+ui.effect.price = Item price
+
+# Shelf
+ui.shelf.title = Shelf
+ui.shelf.fill = Restock
+ui.shelf.is_full = The shelf is already full
+ui.shelf.no_stock = None of these in storage
+ui.shelf.choose = What to sell on this shelf
+
+# Staff
+ui.staff.title = Team & guests
+ui.staff.hire = Hire
+ui.staff.hired = Joined the team! The register now runs itself.
+ui.staff.speed = Work speed
+ui.staff.guests = Guests you have met
+ui.role.cashier = Cashier
+ui.guest_at_shop = Will visit once the shop reaches level {0}
+ui.guest_soon = Will drop by soon
+ui.visits.one = {0} visit
+ui.visits.few = {0} visits
+ui.visits.many = {0} visits
+
+# Build
+ui.build.title = Construction
+ui.build.now = Now: level {0} — {1}
+ui.build.next = Level {0} — {1}
+ui.build.opens = Unlocks:
+ui.build.expand = Expand
+ui.build.full = The whole block is jealous!\nMore floors are coming in future updates.
+ui.build.shelves = Shelf spots
+ui.build.shelf = Shelf {0}
+ui.build.sells = Sells: {0}
+ui.build.free_place = Free spot — ready to build
+
+# Celebrations
+ui.rank_title = New rank!
+ui.rank_text = Level {0}. The whole block is talking about you!
+ui.shop_title = The shop is growing!
+ui.shop_text = Shop level {0}. Now available:
+ui.gift_title = A gift
+ui.gift_name = Open for business!
+ui.gift_text = You have learned the basics. Here are some lucky crystals!
+ui.new_guest = New guest
+ui.new_place = New spot
+ui.new_upgrades = Upgrades
+ui.new_guest_toast = New guest: {0}!
+
+# Profile
+ui.profile.title = Profile
+ui.profile.next_rank = Next rank: {0}, from level {1}
+ui.profile.top_rank = Only the stars are higher!
+ui.stat.time = Time played
+ui.stat.served = Guests served
+ui.stat.sold = Items sold
+ui.stat.earned = Coins earned
+ui.stat.receipt = Biggest receipt
+ui.stat.combo = Best streak
+ui.stat.turbo = TURBO started
+ui.stat.lost = Left empty-handed
+
+# Settings
+ui.set.title = Settings
+ui.set.audio = Sound
+ui.set.master = Master volume
+ui.set.sound = Effects
+ui.set.music = Music
+ui.set.vibration = Vibration
+ui.set.graphics = Graphics
+ui.set.quality = Quality
+ui.set.quality.low = Low
+ui.set.quality.medium = Medium
+ui.set.quality.high = High
+ui.set.fps = Frames per second
+ui.set.shadows = Shadows
+ui.set.particles = Particles
+ui.set.reduced = Fewer effects
+ui.set.shake = Camera shake
+ui.set.game = Game
+ui.set.language = Language
+ui.set.size = Button size
+ui.set.size.small = Small
+ui.set.size.normal = Normal
+ui.set.size.large = Large
+ui.set.hints = Byte's remarks
+ui.set.data = Progress
+ui.set.save = Save now
+ui.set.saved = Saved {0} ago
+ui.set.saved_now = Everything is saved
+ui.set.not_saved = Not saved yet
+ui.set.reset = Reset
+ui.set.reset_note = Start the game over
+ui.set.about = About
+ui.set.version = Version {0}
+ui.set.about_text = NOVA Games. Small Studio. Big Worlds.\nThe game works offline and collects no personal data.
+ui.set.privacy = Privacy policy
+ui.set.open = Open
+
+# Reset and quit
+ui.reset.title = Reset progress?
+ui.reset.text = You will lose everything: level {0}, coins ({1}), crystals ({2}), shelves, upgrades and staff. This cannot be undone.
+ui.reset.continue = Continue
+ui.reset.title2 = Really sure?
+ui.reset.text2 = Last step. The shop becomes an abandoned garage again, and the save and its backup are deleted forever.
+ui.reset.yes = Delete all
+ui.quit.title = Leaving already?
+ui.quit.text = Your progress will be saved. Byte will keep an eye on the shop.
+ui.quit.yes = Quit
+
+# Saves
+ui.save.restored = Progress restored
+ui.save.restored_text = The main file was damaged, so the backup was used.
+ui.save.corrupted = The save is damaged
+ui.save.corrupted_text = A new game has started. The old files are kept in the game folder.
+
+# Tutorial
+tutorial.step = STEP {0} OF {1}
+tutorial.stock = Tap the empty shelf to put out jelly brains
+tutorial.serve = Tap the big green button to scan the goods
+tutorial.upgrade = Tap the golden arrow to replace the old shelf
+tutorial.combo = Tap fast: 5 taps in a row make a combo!
+tutorial.hire = Open Staff and hire Octavia the cashier
+tutorial.earn = Earn {0} coins to hire a cashier
+
+# Byte: tutorial
+byte.intro = Boss, I think we're open!
+byte.tutorial.stock = Quick! Our very first customer!
+byte.tutorial.serve = He's bringing it over! Register, get ready!
+byte.tutorial.upgrade = Our first money! Let's replace that old shelf!
+byte.tutorial.combo = Look, a whole crowd! Tap faster!
+byte.tutorial.hire = My arms are tired. I mean, yours. We need a cashier!
+byte.tutorial.done = Done, boss! Now it's a real shop!
+byte.remind.shelf = Boss, the shelf is empty! Tap it.
+byte.remind.checkout = The customer is waiting! Hit the green button.
+byte.remind.upgrade = That golden arrow. Right above the shelf!
+byte.remind.staff = Have a look at Staff, boss!
+
+# Byte: events
+byte.hello = Good evening, boss! The shop is open!
+byte.back = I watched the shop while you were away.
+byte.woke = Huh? What? I wasn't asleep! I was testing the pillow.
+byte.shelf_empty = {0}: the shelf is empty! There's more in storage.
+byte.no_goods = Boss, we're out of {0}! Time to order.
+byte.can_expand = I think we need a bigger shop!
+byte.queue = Whoa, what a queue! Help at the register!
+byte.rich_customer = That customer has more money than we do!
+byte.turbo = TURBO! I hope the register survives!
+byte.level_up = Boss, we're getting rich!
+byte.expanded = The walls moved apart! Almost no magic involved.
+byte.new_shelf = A new shelf! Smells like success. And paint.
+byte.hired = Eight tentacles and not a single break!
+byte.emergency = Out of coins? I found a spare box. Don't ask where.
+byte.angry = Somebody left angry… Let's hurry up, boss!
+
+# Byte: chatter
+byte.poke.1 = Hee-hee! That tickles!
+byte.poke.2 = I see everything, boss…
+byte.poke.3 = Once more and I'll start charging for that!
+byte.poke.4 = I didn't touch anything. Almost.
+byte.poke.5 = My batteries are just fine. Thanks for asking!
+byte.poke.6 = Careful, I'm the most expensive thing in here!
+byte.idle.1 = Hold the scan button and it keeps scanning.
+byte.idle.2 = Lower the price and more guests buy. Raise it and each one pays more.
+byte.idle.3 = I think somebody ate the display. Just kidding. Probably.
+byte.idle.4 = Happy guests leave tips. Don't keep them waiting!
+byte.idle.5 = The slime dropped a sticky coin again. It's yours if you're quick!
+byte.idle.6 = A hundred taps and TURBO kicks in. I counted!
+byte.idle.7 = The shop looks best at night. That's why it's always night.
+byte.idle.8 = Drag to move the camera, pinch to zoom. I love close-ups!
+
+# Goods
+product.jelly_brains.name = Jelly Brains
+product.jelly_brains.desc = Cherry jelly shaped like a brain. It only thinks about being eaten.
+product.space_soda.name = Space Soda
+product.space_soda.desc = Bubbles from orbit. Drink with your helmet on.
+product.ghost_ice_cream.name = Ghost Ice Cream
+product.ghost_ice_cream.desc = Sometimes vanishes before the first lick.
+product.moon_cookies.name = Moon Cookies
+product.moon_cookies.desc = With real craters and star crumbs.
+product.batteries.name = Batteries
+product.batteries.desc = Dessert, if you are a robot.
+
+# Customers
+customer.zombie.name = Zombie
+customer.zombie.desc = Walks slowly, eats a lot, smiles wide.
+customer.zombie.ability = Takes twice as much of a favourite product
+customer.skeleton.name = Skeleton
+customer.skeleton.desc = Always in a hurry: has no stomach for waiting.
+customer.skeleton.ability = Tips generously for fast service
+customer.slime.name = Slime
+customer.slime.desc = A soft character. The rest is soft too.
+customer.slime.ability = Drops sticky coins on the floor — grab them!
+customer.little_ghost.name = Little Ghost
+customer.little_ghost.desc = Gets scared if you say "boo".
+customer.little_ghost.ability = Sometimes gives you a crystal
+customer.robot.name = Robot
+customer.robot.desc = Came for batteries. And for friendship.
+customer.robot.ability = Helps scan its own goods
+
+# Staff
+employee.octavia.name = Octavia
+employee.octavia.desc = Eight tentacles, zero mistakes. She scans while you build an empire.
+
+# Equipment
+upgrade.checkout.name = Register
+upgrade.checkout.desc = The cashier works faster
+upgrade.tap_power.name = Tap power
+upgrade.tap_power.desc = Each tap scans more
+upgrade.signboard.name = Signboard
+upgrade.signboard.desc = Brings in more guests
+upgrade.lighting.name = Lighting
+upgrade.lighting.desc = Guests wait more patiently
+upgrade.storage.name = Storage
+upgrade.storage.desc = Holds more goods
+upgrade.delivery.name = Delivery drones
+upgrade.delivery.desc = Orders arrive faster
+upgrade.baskets.name = Bigger baskets
+upgrade.baskets.desc = Chance to take one more item
+upgrade.combo.name = Combo power
+upgrade.combo.desc = Streaks earn more coins
+upgrade.turbo.name = TURBO charge
+upgrade.turbo.desc = TURBO lasts longer
+
+# Shop stages
+shop.stage.garage = Abandoned Garage
+shop.stage.small_store = Small Store
+shop.stage.night_kiosk = Night Kiosk
+
+# Ranks
+rank.novice = Rookie
+rank.seller = Seller
+rank.entrepreneur = Entrepreneur
+rank.manager = Manager
+rank.businessman = Tycoon in Training
+rank.millionaire = Millionaire
+rank.magnate = Magnate
+rank.billionaire = Billionaire
+rank.trade_emperor = Trade Emperor
+rank.space_magnate = Space Magnate
+rank.legend = Legend
+rank.galaxy_lord = Lord of the Galaxy
+rank.nova_god = NOVA God
+
+# Privacy policy. The web page for Google Play is built from the same lines: Tools/Store/privacy.py
+privacy.title = Privacy policy
+privacy.date = Effective 30 December 2026
+privacy.1.head = In short
+privacy.1.text = Monster Mart: Idle Tycoon is a game by NOVA Games. It does not collect, share or sell personal data. No account is needed.
+privacy.2.head = What stays on your phone
+privacy.2.text = Your game progress and settings. They are stored only on this phone, and the studio never receives them.
+privacy.3.head = Internet and permissions
+privacy.3.text = The game works offline and asks for no permissions. It has no ads, no purchases and no analytics.
+privacy.4.head = Backup
+privacy.4.text = If Android backup is turned on, the system may keep a copy of your progress in your Google account. You can turn this on or off in the phone settings.
+privacy.5.head = Google Play
+privacy.5.text = The game is installed by Google Play. Google may process data under its own rules, for example crash reports if you allowed sending them.
+privacy.6.head = How to delete your data
+privacy.6.text = Tap Reset in the game settings or uninstall the game. Your progress disappears from the phone right away. The game has no servers, so there is nothing to delete there. You can delete the Android backup in your Google account.
+privacy.7.head = Children
+privacy.7.text = The game collects no data from anyone, including children.
+privacy.8.head = Changes
+privacy.8.text = If the game gets purchases, ads or online features, we will first update this text and the date at the top.
+privacy.9.head = Questions
+privacy.9.text = Write to us. Our email address is on the game page in Google Play, in the developer contacts.

@@ -1,0 +1,17 @@
+# Сохранение: первый запуск. Второй запуск — save2.txt с той же папкой --data.
+run 2.2
+skip
+coins 5000
+crystals 40
+shop 2
+shelves
+stock 20
+assign 1 space_soda
+shelfup 0 4
+upgrade signboard 3
+fill
+hire
+calm
+bot 20
+state
+save

@@ -1,0 +1,260 @@
+using System;
+using System.Collections.Generic;
+
+namespace MonsterMart.Core
+{
+    /// <summary>Поток покупателей: кто, когда и за чем приходит.</summary>
+    public sealed class CustomerManager
+    {
+        private readonly GameSimulation _game;
+        private readonly List<CustomerAI> _active = new List<CustomerAI>();
+        private readonly List<float> _weights = new List<float>();
+        private readonly List<ProductStock> _onShelves = new List<ProductStock>();
+        private float _spawnTimer = 1.5f;
+        private int _nextId = 1;
+
+        public event Action<CustomerAI> Spawned;
+        public event Action<CustomerAI> Entered;
+        public event Action<CustomerAI> Leaving;
+        public event Action<CustomerAI> Despawned;
+        public event Action<CustomerAI, CustomerReaction> Reacted;
+        public event Action<CustomerAI, ShelfState, ProductStock> Picked;
+        /// <summary>Такого покупателя магазин видит впервые (второй параметр — подаренные кристаллы).</summary>
+        public event Action<CustomerDefinition, int> Discovered;
+
+        public CustomerManager(GameSimulation game)
+        {
+            _game = game;
+        }
+
+        /// <summary>Обычный поток покупателей. Обучение временно его выключает.</summary>
+        public bool AutoSpawn = true;
+
+        public List<CustomerAI> Active { get { return _active; } }
+
+        /// <summary>Ограничение для проверок производительности; 0 — по правилам игры.</summary>
+        public int MaxOverride;
+
+        public int MaxCustomers
+        {
+            get
+            {
+                if (MaxOverride > 0) return MaxOverride;
+                CustomerFlowConfig cfg = _game.Config.customers;
+                return cfg.maxCustomersBase + cfg.maxCustomersPerShopLevel * (_game.Building.ShopLevel - 1);
+            }
+        }
+
+        public double FlowMultiplier
+        {
+            get
+            {
+                double level = 1d + _game.Config.customers.flowPerShopLevel * (_game.Building.ShopLevel - 1);
+                return level * _game.Upgrades.Effect(UpgradeEffect.CustomerFlow);
+            }
+        }
+
+        public float AverageInterval { get { return (float)(_game.Config.customers.spawnInterval / Math.Max(0.05, FlowMultiplier)); } }
+
+        public bool AnyoneCarryingGoods
+        {
+            get
+            {
+                for (int i = 0; i < _active.Count; i++) if (_active[i].HasGoods) return true;
+                return false;
+            }
+        }
+
+        /// <summary>Сколько штук товара сейчас лежит в неоплаченных корзинах.</summary>
+        public int UnpaidUnits(ProductStock product)
+        {
+            int n = 0;
+            for (int i = 0; i < _active.Count; i++)
+            {
+                CustomerAI c = _active[i];
+                if (!c.HasGoods) continue;
+                int from = c.State == CustomerState.AtCheckout ? _game.Checkout.ItemsScanned : 0;
+                for (int k = from; k < c.Basket.Count; k++) if (c.Basket[k].Product == product) n++;
+            }
+            return n;
+        }
+
+        internal void Tick(float dt)
+        {
+            if (AutoSpawn)
+            {
+                _spawnTimer -= dt;
+                if (_spawnTimer <= 0f)
+                {
+                    float jitter = _game.Config.customers.spawnJitter;
+                    _spawnTimer = AverageInterval * _game.Random.Range(1f - jitter, 1f + jitter);
+                    if (_active.Count < MaxCustomers) SpawnRandom();
+                }
+            }
+
+            for (int i = 0; i < _active.Count; i++) _active[i].Tick(dt);
+            for (int i = _active.Count - 1; i >= 0; i--)
+            {
+                if (_active[i].State != CustomerState.Gone) continue;
+                CustomerAI gone = _active[i];
+                _active.RemoveAt(i);
+                if (Despawned != null) Despawned(gone);
+            }
+
+            UpdateAvoidance(dt);
+        }
+
+        /// <summary>Случайный покупатель из открытых на текущем уровне магазина.</summary>
+        public CustomerAI SpawnRandom()
+        {
+            List<CustomerDefinition> all = _game.Database.customers;
+            _weights.Clear();
+            for (int i = 0; i < all.Count; i++)
+            {
+                bool open = all[i].requiredShopLevel <= _game.Building.ShopLevel;
+                float weight = open ? all[i].spawnWeight : 0f;
+                // Ещё не встреченный покупатель приходит охотнее: коллекция пополняется без долгого ожидания.
+                if (open && _game.Stats.Visits(all[i].id) == 0) weight *= 3f;
+                _weights.Add(weight);
+            }
+
+            int index = _game.Random.WeightedIndex(_weights);
+            return index < 0 ? null : Spawn(all[index], false);
+        }
+
+        public CustomerAI Spawn(CustomerDefinition def, bool scripted)
+        {
+            List<Vec2> points = _game.Building.Layout.SpawnPoints;
+            int from = scripted ? 0 : _game.Random.Range(0, points.Count);
+            int to = scripted ? points.Count - 1 : _game.Random.Range(0, points.Count);
+            Vec2 spawn = points[from] + new Vec2(_game.Random.Range(-0.4f, 0.4f), 0f);
+            // В обучении первый покупатель появляется ближе: всё должно случиться в первые секунды.
+            if (scripted) spawn = new Vec2(spawn.x, _game.Building.Layout.DoorCenter + 5.2f);
+            var customer = new CustomerAI(_game, _nextId++, def, spawn, points[to]) { Scripted = scripted };
+            _active.Add(customer);
+            if (Spawned != null) Spawned(customer);
+            return customer;
+        }
+
+        /// <summary>Составить список покупок из товаров, которые есть на полках магазина.</summary>
+        internal void BuildWishes(CustomerAI customer)
+        {
+            _onShelves.Clear();
+            List<ShelfState> shelves = _game.Building.Shelves;
+            for (int i = 0; i < shelves.Count; i++)
+                if (shelves[i].Built && shelves[i].Product != null && !_onShelves.Contains(shelves[i].Product))
+                    _onShelves.Add(shelves[i].Product);
+            if (_onShelves.Count == 0) return;
+
+            Rng random = _game.Random;
+            int amount = random.Range(customer.Def.basketMin, customer.Def.basketMax + 1);
+            double extra = _game.Upgrades.Effect(UpgradeEffect.ExtraItemChance);
+            amount += (int)Math.Floor(extra);
+            if (random.Chance((float)(extra - Math.Floor(extra)))) amount++;
+
+            for (int n = 0; n < amount; n++)
+            {
+                _weights.Clear();
+                for (int i = 0; i < _onShelves.Count; i++)
+                {
+                    ProductDefinition def = _onShelves[i].Def;
+                    float weight = def.popularity * (float)_game.Economy.DemandFactor(_onShelves[i].PriceFactor);
+                    if (Array.IndexOf(def.lovedBy, customer.Def.id) >= 0) weight *= 2.5f;
+                    _weights.Add(weight);
+                }
+
+                int pick = random.WeightedIndex(_weights);
+                if (pick < 0) return;
+                AddUnit(customer, _onShelves[pick]);
+            }
+
+            if (customer.Def.ability != CustomerAbility.DoubleFavorite) return;
+            foreach (WishItem wish in customer.Wishes)
+                if (Array.IndexOf(wish.Product.Def.lovedBy, customer.Def.id) >= 0)
+                    wish.Quantity = (int)Math.Round(wish.Quantity * customer.Def.abilityPower);
+        }
+
+        private static void AddUnit(CustomerAI customer, ProductStock product)
+        {
+            foreach (WishItem w in customer.Wishes)
+            {
+                if (w.Product != product) continue;
+                w.Quantity++;
+                return;
+            }
+
+            customer.AddWish(product, 1);
+        }
+
+        /// <summary>Мягко раздвигает покупателей, чтобы они не сливались в одну фигуру.</summary>
+        private void UpdateAvoidance(float dt)
+        {
+            const float radius = 0.62f;
+            int count = _active.Count;
+            float blend = Math.Min(1f, dt * 6f);
+            for (int i = 0; i < count; i++)
+            {
+                CustomerAI a = _active[i];
+                Vec2 push = Vec2.Zero;
+                bool still = a.State == CustomerState.AtCheckout || a.State == CustomerState.Browsing ||
+                             (a.State == CustomerState.InQueue && !a.IsMoving);
+                if (!still && count <= 80)
+                {
+                    for (int k = 0; k < count; k++)
+                    {
+                        if (k == i) continue;
+                        Vec2 d = a.Position - _active[k].Position;
+                        float sq = d.LengthSquared;
+                        if (sq >= radius * radius) continue;
+                        float distance = (float)Math.Sqrt(sq);
+                        // Совпавшие точки разводим в стороны по номеру покупателя.
+                        Vec2 dir = distance > 0.01f ? d * (1f / distance) : new Vec2((a.Id & 1) == 0 ? 0.7f : -0.7f, 0.7f);
+                        push += dir * ((radius - distance) * 0.6f);
+                    }
+                }
+
+                if (push.Length > 0.34f) push = push.Normalized * 0.34f;
+                if (!_game.Building.Grid.IsWalkable(a.Position + push)) push = Vec2.Zero;
+                a.Avoidance = Vec2.Lerp(a.Avoidance, push, blend);
+            }
+        }
+
+        internal void Clear()
+        {
+            _active.Clear();
+        }
+
+        internal void NotifyEntered(CustomerAI c)
+        {
+            if (_game.Stats.AddVisit(c.Def.id))
+            {
+                int crystals = _game.Config.customers.firstVisitCrystals;
+                if (_game.Rewards.TryRegister("customer_first_" + c.Def.id)) _game.Wallet.AddCrystals(crystals);
+                else crystals = 0;
+                if (Discovered != null) Discovered(c.Def, crystals);
+            }
+
+            int xp = RarityXp(c.Def.rarity);
+            if (xp > 0) _game.Experience.Add(xp, "rare_customer");
+            if (Entered != null) Entered(c);
+        }
+
+        private int RarityXp(Rarity rarity)
+        {
+            ProgressConfig cfg = _game.Config.progress;
+            switch (rarity)
+            {
+                case Rarity.Rare:
+                case Rarity.Epic: return cfg.xpRareCustomer;
+                case Rarity.Legendary: return cfg.xpLegendaryCustomer;
+                case Rarity.Mythic: return cfg.xpMythicCustomer;
+                case Rarity.Secret: return cfg.xpSecretCustomer;
+                default: return 0;
+            }
+        }
+
+        internal void NotifyLeaving(CustomerAI c) { if (Leaving != null) Leaving(c); }
+        internal void NotifyReaction(CustomerAI c, CustomerReaction r) { if (Reacted != null) Reacted(c, r); }
+        internal void NotifyPicked(CustomerAI c, ShelfState s, ProductStock p) { if (Picked != null) Picked(c, s, p); }
+    }
+}

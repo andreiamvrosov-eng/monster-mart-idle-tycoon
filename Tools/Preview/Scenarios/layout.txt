@@ -1,0 +1,46 @@
+# Тексты и размеры: запускать с разными --size и --lang.
+run 2.2
+skip
+run 1
+coins 3000
+shop 2
+shelves
+stock 60
+assign 1 space_soda
+fill
+hire
+calm
+shot home
+click TabGoods
+run 0.8
+shot goods
+click TabUpgrades
+run 0.8
+shot upgrades
+click TabStaff
+run 0.8
+shot staff
+click TabBuild
+run 0.8
+shot build
+back
+run 0.8
+fill
+world 4.1 0.8 6.4
+run 0.8
+shot shelf
+back
+run 0.6
+click Settings
+run 0.8
+shot settings
+drag 0.5 0.75 0.5 0.25 0.3
+run 1
+shot settings2
+click Close
+run 0.6
+click Profile
+run 0.8
+shot profile
+back
+run 0.6

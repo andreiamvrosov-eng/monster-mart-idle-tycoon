@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Настоящий код игры, собранный против стенда вместо UnityEngine. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>MonsterMart.Game</AssemblyName>
+    <LangVersion>9</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <DefineConstants>UNITY_2022_3_OR_NEWER;UNITY_6000_0_OR_NEWER;UNITY_6000_3_OR_NEWER;$(ExtraDefines)</DefineConstants>
+    <NoWarn>CS0649;CS0169;CS0414;CS1591</NoWarn>
+    <Assets>$(MSBuildThisFileDirectory)../../../UnityProject/Assets/MonsterMart</Assets>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Assets)/Scripts/Core/**/*.cs" />
+    <Compile Include="$(Assets)/Scripts/Game/**/*.cs" />
+    <ProjectReference Include="../UnityShim/UnityShim.csproj" />
+    <ProjectReference Include="../UGUI/PreviewUGUI.csproj" />
+  </ItemGroup>
+</Project>

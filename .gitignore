@@ -1,0 +1,38 @@
+# Unity
+/UnityProject/[Ll]ibrary/
+/UnityProject/[Tt]emp/
+/UnityProject/[Oo]bj/
+/UnityProject/[Bb]uilds/
+/UnityProject/[Ll]ogs/
+/UnityProject/[Uu]ser[Ss]ettings/
+/UnityProject/MemoryCaptures/
+/UnityProject/*.csproj
+/UnityProject/*.sln
+/UnityProject/*.slnx
+.vs/
+.vscode/
+.idea/
+
+# Готовые сборки
+*.apk
+*.aab
+*.unitypackage
+
+# Ключи подписи и секреты никогда не попадают в репозиторий
+*.keystore
+*.jks
+*.p12
+*.pem
+*.env
+keystore.properties
+google-services.json
+
+# Полное задание владельца: в нём промокоды и устройство закрытой панели
+/Docs/TZ_V3.txt
+
+# Инструменты
+bin/
+obj/
+__pycache__/
+/Tools/Preview/UGUI/source/
+/Tools/Preview/Web/dist/

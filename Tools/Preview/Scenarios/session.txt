@@ -1,0 +1,18 @@
+# Длинная игра: бот играет 15 минут с самого начала.
+run 8.6
+bot 60
+state
+memory
+bot 240
+state
+memory
+shot w5
+bot 300
+state
+memory
+shot w10
+bot 300
+state
+memory
+shot w15
+sounds

@@ -1,0 +1,148 @@
+// Команды проверки, которые есть только на стенде: в коде игры таких возможностей нет.
+using System;
+using System.Globalization;
+using System.Linq;
+using MonsterMart.Core;
+using MonsterMart.Game;
+
+namespace MonsterMart.Preview
+{
+    internal static class GameCommands
+    {
+        private static GameManager Game => GameManager.Instance ?? throw new Exception("игра ещё не запущена");
+        private static GameSimulation Sim => Game.Sim;
+        private static double N(string s) => double.Parse(s, CultureInfo.InvariantCulture);
+
+        public static void Run(string[] c)
+        {
+            switch (c[0])
+            {
+                case "coins": Sim.Wallet.AddCoins(N(c[1])); break;
+                case "crystals": Sim.Wallet.AddCrystals((int)N(c[1])); break;
+                case "xp": Sim.Experience.Add(N(c[1]), "стенд"); break;
+                case "skip": if (Sim.Tutorial.Step == TutorialStep.Intro) Sim.Tutorial.CompleteIntro(); Sim.Tutorial.Skip(); break;
+                case "tutorial": Expect(Sim.Tutorial.Step.ToString() == c[1], "шаг обучения " + Sim.Tutorial.Step + ", ожидался " + c[1]); break;
+                case "shop":
+                    while (Sim.Building.ShopLevel < (int)N(c[1])) { Sim.Wallet.AddCoins(Sim.Building.NextShopLevel.cost); Sim.Building.UpgradeShop(); }
+                    break;
+                case "shelves":
+                    foreach (ShelfState s in Sim.Building.Shelves) if (!s.Built) { Sim.Wallet.AddCoins(Sim.Building.SlotOf(s).cost); Sim.Building.BuyShelf(s); }
+                    break;
+                case "assign": Sim.Building.AssignProduct(Sim.Building.Shelves[(int)N(c[1])], Sim.Inventory.Get(c[2])); break;
+                case "stock": foreach (ProductStock p in Sim.Inventory.Products) if (Sim.Inventory.IsUnlocked(p)) Sim.Inventory.Put(p, (int)N(c[1])); break;
+                case "left": foreach (ProductStock p in Sim.Inventory.Products) if (Sim.Inventory.IsUnlocked(p)) p.Stored = (int)N(c[1]); break;
+                case "fill": foreach (ShelfState s in Sim.Building.Shelves) if (s.Built) Sim.Building.Restock(s); break;
+                case "shelfup": { ShelfState s = Sim.Building.Shelves[(int)N(c[1])]; for (int i = 0; i < (int)N(c[2]); i++) { Sim.Wallet.AddCoins(Sim.Building.QuoteShelf(s, BuyMode.One).Cost); Sim.Building.UpgradeShelf(s, BuyMode.One); } break; }
+                case "upgrade":
+                    {
+                        UpgradeDefinition d = Sim.Database.Upgrade(c[1]); int target = Math.Min(d.maxLevel, (int)N(c[2]));
+                        for (int guard = 0; Sim.Upgrades.Level(c[1]) < target && guard < 500; guard++) { Sim.Wallet.AddCoins(Sim.Upgrades.Quote(d, BuyMode.One).Cost); Sim.Upgrades.TryPurchase(d, BuyMode.One); }
+                        break;
+                    }
+                case "hire": { EmployeeState e = Sim.Employees.All[0]; Sim.Wallet.AddCoins(e.Def.hireCost); Sim.Employees.Hire(e); break; }
+                case "spawn": Sim.Customers.Spawn(Sim.Database.Customer(c[1]), false); break;
+                case "turbo": for (int i = 0; i < 400 && !Sim.Combo.TurboActive; i++) Sim.Combo.RegisterAction(); break;
+                case "lang": Game.SetLanguage(c[1]); break;
+                case "setting": Setting(c[1], c[2]); break;
+                case "ready": Expect(Game.Ready, "игра не загрузилась"); break;
+                case "calm": for (int i = 0; i < 12; i++) { Program.Step(0.5f); if (Game.Ui.ModalOpen) { Game.Ui.Back(); i = Math.Max(0, i - 3); } } break;
+                case "bare": foreach (UiLayer l in new[] { Game.Ui.WorldLayer, Game.Ui.HudLayer, Game.Ui.SheetLayer, Game.Ui.EffectLayer, Game.Ui.TopLayer }) Ui.Show(l.Canvas, c[1] != "on"); break;
+                case "parts": Parts((int)N(c[1])); break;
+                case "bot": Bot((float)N(c[1])); break;
+                case "state": Print(); break;
+                case "save": Expect(Game.SaveNow(), "сохранение не удалось"); break;
+                case "say": Game.World.Byte.Say(string.Join(' ', c.Skip(1)), ByteMood.Joy, 3f, 2); break;
+                case "mood": Game.World.Byte.Feel((ByteMood)Enum.Parse(typeof(ByteMood), c[1]), 3f); break;
+                case "cam": Game.Camera.Jump(new UnityEngine.Vector2((float)N(c[1]), (float)N(c[2])), (float)N(c[3])); break;
+                case "coinsover": Expect(Sim.Wallet.Coins >= N(c[1]), "монет " + Sim.Wallet.Coins + ", ожидалось не меньше " + c[1]); break;
+                case "served": Expect(Sim.Stats.CustomersServed >= N(c[1]), "обслужено " + Sim.Stats.CustomersServed + ", ожидалось не меньше " + c[1]); break;
+                case "shopis": Expect(Sim.Building.ShopLevel == (int)N(c[1]), "уровень магазина " + Sim.Building.ShopLevel + ", ожидался " + c[1]); break;
+                default: throw new Exception("неизвестная команда " + c[0]);
+            }
+        }
+
+        private static void Expect(bool ok, string message) { if (!ok) Program.Fail(message); }
+
+        private static void Setting(string name, string value)
+        {
+            GameSettings s = Game.Settings;
+            bool on = value == "on";
+            switch (name)
+            {
+                case "shadows": s.Shadows = on; break;
+                case "particles": s.Particles = on; break;
+                case "reduced": s.ReducedEffects = on; break;
+                case "quality": s.Quality = (GraphicsQuality)Enum.Parse(typeof(GraphicsQuality), value); break;
+                case "scale": s.UiScale = (float)N(value); break;
+                case "hints": s.ByteHints = on; break;
+                default: throw new Exception("неизвестная настройка " + name);
+            }
+            s.Apply();
+        }
+
+        /// <summary>Сколько памяти и времени уходит на каждую часть кадра.</summary>
+        private static void Parts(int frames)
+        {
+            const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            object director = typeof(GameManager).GetField("_director", Any).GetValue(Game), feedback = typeof(GameManager).GetField("_feedback", Any).GetValue(Game);
+            var dirTick = (Action<float>)Delegate.CreateDelegate(typeof(Action<float>), director, "Tick");
+            var fbTick = (Action<float>)Delegate.CreateDelegate(typeof(Action<float>), feedback, "Tick");
+            const float Dt = 1f / 30f;
+            ShopView w = Game.World;
+            var marks = (GroundMarks)typeof(ShopView).GetField("_marks", Any).GetValue(w); var fx = (FxSystem)typeof(ShopView).GetField("_fx", Any).GetValue(w);
+            var door = (Action<float>)Delegate.CreateDelegate(typeof(Action<float>), w, "TickDoor"); var sign = (Action<float>)Delegate.CreateDelegate(typeof(Action<float>), w, "TickSign");
+            var light = (Action<float, UnityEngine.Transform>)Delegate.CreateDelegate(typeof(Action<float, UnityEngine.Transform>), w, "TickLight");
+            var parts = new (string name, Action run)[]
+            {
+                ("Sim", () => Sim.Tick(Dt)), ("Director", () => dirTick(Dt)), ("Tween", () => Tween.Tick(Dt)), ("Camera", () => Game.Camera.Tick(Dt)),
+                ("Покупатели", () => { marks.Begin(); foreach (CustomerView v in w.Customers) v.Tick(Dt, marks); }), ("Октавия", () => w.Cashier.Tick(Dt, marks)), ("Байт", () => w.Byte.Tick(Dt, marks)), ("Монеты", () => w.Coins.Tick(Dt, marks)),
+                ("Полки", () => { foreach (ShelfController c in w.Shelves) c.Tick(Dt); }), ("Касса", () => w.Checkout.Tick(Dt)), ("Склад", () => w.Storage.Tick(Dt)), ("Улица", () => w.Street.Tick(Dt)), ("Полёты", () => w.Flights.Tick(Dt)),
+                ("Дверь", () => door(Dt)), ("Вывеска", () => sign(Dt)), ("Свет", () => light(Dt, Game.Camera.Transform)), ("Метки", () => marks.End()), ("Частицы", () => fx.Tick(Dt, Game.Camera.Transform)), ("Feedback", () => fbTick(Dt)), ("Ui.Pad", () => Game.Ui.Pad.Tick(Dt)), ("Ui.Badges", () => Game.Ui.Badges.Tick(Dt)), ("Ui.Floats", () => Game.Ui.Floats.Tick(Dt)), ("Ui.Bubble", () => Game.Ui.Bubble.Tick(Dt)), ("Ui.Hud", () => Game.Ui.Hud.Tick(Dt)), ("Ui.Tutorial", () => Game.Ui.Tutorial.Tick(Dt)), ("Ui.Toasts", () => Game.Ui.Toasts.Tick(Dt)), ("Ui.Flight", () => Game.Ui.Flight.Tick(Dt)), ("Движок и холсты", () => UnityEngine.PreviewEngine.Frame(Dt)),
+            };
+            var bytes = new long[parts.Length]; var ticks = new long[parts.Length];
+            Game.enabled = false;
+            for (int f = 0; f < frames; f++)
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    long b = GC.GetAllocatedBytesForCurrentThread(), t = System.Diagnostics.Stopwatch.GetTimestamp();
+                    parts[i].run();
+                    ticks[i] += System.Diagnostics.Stopwatch.GetTimestamp() - t; bytes[i] += GC.GetAllocatedBytesForCurrentThread() - b;
+                }
+            Game.enabled = true;
+            for (int i = 0; i < parts.Length; i++) Console.WriteLine($"  {parts[i].name,-16} {bytes[i] / frames,7} байт/кадр {ticks[i] * 1000d / System.Diagnostics.Stopwatch.Frequency / frames,8:0.000} мс");
+        }
+
+        /// <summary>Играет сам, как живой человек: пробивает товар, пополняет полки, заказывает, улучшает и расширяет магазин.</summary>
+        private static void Bot(float seconds)
+        {
+            float until = UnityEngine.Time.time + seconds, think = 0f;
+            while (UnityEngine.Time.time < until)
+            {
+                if (Game.Ui.ModalOpen) { Program.Step(0.6f); Game.Ui.Back(); Program.Step(0.4f); continue; }
+                if (Sim.Tutorial.Step == TutorialStep.UpgradeShelf && Program.Visible("Shelf0/Upgrade")) Program.Click("Shelf0/Upgrade");
+                if (Sim.Tutorial.Step == TutorialStep.Finished)
+                    foreach (ShelfState s in Sim.Building.Shelves)
+                        if (!s.Built && Sim.Building.BuyShelf(s) == BuyResult.Ok) { ProductStock spare = Sim.Inventory.Products.LastOrDefault(p => Sim.Inventory.IsUnlocked(p) && Sim.Building.Shelves.All(x => x.Product != p)); if (spare != null && s.Product != spare) Sim.Building.AssignProduct(s, spare); }
+                if (Sim.Tutorial.Step == TutorialStep.HireCashier && Sim.Wallet.CanAfford(Sim.Employees.All[0].Def.hireCost)) { Program.Click("TabStaff"); Program.Step(0.8f); if (Program.Visible("Employee/Buy")) Program.Click("Employee/Buy"); Program.Step(0.5f); Game.Ui.CloseSheet(); }
+                if (Sim.Checkout.Queue.Count > 0 && Program.Visible("Scan")) for (int i = 0; i < 4; i++) Program.Click("Scan");
+                else Program.Step(0.3f);
+                if ((think -= 0.5f) > 0f) continue;
+                think = 2f;
+                for (int i = 0; i < Sim.Building.Shelves.Count; i++)
+                    if (Program.Visible("Shelf" + i + "/Action")) { Program.Click("Shelf" + i + "/Action"); if (Game.Ui.Opened != SheetKind.None) Game.Ui.CloseSheet(); }
+                foreach (ShelfState s in Sim.Building.Shelves)
+                    if (s.Built && s.Product != null && s.Product.Stored < 15 && Sim.Inventory.IncomingOf(s.Product) == 0) Sim.Inventory.TryOrder(s.Product, 10);
+                foreach (EmployeeState e in Sim.Employees.All) if (!e.Hired) Sim.Employees.Hire(e); else if (Sim.Wallet.CanAfford(Sim.Employees.Quote(e, BuyMode.One).Cost * 8d)) Sim.Employees.Upgrade(e, BuyMode.One);
+                Sim.Building.UpgradeShop();
+                foreach (ShelfState s in Sim.Building.Shelves) if (s.Built && Sim.Wallet.CanAfford(Sim.Building.QuoteShelf(s, BuyMode.One).Cost * 3d)) Sim.Building.UpgradeShelf(s, BuyMode.One);
+                foreach (UpgradeDefinition u in Sim.Database.upgrades) if (Sim.Upgrades.IsUnlocked(u) && Sim.Wallet.CanAfford(Sim.Upgrades.Quote(u, BuyMode.One).Cost * 6d)) Sim.Upgrades.TryPurchase(u, BuyMode.One);
+            }
+        }
+
+        private static void Print()
+        {
+            Console.WriteLine($"  монет {NumberFormatter.Short(Sim.Wallet.Coins)}, кристаллов {Sim.Wallet.Crystals}, профиль {Sim.Experience.Level}, магазин {Sim.Building.ShopLevel}, прибыль/с {NumberFormatter.PerSecond(Sim.Economy.ProfitPerSecond)}, покупателей {Sim.Customers.Active.Count}, очередь {Sim.Checkout.Queue.Count}, обслужено {Sim.Stats.CustomersServed}, ушло {Sim.Stats.CustomersLost}, обучение {Sim.Tutorial.Step}");
+            Console.WriteLine("  полки: " + string.Join("; ", Sim.Building.Shelves.Select(s => s.Built ? $"{s.Product.Def.id} {s.Stock}/{s.Capacity} ур.{s.Level}" : "нет")) + " | склад: " + string.Join(", ", Sim.Inventory.Products.Where(p => Sim.Inventory.IsUnlocked(p)).Select(p => p.Def.id + " " + p.Stored)));
+        }
+    }
+}

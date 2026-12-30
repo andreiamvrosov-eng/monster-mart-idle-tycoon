@@ -1,0 +1,320 @@
+# MONSTER MART — čeština.
+# Formát: klíč = text. {0}, {1} doplní hra. \n začíná nový řádek.
+
+# Záložky a hlavní obrazovka
+ui.tab.goods = Zboží
+ui.tab.upgrades = Vylepšení
+ui.tab.staff = Personál
+ui.tab.build = Stavba
+ui.scan = NAMARKOVAT
+ui.combo = série {0}
+ui.combo_step = KOMBO {0}!
+ui.turbo_on = TURBO {0} s
+ui.per_second = /s
+ui.goal = Obchod, úroveň {0}
+ui.goal_ready = Rozšířit na úroveň {0}!
+ui.level = Úroveň {0}
+ui.level_short = Úr. {0}
+ui.level_up = Úroveň {0}!
+ui.tip = spropitné +{0}$
+ui.skip = Přeskočit
+ui.photo_hint = Klepni na obrazovku a vrátíš se
+
+# Společné
+ui.cancel = Zrušit
+ui.great = Paráda!
+ui.max = MAX
+ui.locked = Zatím nedostupné
+ui.need_coins = Nemáš dost mincí
+ui.need_shop = Je potřeba obchod úrovně {0}
+ui.no_space = Sklad je plný
+ui.nobody = U pokladny zatím nikdo není
+ui.unlock_at_shop = Odemkne se na úrovni obchodu {0}
+ui.plus_levels = +{0} úr.
+ui.new_look = nový vzhled: {0}
+ui.new_look_now = Nový vzhled!
+ui.value.units = {0} ks
+ui.value.seconds = {0} s
+ui.value.per_second = {0} ks/s
+
+# Zboží
+ui.goods.title = Zboží a sklad
+ui.goods.storage = Sklad: {0} / {1}
+ui.goods.storage_way = Sklad: {0} / {1}, na cestě {2}
+ui.goods.stored = {0} ve skladu
+ui.goods.on_shelf = v regálech {0}/{1}
+ui.goods.no_shelf = není v regálech
+ui.goods.on_way = na cestě {0} ks — {1}
+ui.goods.order = Objednat {0} ks
+ui.demand.best = Obrovská poptávka
+ui.demand.high = Vysoká poptávka
+ui.demand.normal = Běžná poptávka
+ui.demand.low = Poptávka klesá
+ui.demand.none = Skoro nikdo nekupuje
+
+# Vylepšení
+ui.upgrades.title = Vylepšení
+ui.shelf_of = Regál: {0}
+ui.effect.price = Cena zboží
+
+# Regál
+ui.shelf.title = Regál
+ui.shelf.fill = Doplnit
+ui.shelf.is_full = Regál je už plný
+ui.shelf.no_stock = Tohle zboží ve skladu není
+ui.shelf.choose = Co prodávat v tomto regálu
+
+# Personál
+ui.staff.title = Tým a hosté
+ui.staff.hire = Najmout
+ui.staff.hired = Je v týmu! Pokladna teď pracuje sama.
+ui.staff.speed = Rychlost práce
+ui.staff.guests = Známí zákazníci
+ui.role.cashier = Pokladní
+ui.guest_at_shop = Přijde, až obchod dosáhne úrovně {0}
+ui.guest_soon = Brzy se zastaví
+ui.visits.one = {0} návštěva
+ui.visits.few = {0} návštěvy
+ui.visits.many = {0} návštěv
+
+# Stavba
+ui.build.title = Stavba
+ui.build.now = Teď: úroveň {0} — {1}
+ui.build.next = Úroveň {0} — {1}
+ui.build.opens = Odemkne se:
+ui.build.expand = Rozšířit
+ui.build.full = Celá čtvrť ti závidí!\nDalší patra přijdou v příštích aktualizacích.
+ui.build.shelves = Místa pro regály
+ui.build.shelf = Regál {0}
+ui.build.sells = Prodává: {0}
+ui.build.free_place = Volné místo — můžeš stavět
+
+# Oslavy
+ui.rank_title = Nová hodnost!
+ui.rank_text = Úroveň {0}. Mluví o tobě celá čtvrť!
+ui.shop_title = Obchod roste!
+ui.shop_text = Úroveň obchodu {0}. Nově k dispozici:
+ui.gift_title = Dárek
+ui.gift_name = Otevřeno!
+ui.gift_text = To hlavní už umíš. Tady máš krystaly pro štěstí!
+ui.new_guest = Nový host
+ui.new_place = Nové místo
+ui.new_upgrades = Vylepšení
+ui.new_guest_toast = Nový host: {0}!
+
+# Profil
+ui.profile.title = Profil
+ui.profile.next_rank = Další hodnost: {0}, od úrovně {1}
+ui.profile.top_rank = Výš už jsou jen hvězdy!
+ui.stat.time = Doba hraní
+ui.stat.served = Obsloužení hosté
+ui.stat.sold = Prodané zboží
+ui.stat.earned = Vydělané mince
+ui.stat.receipt = Největší účtenka
+ui.stat.combo = Nejlepší série
+ui.stat.turbo = Spuštění TURBO
+ui.stat.lost = Odešli bez nákupu
+
+# Nastavení
+ui.set.title = Nastavení
+ui.set.audio = Zvuk
+ui.set.master = Celková hlasitost
+ui.set.sound = Zvuky
+ui.set.music = Hudba
+ui.set.vibration = Vibrace
+ui.set.graphics = Grafika
+ui.set.quality = Kvalita
+ui.set.quality.low = Nízká
+ui.set.quality.medium = Střední
+ui.set.quality.high = Vysoká
+ui.set.fps = Snímků za sekundu
+ui.set.shadows = Stíny
+ui.set.particles = Částice
+ui.set.reduced = Méně efektů
+ui.set.shake = Otřesy kamery
+ui.set.game = Hra
+ui.set.language = Jazyk
+ui.set.size = Velikost tlačítek
+ui.set.size.small = Malá
+ui.set.size.normal = Běžná
+ui.set.size.large = Velká
+ui.set.hints = Poznámky Byta
+ui.set.data = Postup
+ui.set.save = Uložit
+ui.set.saved = Uloženo před {0}
+ui.set.saved_now = Vše je uloženo
+ui.set.not_saved = Zatím neuloženo
+ui.set.reset = Smazat
+ui.set.reset_note = Začít hru znovu
+ui.set.about = O hře
+ui.set.version = Verze {0}
+ui.set.about_text = NOVA Games. Small Studio. Big Worlds.\nHra funguje bez internetu a nesbírá osobní údaje.
+ui.set.privacy = Ochrana údajů
+ui.set.open = Otevřít
+
+# Smazání a konec
+ui.reset.title = Smazat postup?
+ui.reset.text = Přijdeš o všechno: úroveň {0}, mince ({1}), krystaly ({2}), regály, vylepšení i personál. Nejde to vrátit.
+ui.reset.continue = Pokračovat
+ui.reset.title2 = Opravdu?
+ui.reset.text2 = Poslední krok. Z obchodu bude zase opuštěná garáž a uložená hra i její záloha se navždy smažou.
+ui.reset.yes = Smazat vše
+ui.quit.title = Už odcházíš?
+ui.quit.text = Postup se uloží. Byte na obchod dohlédne.
+ui.quit.yes = Odejít
+
+# Ukládání
+ui.save.restored = Postup obnoven
+ui.save.restored_text = Hlavní soubor byl poškozený, hra použila zálohu.
+ui.save.corrupted = Uložená hra je poškozená
+ui.save.corrupted_text = Začala nová hra. Staré soubory zůstaly ve složce hry.
+
+# Výuka
+tutorial.step = KROK {0} Z {1}
+tutorial.stock = Klepni na prázdný regál a vylož želé mozečky
+tutorial.serve = Klepej na velké zelené tlačítko a markuj zboží
+tutorial.upgrade = Klepni na zlatou šipku a starý regál bude jako nový
+tutorial.combo = Klepej rychle: 5 klepnutí po sobě je kombo!
+tutorial.hire = Otevři Personál a najmi pokladní Oktávii
+tutorial.earn = Vydělej {0} mincí a najmi pokladní
+
+# Byte: výuka
+byte.intro = Šéfe, myslím, že máme otevřeno!
+byte.tutorial.stock = Rychle! Náš první zákazník!
+byte.tutorial.serve = Už to nese! Pokladno, připrav se!
+byte.tutorial.upgrade = První peníze! Pojď vyměnit ten starý regál!
+byte.tutorial.combo = Koukej, celý dav! Klepej rychleji!
+byte.tutorial.hire = Bolí mě ruce. Teda tebe. Potřebujeme pokladní!
+byte.tutorial.done = Hotovo, šéfe! Teď je to opravdový obchod!
+byte.remind.shelf = Šéfe, regál je prázdný! Klepni na něj.
+byte.remind.checkout = Zákazník čeká! Klepni na zelené tlačítko.
+byte.remind.upgrade = Ta zlatá šipka. Přímo nad regálem!
+byte.remind.staff = Mrkni do Personálu, šéfe!
+
+# Byte: události
+byte.hello = Dobrý večer, šéfe! Máme otevřeno!
+byte.back = Hlídal jsem obchod, když jsi tu nebyl.
+byte.woke = Co? Kdo? Já nespal! Zkoušel jsem polštář.
+byte.shelf_empty = {0}: regál je prázdný! Ve skladu ještě něco je.
+byte.no_goods = Šéfe, došlo nám zboží: {0}! Je čas objednat.
+byte.can_expand = Myslím, že potřebujeme větší obchod!
+byte.queue = Páni, to je fronta! Pomoz u pokladny!
+byte.rich_customer = Tenhle zákazník má víc peněz než my!
+byte.turbo = TURBO! Snad to ta pokladna vydrží!
+byte.level_up = Šéfe, bohatneme!
+byte.expanded = Zdi se rozestoupily! Skoro bez kouzel.
+byte.new_shelf = Nový regál! Voní úspěchem. A barvou.
+byte.hired = Osm chapadel a ani jedna přestávka!
+byte.emergency = Došly mince? Našel jsem záložní krabici. Neptej se kde.
+byte.angry = Někdo odešel naštvaný… Přidáme, šéfe!
+
+# Byte: povídání
+byte.poke.1 = Chi chi! To lechtá!
+byte.poke.2 = Všechno vidím, šéfe…
+byte.poke.3 = Ještě jednou a začnu za to brát mince!
+byte.poke.4 = Na nic jsem nesahal. Skoro.
+byte.poke.5 = Baterky mám v pořádku. Díky za optání!
+byte.poke.6 = Opatrně, jsem tu nejdražší vybavení!
+byte.idle.1 = Podrž tlačítko pokladny a bude markovat pořád.
+byte.idle.2 = Snížíš cenu — přijde víc zájemců. Zvýšíš — vyděláš na každém.
+byte.idle.3 = Myslím, že někdo snědl výlohu. Žertuju. Asi.
+byte.idle.4 = Spokojení hosté nechávají spropitné. Nenech je čekat!
+byte.idle.5 = Sliz zase nechal lepkavou minci. Je tvoje, když ji stihneš!
+byte.idle.6 = Sto klepnutí a naskočí TURBO. Počítal jsem to!
+byte.idle.7 = V noci je obchod nejhezčí. Proto je u nás pořád noc.
+byte.idle.8 = Kameru posuneš prstem, přiblížíš dvěma. Detaily miluju!
+
+# Zboží
+product.jelly_brains.name = Želé mozečky
+product.jelly_brains.desc = Višňové želé ve tvaru mozku. Myslí jen na to, až ho sníš.
+product.space_soda.name = Vesmírná limonáda
+product.space_soda.desc = Bublinky z oběžné dráhy. Pít jen s helmou.
+product.ghost_ice_cream.name = Přízračná zmrzlina
+product.ghost_ice_cream.desc = Občas zmizí dřív, než ji olízneš.
+product.moon_cookies.name = Měsíční sušenky
+product.moon_cookies.desc = S pravými krátery a hvězdnou drobenkou.
+product.batteries.name = Baterky
+product.batteries.desc = Pro roboty je to dezert.
+
+# Zákazníci
+customer.zombie.name = Zombík
+customer.zombie.desc = Chodí pomalu, jí hodně, usmívá se od ucha k uchu.
+customer.zombie.ability = Oblíbeného zboží bere dvakrát víc
+customer.skeleton.name = Kostlivec
+customer.skeleton.desc = Pořád spěchá: na čekání nemá žaludek.
+customer.skeleton.ability = Za rychlou obsluhu dává štědré spropitné
+customer.slime.name = Sliz
+customer.slime.desc = Měkká povaha. A všechno ostatní taky.
+customer.slime.ability = Trousí na zem lepkavé mince — sbírej je!
+customer.little_ghost.name = Malý duch
+customer.little_ghost.desc = Když řekneš „baf“, lekne se sám.
+customer.little_ghost.ability = Občas daruje krystal
+customer.robot.name = Robot
+customer.robot.desc = Přišel pro baterky. A pro přátelství.
+customer.robot.ability = Pomáhá markovat své zboží
+
+# Personál
+employee.octavia.name = Oktávie
+employee.octavia.desc = Osm chapadel, nula chyb. Markuje sama, zatímco ty buduješ impérium.
+
+# Vybavení
+upgrade.checkout.name = Pokladna
+upgrade.checkout.desc = Pokladní pracuje rychleji
+upgrade.tap_power.name = Síla klepnutí
+upgrade.tap_power.desc = Jedno klepnutí namarkuje víc
+upgrade.signboard.name = Vývěsní štít
+upgrade.signboard.desc = Přiláká víc hostů
+upgrade.lighting.name = Osvětlení
+upgrade.lighting.desc = Hosté trpělivěji čekají
+upgrade.storage.name = Sklad
+upgrade.storage.desc = Vejde se víc zboží
+upgrade.delivery.name = Doručovací drony
+upgrade.delivery.desc = Objednávky dorazí rychleji
+upgrade.baskets.name = Větší košíky
+upgrade.baskets.desc = Šance, že vezmou ještě jeden kus
+upgrade.combo.name = Síla komba
+upgrade.combo.desc = Série vydělají víc mincí
+upgrade.turbo.name = Náboj TURBO
+upgrade.turbo.desc = TURBO trvá déle
+
+# Etapy obchodu
+shop.stage.garage = Opuštěná garáž
+shop.stage.small_store = Malý krámek
+shop.stage.night_kiosk = Noční stánek
+
+# Hodnosti
+rank.novice = Nováček
+rank.seller = Prodavač
+rank.entrepreneur = Podnikatel
+rank.manager = Manažer
+rank.businessman = Byznysmen
+rank.millionaire = Milionář
+rank.magnate = Magnát
+rank.billionaire = Miliardář
+rank.trade_emperor = Císař obchodu
+rank.space_magnate = Vesmírný magnát
+rank.legend = Legenda
+rank.galaxy_lord = Pán galaxie
+rank.nova_god = Bůh NOVA
+
+# Zásady ochrany osobních údajů. Ze stejných řádků vzniká i stránka pro Google Play: Tools/Store/privacy.py
+privacy.title = Zásady ochrany osobních údajů
+privacy.date = Platí od 30. prosince 2026
+privacy.1.head = Stručně
+privacy.1.text = Monster Mart: Idle Tycoon je hra studia NOVA Games. Neshromažďuje, nesdílí ani neprodává osobní údaje. Registrace není potřeba.
+privacy.2.head = Co zůstává v telefonu
+privacy.2.text = Herní postup a nastavení. Jsou uložené jen v tomto telefonu, studio je nedostává.
+privacy.3.head = Internet a oprávnění
+privacy.3.text = Hra funguje bez internetu a nežádá o žádná oprávnění. Nejsou v ní reklamy, nákupy ani sběr statistik.
+privacy.4.head = Záloha
+privacy.4.text = Pokud máte v telefonu zapnuté zálohování Androidu, systém může uložit kopii postupu do vašeho účtu Google. Zapnout nebo vypnout to můžete v nastavení telefonu.
+privacy.5.head = Google Play
+privacy.5.text = Hru instaluje Google Play. Google může zpracovávat údaje podle vlastních pravidel, například hlášení o pádech, pokud jste jejich odesílání povolili.
+privacy.6.head = Jak údaje smazat
+privacy.6.text = V nastavení hry klepněte na Smazat, nebo hru odinstalujte. Postup z telefonu hned zmizí. Hra nemá žádné servery, takže tam není co mazat. Zálohu Androidu můžete smazat ve svém účtu Google.
+privacy.7.head = Děti
+privacy.7.text = Hra neshromažďuje údaje od nikoho, ani od dětí.
+privacy.8.head = Změny
+privacy.8.text = Pokud ve hře přibudou nákupy, reklamy nebo online funkce, nejdřív upravíme tento text a datum nahoře.
+privacy.9.head = Dotazy
+privacy.9.text = Napište nám. E-mail najdete na stránce hry v Google Play, v kontaktech na vývojáře.

@@ -1,0 +1,6 @@
+# Запуск с испорченным основным сохранением: игра должна взять копию.
+run 2.4
+ready
+state
+tutorial Finished
+shot b1_recovered

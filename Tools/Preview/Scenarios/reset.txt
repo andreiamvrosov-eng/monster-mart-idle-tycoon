@@ -1,0 +1,19 @@
+# Сброс прогресса: два подтверждения, затем новая игра с нуля.
+run 2.4
+ready
+state
+click Settings
+run 0.6
+drag 0.5 0.75 0.5 0.15 0.3
+run 1
+click Reset
+run 5
+click Yes
+run 6
+shot r1_ready
+click Yes
+run 1
+shot r2_after
+run 8
+state
+shot r3_newgame

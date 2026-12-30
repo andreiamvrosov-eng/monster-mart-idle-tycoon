@@ -1,0 +1,60 @@
+# Все панели и окна в магазине среднего уровня.
+run 2.2
+skip
+run 1
+coins 5000
+shop 3
+shelves
+stock 60
+assign 1 space_soda
+fill
+hire
+run 4
+shot p00_shop
+calm
+shot p00_home
+click TabGoods
+run 0.8
+shot p01_goods
+click TabUpgrades
+run 0.8
+shot p02_upgrades
+click TabStaff
+run 0.8
+shot p03_staff
+click TabBuild
+run 0.8
+shot p04_build
+back
+run 0.8
+click Settings
+run 0.8
+shot p05_settings
+click Close
+run 0.6
+click Profile
+run 0.8
+shot p06_profile
+back
+run 0.6
+fill
+world 4.1 0.8 6.4
+run 0.8
+shot p07_shelf
+click Close
+run 0.6
+click Settings
+run 0.8
+drag 0.5 0.75 0.5 0.2 0.4
+run 0.8
+shot p09_settings_end
+click Reset
+run 0.8
+shot p10_reset
+click No
+run 0.6
+back
+run 0.6
+click Photo
+run 0.6
+shot p08_photo

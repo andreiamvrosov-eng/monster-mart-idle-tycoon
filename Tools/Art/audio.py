@@ -1,0 +1,482 @@
+"""Звуки и музыка Monster Mart: всё синтезируется здесь, без сторонних записей.
+Результат: Resources/Audio/*.wav (эффекты) и *.ogg (музыка и фон улицы). Запуск: python3 audio.py [имя ...]"""
+import os
+import sys
+import numpy as np
+import soundfile as sf
+from scipy.signal import butter, sosfilt, fftconvolve
+
+OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../UnityProject/Assets/MonsterMart/Resources/Audio'))
+SR = 44100
+PI2 = 2 * np.pi
+rng = np.random.default_rng(7)
+
+
+def t_(d):
+    return np.arange(int(d * SR)) / SR
+
+
+def note(n):
+    """Нота MIDI → Гц."""
+    return 440 * 2 ** ((n - 69) / 12)
+
+
+def phase(f, n):
+    return np.cumsum(np.broadcast_to(np.asarray(f, float), (n,))) / SR
+
+
+def sine(f, d):
+    n = int(d * SR)
+    return np.sin(PI2 * phase(f, n))
+
+
+def tri(f, d):
+    p = phase(f, int(d * SR)) % 1
+    return 4 * np.abs(p - .5) - 1
+
+
+def additive(f, d, partials):
+    """Сумма гармоник [(кратность, громкость, затухание)]."""
+    t = t_(d)
+    f = np.asarray(f, float)
+    y = np.zeros(len(t))
+    for k, a, dec in partials:
+        fr = f * k
+        if np.max(fr) > SR * .45:
+            continue
+        y += a * np.sin(PI2 * phase(fr, len(t))) * np.exp(-t * dec)
+    return y
+
+
+def saw(f, d, bright=18):
+    return additive(f, d, [(k, 1 / k, 0) for k in range(1, bright)]) * .6
+
+
+def noise(d):
+    return rng.standard_normal(int(d * SR))
+
+
+def filt(x, lo=None, hi=None, order=2):
+    if lo and hi:
+        s = butter(order, [lo, hi], 'band', fs=SR, output='sos')
+    elif lo:
+        s = butter(order, lo, 'high', fs=SR, output='sos')
+    else:
+        s = butter(order, hi, 'low', fs=SR, output='sos')
+    return sosfilt(s, x)
+
+
+def adsr(d, a=.004, dec=.0, s=1., r=.05):
+    n = int(d * SR)
+    e = np.ones(n) * s
+    na, nd, nr = int(a * SR), int(dec * SR), min(int(r * SR), n)
+    if na:
+        e[:na] = np.linspace(0, 1, na)[:n]
+    if nd:
+        e[na:na + nd] = np.linspace(1, s, nd)[:max(0, n - na)]
+    e[n - nr:] *= np.linspace(1, 0, nr) ** 1.5
+    return e
+
+
+def decay(d, k, a=.003):
+    t = t_(d)
+    return np.minimum(t / a, 1) * np.exp(-t * k) * np.minimum((d - t) / .01, 1)
+
+
+def mix(*parts):
+    """Складывает [(сигнал, время начала, громкость)]."""
+    n = max(int(s * SR) + len(x) for x, s, _ in parts)
+    y = np.zeros(n)
+    for x, s, g in parts:
+        i = int(s * SR)
+        y[i:i + len(x)] += x * g
+    return y
+
+
+def room(x, size=.5, wet=.2, tone=5200):
+    """Небольшое помещение: свёртка с затухающим шумом."""
+    n = int(size * SR)
+    ir = filt(noise(size), 220, tone) * np.exp(-np.arange(n) / SR * (6.5 / size))
+    ir /= np.sqrt((ir ** 2).sum())
+    w = fftconvolve(x, ir)
+    y = np.zeros(len(w))
+    y[:len(x)] = x
+    return y * (1 - wet * .4) + w * wet
+
+
+def soft(x, drive=1.2):
+    return np.tanh(x * drive) / np.tanh(drive)
+
+
+def save(name, x, peak=.8, trim=True):
+    x = np.asarray(x, float)
+    x = x - x.mean(0)
+    if trim:
+        e = np.abs(x) if x.ndim == 1 else np.abs(x).max(1)
+        k = np.nonzero(e > e.max() * .0015)[0]
+        x = x[:k[-1] + 1]
+        f = min(len(x), int(.006 * SR))
+        x[-f:] = (x[-f:].T * np.linspace(1, 0, f)).T
+    x = x / np.abs(x).max() * peak
+    sf.write(os.path.join(OUT, name + '.wav'), x, SR, subtype='PCM_16')
+
+
+def save_ogg(name, x):
+    """Пишет по частям: кодировщик Vorbis падает на очень длинном блоке."""
+    with sf.SoundFile(os.path.join(OUT, name + '.ogg'), 'w', SR, 2, format='OGG', subtype='VORBIS') as f:
+        for i in range(0, len(x), 16384):
+            f.write(x[i:i + 16384])
+
+
+# ---------------------------------------------------------------- голоса инструментов
+
+def bell(f, d=1.2, bright=1.):
+    return additive(f, d, [(1, 1, 3.2), (2.0, .45 * bright, 5), (3.01, .26 * bright, 7), (4.7, .14 * bright, 10), (6.8, .07 * bright, 14)]) * decay(d, .0, .002)
+
+
+def marimba(f, d=.6):
+    return additive(f, d, [(1, 1, 6.5), (3.93, .32, 17), (9.2, .10, 34)]) * decay(d, .5, .002) + filt(noise(.02), 900, 4200)[:int(.02 * SR)].sum() * 0
+
+
+def pluck(f, d=.5, b=1.):
+    return additive(f, d, [(k, b ** (k - 1) / k, 4.5 + k * 2.6) for k in range(1, 9)]) * decay(d, 1.5, .002)
+
+
+# ---------------------------------------------------------------- эффекты
+
+def tap():
+    f = 520 * np.exp(-t_(.09) * 9) + 190
+    save('tap', mix((sine(f, .09) * decay(.09, 38), 0, 1), (filt(noise(.02), 1800, 7000) * decay(.02, 240), 0, .16)), .62)
+
+
+def scan():
+    x = additive(1318.5, .11, [(1, 1, 5), (2, .35, 8), (3, .18, 12)]) * adsr(.11, .002, .02, .85, .04)
+    save('scan', room(x, .18, .12), .5)
+
+
+def coin():
+    a = additive(note(88), .10, [(1, 1, 12), (2.01, .5, 18), (3.9, .28, 26)])
+    b = additive(note(95), .42, [(1, 1, 8), (2.01, .5, 13), (3.9, .26, 20), (5.4, .12, 30)])
+    save('coin', room(mix((a * decay(.10, 4, .001), 0, .8), (b * decay(.42, 2, .001), .055, 1)), .3, .12), .6)
+
+
+def register():
+    tick = filt(noise(.05), 1500, 9000) * decay(.05, 90, .0005)
+    clunk = sine(150 * np.exp(-t_(.12) * 12) + 70, .12) * decay(.12, 30)
+    ding = bell(note(91), .9, 1.1) + bell(note(98), .9) * .55
+    jing = mix(*[(additive(rng.uniform(4200, 7800), .16, [(1, 1, 22)]) * decay(.16, 8, .001), .05 + k * .021, .16) for k in range(7)])
+    save('register', room(mix((tick, 0, .5), (clunk, .01, .8), (ding, .07, .62), (jing, .09, .5), (tick, .10, .3)), .5, .14), .72)
+
+
+def crystal():
+    ns = [84, 88, 91, 95, 100]
+    save('crystal', room(mix(*[(bell(note(n), .9, 1.5), k * .055, 1 - k * .1) for k, n in enumerate(ns)]), .9, .30, 9000), .62)
+
+
+def upgrade():
+    t = t_(.42)
+    rise = saw(220 * 2 ** (t / .42 * 1.6), .42, 9) * np.linspace(.15, 1, len(t)) * decay(.42, 0, .02)
+    ch = mix(*[(pluck(note(n), .8, .8), k * .035, .7) for k, n in enumerate((72, 76, 79, 84))])
+    sh = mix(*[(bell(note(n), .7, 1.3), k * .05, .4) for k, n in enumerate((91, 96, 100))])
+    save('upgrade', room(mix((filt(rise, None, 2600), 0, .34), (ch, .30, .8), (sh, .36, .55), (sine(110 * np.exp(-t_(.2) * 5), .2) * decay(.2, 14), .30, .8)), .6, .2), .75)
+
+
+def levelup():
+    seq = [(72, 0, .16), (76, .12, .16), (79, .24, .16), (84, .36, .7), (76, .36, .7), (79, .36, .7)]
+    br = mix(*[(filt(saw(note(n), d + .1, 12), None, 3800) * adsr(d + .1, .012, .05, .8, .1), s, .4) for n, s, d in seq])
+    be = mix(*[(bell(note(n + 12), 1.1, 1.2), s, .4) for n, s, d in seq])
+    dr = mix(*[(filt(noise(.12), 300, 6000) * decay(.12, 34), s, .3) for s in (0, .12, .24, .36)], (sine(95 * np.exp(-t_(.3) * 6), .3) * decay(.3, 10), .36, 1))
+    save('levelup', room(mix((br, 0, .8), (be, 0, .7), (dr, 0, .7)), .9, .24), .78)
+
+
+def door():
+    save('door', room(mix((bell(note(88), 1.0, 1.3), 0, 1), (bell(note(84), 1.1, 1.3), .16, .9), (additive(5200, .3, [(1, .3, 14)]) * decay(.3, 6), .01, .4)), .7, .22), .42)
+
+
+def restock():
+    ps = []
+    for k in range(6):
+        f = 260 * 1.10 ** k
+        ps.append((sine(f * (1 + .6 * np.exp(-t_(.09) * 40)), .09) * decay(.09, 34), k * .055, .7))
+        ps.append((filt(noise(.05), 500, 3000) * decay(.05, 80), k * .055, .22))
+    save('restock', room(mix(*ps), .25, .1), .62)
+
+
+def error():
+    a = additive(196, .14, [(1, 1, 6), (2, .4, 9), (3, .3, 12)]) * adsr(.14, .004, .02, .8, .05)
+    b = additive(155.6, .22, [(1, 1, 6), (2, .4, 9), (3, .3, 12)]) * adsr(.22, .004, .02, .8, .1)
+    save('error', filt(mix((a, 0, .8), (b, .12, 1)), None, 2400), .5)
+
+
+def button():
+    save('button', mix((sine(880 * np.exp(-t_(.05) * 14) + 240, .05) * decay(.05, 60, .001), 0, .8), (filt(noise(.012), 2500, 9000) * decay(.012, 300, .0005), 0, .22)), .42)
+
+
+def whoosh(name, up):
+    t = t_(.24)
+    n = noise(.24)
+    y = np.zeros(len(t))
+    for k in range(12):
+        c = (420 * 2 ** (k / 11 * 2.6)) if up else (420 * 2 ** ((11 - k) / 11 * 2.6))
+        w = np.exp(-((t - .02 - k * .017) / .030) ** 2)
+        y += filt(n, c * .75, c * 1.35) * w
+    save(name, y, .30)
+
+
+def pop():
+    f = 300 + 900 * (t_(.075) / .075) ** 1.6
+    save('pop', sine(f, .075) * decay(.075, 26, .002), .5)
+
+
+def combo():
+    save('combo', room(mix((pluck(note(76), .4, .9), 0, 1), (bell(note(88), .5, 1.2), .0, .45), (pluck(note(83), .4, .9), .045, .7)), .35, .15), .58)
+
+
+def turbo_start():
+    t = t_(.75)
+    rise = saw(110 * 2 ** (t / .75 * 2.4), .75, 12) * (t / .75) ** 1.4
+    nz = filt(noise(.75), 900, 9000) * (t / .75) ** 2.2
+    boom = sine(120 * np.exp(-t_(.8) * 5) + 42, .8) * decay(.8, 5.5)
+    ch = mix(*[(filt(saw(note(n), 1.1, 14), None, 5200) * decay(1.1, 3.2, .004), 0, .30) for n in (57, 64, 69, 73, 76)])
+    sp = mix(*[(bell(note(n), .8, 1.4), k * .045, .34) for k, n in enumerate((93, 97, 100, 105))])
+    save('turbo_start', room(soft(mix((filt(rise, None, 4200), 0, .4), (nz, 0, .18), (boom, .74, 1), (ch, .74, .8), (sp, .78, .8))), .9, .22), .85)
+
+
+def turbo_end():
+    t = t_(.6)
+    x = saw(440 * 2 ** (-t / .6 * 2.2), .6, 9) * decay(.6, 3.2, .01)
+    save('turbo_end', room(filt(x, None, 2200), .4, .15), .45)
+
+
+def lamp():
+    b = lambda d: filt(np.sign(sine(100, d)) + noise(d) * .4, 300, 5200) * adsr(d, .002, 0, 1, .02)
+    cl = filt(noise(.03), 1200, 8000) * decay(.03, 160, .0005)
+    hum = (sine(100, 1.0) + sine(200, 1.0) * .5 + sine(300, 1.0) * .25) * decay(1.0, 3.2, .02)
+    save('lamp', room(mix((cl, 0, 1), (b(.05), .01, .35), (cl, .22, .7), (b(.035), .23, .3), (b(.03), .34, .25), (cl, .52, 1.1), (hum, .53, .32), (bell(note(84), .9, .6), .55, .22)), .6, .18), .6)
+
+
+def box():
+    rip = filt(noise(.16), 1400, 8000) * np.abs(np.sin(PI2 * 46 * t_(.16))) * decay(.16, 9, .004)
+    th = lambda f: mix((filt(noise(.09), 180, 1500) * decay(.09, 40), 0, .6), (sine(f * np.exp(-t_(.1) * 9), .1) * decay(.1, 26), 0, .9))
+    save('box', room(mix((th(150), 0, .9), (rip, .05, .45), (th(190), .20, .7), (sine(300 + 700 * (t_(.09) / .09), .09) * decay(.09, 22), .24, .35)), .3, .1), .62)
+
+
+def build():
+    def hit(f):
+        return mix((filt(noise(.05), 900, 6500) * decay(.05, 85, .0005), 0, .7), (additive(f, .16, [(1, 1, 22), (2.7, .5, 34), (5.1, .25, 50)]) * decay(.16, 5, .001), 0, .8))
+    ps = [(hit(310), 0, .8), (hit(350), .15, .85), (hit(400), .30, 1)]
+    sp = mix(*[(bell(note(n), .9, 1.3), k * .06, .5) for k, n in enumerate((79, 84, 88, 91))])
+    save('build', room(mix(*ps, (sp, .45, .8)), .6, .2), .74)
+
+
+def reward():
+    ns = [(76, 0), (79, .09), (83, .18), (88, .27), (91, .36), (95, .36)]
+    save('reward', room(mix(*[(marimba(note(n), .7), s, .9) for n, s in ns], *[(bell(note(n + 12), .8, 1.2), s + .01, .3) for n, s in ns]), .7, .22), .7)
+
+
+def star():
+    save('star', room(bell(note(96), .5, 1.2), .4, .18), .4)
+
+
+def step():
+    save('step', filt(noise(.05), 140, 900) * decay(.05, 70, .002), .3)
+
+
+def drone():
+    t = t_(1.5)
+    f = 92 + 10 * np.sin(PI2 * .8 * t)
+    x = sum(saw(f * k, 1.5, 10) for k in (1, 1.012, 1.5)) * np.sin(np.pi * t / 1.5) ** .8
+    save('drone', filt(x + filt(noise(1.5), 500, 2400) * .25 * np.sin(np.pi * t / 1.5), 120, 2600), .34)
+
+
+def angry():
+    t = t_(.42)
+    f = 118 - 30 * t / .42 + 9 * np.sin(PI2 * 21 * t)
+    save('angry', filt(saw(f, .42, 22), 180, 1300) * adsr(.42, .02, .05, .85, .14), .5)
+
+
+def vowel(f, d, formants, br=30):
+    x = saw(f, d, br)
+    return sum(filt(x, c * .86, c * 1.16) * g for c, g in formants)
+
+
+def voices():
+    t = t_(.34)
+    save('voice_zombie', room(vowel(104 + 22 * np.sin(np.pi * t / .34) - 16 * t, .34, ((430, 1), (900, .5), (2300, .14))) * adsr(.34, .05, 0, 1, .12), .3, .1), .5)
+    cl = lambda f: additive(f, .05, [(1, 1, 60), (2.4, .7, 80), (4.3, .4, 110)]) * decay(.05, 20, .0005)
+    save('voice_skeleton', room(mix(*[(cl(f), s, 1) for f, s in ((920, 0), (1180, .05), (860, .095), (1320, .15), (1020, .185))]), .3, .16), .44)
+    f = 190 + 260 * np.sin(np.pi * t_(.2) / .2) ** 2
+    save('voice_slime', mix((sine(f, .2) * decay(.2, 9, .008), 0, 1), (sine(f[:int(.12 * SR)] * 1.5 + 60, .12) * decay(.12, 18, .005), .10, .5)), .5)
+    t2 = t_(.6)
+    f = 520 + 210 * np.sin(np.pi * t2 / .6) + 14 * np.sin(PI2 * 6.5 * t2)
+    save('voice_little_ghost', room((sine(f, .6) + sine(f * 2, .6) * .15 + filt(noise(.6), 700, 2200) * .05) * np.sin(np.pi * t2 / .6) ** 1.2, .8, .4), .4)
+    sq = lambda f, d: filt(np.sign(sine(f, d)), None, 3600) * adsr(d, .002, 0, 1, .012)
+    save('voice_robot', mix(*[(sq(f, .06), k * .075, 1) for k, f in enumerate((523, 784, 659))]), .3)
+    t = t_(.36)
+    save('voice_octavia', room(vowel(330 + 90 * np.sin(np.pi * t / .36), .36, ((620, 1), (1250, .6), (2700, .2)), 20) * adsr(.36, .04, 0, 1, .12), .3, .12), .44)
+
+
+def byte():
+    """Голос Байта: короткие весёлые «бип-буп» фразы."""
+    def bip(f0, f1, d, wob=0):
+        t = t_(d)
+        f = f0 + (f1 - f0) * (t / d) + wob * np.sin(PI2 * 28 * t)
+        x = tri(f, d) * .7 + filt(np.sign(sine(f, d)), None, 3000) * .22 + sine(f * 2, d) * .15
+        return x * adsr(d, .004, 0, 1, .025)
+    ph = dict(byte_1=[(620, 820, .07), (980, 1100, .06), (760, 700, .09)], byte_2=[(880, 660, .06), (740, 990, .08), (1240, 1320, .05), (990, 1180, .08)],
+              byte_3=[(700, 760, .05), (700, 760, .05), (1050, 1400, .10)], byte_4=[(1180, 880, .08), (790, 830, .05), (930, 1240, .09)],
+              byte_happy=[(780, 1040, .07), (1040, 1400, .07), (1400, 1880, .12)], byte_sad=[(900, 700, .13), (640, 420, .2)], byte_alert=[(1400, 1500, .06), (1050, 1050, .05), (1400, 1500, .06), (1050, 1050, .05)])
+    for n, seq in ph.items():
+        s, ps = 0, []
+        for f0, f1, d in seq:
+            ps.append((bip(f0, f1, d, 14), s, 1))
+            s += d + .022
+        save(n, room(mix(*ps), .25, .12), .42)
+
+
+# ---------------------------------------------------------------- музыка
+
+def loop_add(buf, x, s, g, pan=0.):
+    """Добавляет звук в кольцевой стереобуфер: хвосты переходят в начало, петля без щелчка."""
+    n = len(buf)
+    i = int(s * SR) % n
+    l, r = g * np.sqrt(.5 * (1 - pan)), g * np.sqrt(.5 * (1 + pan))
+    k = 0
+    while k < len(x):
+        m = min(n - i, len(x) - k)
+        buf[i:i + m, 0] += x[k:k + m] * l
+        buf[i:i + m, 1] += x[k:k + m] * r
+        k += m
+        i = 0
+
+
+def loop_reverb(buf, size, wet, tone):
+    n = len(buf)
+    m = int(size * SR)
+    out = buf.copy()
+    for c in (0, 1):
+        ir = filt(rng.standard_normal(m), 250, tone) * np.exp(-np.arange(m) / SR * (6.2 / size))
+        ir /= np.sqrt((ir ** 2).sum())
+        h = np.zeros(n)
+        h[:m] = ir
+        out[:, c] += np.fft.irfft(np.fft.rfft(buf[:, c]) * np.fft.rfft(h), n) * wet
+    return out
+
+
+def music():
+    """Спокойная мелодия лавки: 92 удара в минуту, 32 такта, ля минор с тёплыми поворотами."""
+    bpm = 92
+    b = 60 / bpm
+    bars = 32
+    buf = np.zeros((int(round(bars * 4 * b * SR)), 2))
+    swing = lambda k: k * b / 2 + (b * .085 if k % 2 else 0)
+    # аккорды: бас, голоса
+    A = [(45, (60, 64, 67, 71)), (41, (60, 64, 65, 69)), (48, (59, 64, 67, 72)), (43, (59, 62, 65, 67))]
+    B = [(50, (60, 65, 69, 72)), (43, (59, 65, 67, 71)), (48, (60, 64, 67, 71)), (45, (61, 64, 67, 70))]
+    form = [A, A, A, A, B, B, A, A]
+    # мелодия: по 8 восьмых на такт, None — пауза
+    m1 = [[76, None, 79, 76, None, 72, 74, None], [72, None, None, 69, None, 72, 74, 76], [79, None, 76, None, 74, 72, None, 71], [74, None, None, None, 71, 74, 76, None]]
+    m2 = [[76, None, 79, 81, None, 79, 76, None], [81, None, 79, None, 76, 74, None, 72], [76, 79, None, 83, None, 79, 76, None], [74, None, 71, None, 67, None, None, None]]
+    m3 = [[77, None, 81, None, 84, 81, None, 77], [79, None, 77, 74, None, 71, 74, None], [76, None, 79, None, 83, None, 79, 76], [73, None, 76, None, 79, 76, 73, None]]
+    mel = [None, None, m1, m2, m3, m3, m1, m2]
+    mar = {}
+    for sec, chords in enumerate(form):
+        for bar, (bass, vo) in enumerate(chords):
+            t0 = (sec * 4 + bar) * 4 * b
+            # мягкая подложка
+            for v in vo:
+                d = 4 * b + .5
+                x = (additive(note(v), d, [(1, 1, 0), (2, .22, 0), (3, .07, 0)]) + additive(note(v) * 1.004, d, [(1, .8, 0), (2, .15, 0)])) * adsr(d, .55, 0, 1, .7)
+                loop_add(buf, x, t0, .021, (v - 66) * .04)
+            # бас
+            for s, n, d in ((0, bass, 1.3), (1.5, bass, .4), (2, bass + 7 if bar % 2 else bass, .9), (3.5, bass + 12, .35)):
+                x = additive(note(n - 0), d * b, [(1, 1, 1.4), (2, .38, 3), (3, .12, 6)]) * adsr(d * b, .008, .05, .85, .07)
+                loop_add(buf, x, t0 + s * b, .19)
+            # арпеджио маримбы
+            if sec != 0 or bar >= 2:
+                pat = (0, 2, 1, 3, 2, 1, 3, 2)
+                for k in range(8):
+                    n = vo[pat[k]] + 12
+                    if (k == 3 or k == 6) and bar % 2 == 0:
+                        continue
+                    if n not in mar:
+                        mar[n] = marimba(note(n), .8)
+                    loop_add(buf, mar[n], t0 + swing(k), .055 * (1 if k % 2 == 0 else .72), .35 * np.sin(k * 1.1))
+            # мелодия: челеста с лёгким эхом
+            line = mel[sec]
+            if line:
+                for k, n in enumerate(line[bar]):
+                    if n is None:
+                        continue
+                    x = bell(note(n), 1.3, .75)
+                    loop_add(buf, x, t0 + swing(k), .078, -.12)
+                    loop_add(buf, x, t0 + swing(k) + b * .75, .022, .45)
+            # ритм: мягкий бочонок, щётка, шейкер
+            if sec >= 1:
+                kick = sine(95 * np.exp(-t_(.2) * 16) + 46, .2) * decay(.2, 16)
+                loop_add(buf, kick, t0, .30)
+                loop_add(buf, kick, t0 + (2.5 if bar % 2 else 2) * b, .24)
+                sn = filt(noise(.16), 900, 6200) * decay(.16, 24, .004) + sine(190, .16) * decay(.16, 34) * .5
+                for s in (1, 3):
+                    loop_add(buf, sn, t0 + s * b, .040, .1)
+                for k in range(8):
+                    sh = filt(noise(.05), 5200, 12000) * decay(.05, 62, .006)
+                    loop_add(buf, sh, t0 + swing(k), .020 if k % 2 else .012, -.3)
+            if bar == 3 and sec % 2 == 1:   # переход: перебор колокольчиков
+                for k, n in enumerate((79, 83, 86, 91)):
+                    loop_add(buf, bell(note(n), .9, .8), t0 + 3 * b + k * b / 4, .03, -.4 + k * .27)
+    buf = loop_reverb(buf, 1.4, .26, 4800)
+    buf -= buf.mean(0)
+    buf = np.tanh(buf / np.abs(buf).max() * 1.35)
+    save_ogg('music_shop', buf / np.abs(buf).max() * .80)
+
+
+def ambience():
+    """Ночная улица: ветер, сверчки, далёкий гул. Петля 16 секунд."""
+    d = 16
+    n = d * SR
+    f = np.fft.rfftfreq(n, 1 / SR)
+
+    def band(lo, hi, seed):
+        r = np.random.default_rng(seed)
+        sp = np.exp(1j * r.uniform(0, PI2, len(f))) / np.maximum(f, 20) ** .5
+        sp *= 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4)
+        x = np.fft.irfft(sp, n)
+        return x / np.abs(x).max()
+    t = np.arange(n) / SR
+    y = np.zeros((n, 2))
+    for c in (0, 1):
+        y[:, c] = band(90, 420, 3 + c) * (.55 + .25 * np.sin(PI2 * t / 8 + c)) + band(40, 110, 9 + c) * .5
+    for s0, fr, pan in ((.7, 4300, -.5), (5.1, 4650, .6), (9.4, 4150, -.2), (12.8, 4500, .4)):
+        for k in range(3):
+            tt = t_(.34)
+            x = sine(fr, .34) * (np.sin(PI2 * 27 * tt) > -.2) * np.sin(np.pi * tt / .34) ** 2
+            loop_add(y, filt(x, 3000, 6500), s0 + k * .52, .035, pan)
+    save_ogg('street', y / np.abs(y).max() * .5)
+
+
+ALL = dict(tap=tap, scan=scan, coin=coin, register=register, crystal=crystal, upgrade=upgrade, levelup=levelup, door=door, restock=restock, error=error, button=button,
+           panel=lambda: (whoosh('panel_open', True), whoosh('panel_close', False)), pop=pop, combo=combo, turbo_start=turbo_start, turbo_end=turbo_end, lamp=lamp, box=box, build=build,
+           reward=reward, star=star, step=step, drone=drone, angry=angry, voices=voices, byte=byte, music=music, ambience=ambience)
+
+
+def run(n):
+    ALL[n]()
+
+
+if __name__ == '__main__':
+    from concurrent.futures import ProcessPoolExecutor
+    os.makedirs(OUT, exist_ok=True)
+    names = sys.argv[1:] or list(ALL)
+    with ProcessPoolExecutor(4) as pool:
+        for r in [pool.submit(run, n) for n in names]:
+            r.result()
+    fs = sorted(os.listdir(OUT))
+    tot = 0
+    for f in fs:
+        if f.endswith(('.wav', '.ogg')):
+            i = sf.info(os.path.join(OUT, f))
+            tot += os.path.getsize(os.path.join(OUT, f))
+            x, _ = sf.read(os.path.join(OUT, f))
+            print(f'{f}: {i.duration:.2f} с, пик {np.abs(x).max():.2f}, СКЗ {np.sqrt((x ** 2).mean()):.3f}')
+    print(f'Всего {tot // 1024} КБ')

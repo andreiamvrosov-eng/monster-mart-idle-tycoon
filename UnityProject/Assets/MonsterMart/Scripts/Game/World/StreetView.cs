@@ -1,0 +1,84 @@
+using UnityEngine;
+
+namespace MonsterMart.Game
+{
+    /// <summary>Улица и город вокруг магазина. Некоторые предметы живые и отзываются на касание.</summary>
+    public sealed class StreetView
+    {
+        private readonly Prop _plant, _trash, _lamp, _lampFar, _hydrant, _bench;
+        private float _time, _peek, _peekTarget, _peekAt = 6f, _snap;
+
+        public StreetView(Transform parent)
+        {
+            var root = new GameObject("Street").transform;
+            root.SetParent(parent, false);
+            ModelLibrary.Spawn("street", root);
+            ModelLibrary.Spawn("city", root);
+            _lamp = Place(root, "street_lamp", new Vector3(-2.62f, 0f, 5.6f), 0);
+            _lampFar = Place(root, "street_lamp", new Vector3(-2.62f, 0f, -3.6f), 0);
+            _bench = Place(root, "bench", new Vector3(-0.55f, 0f, 5.6f), 270);
+            _trash = Place(root, "trash", new Vector3(-0.62f, 0f, 7.0f), 0);
+            _hydrant = Place(root, "hydrant", new Vector3(-2.55f, 0f, 0.55f), 0);
+            _plant = Place(root, "plant", new Vector3(-0.58f, 0f, 1.05f), 0);
+        }
+
+        private static Prop Place(Transform root, string model, Vector3 at, int yaw)
+        {
+            var prop = new Prop(model, root, at, yaw);
+            prop.Show(model);
+            return prop;
+        }
+
+        public Vector3 LampLight { get { return _lamp.Model.Socket("light"); } }
+
+        /// <summary>Касание предмета на улице. true — что-то произошло.</summary>
+        public bool Touch(Ray ray)
+        {
+            if (WorldMath.Hit(ray, _plant.Holder.position + Vector3.up * 0.65f, new Vector3(0.45f, 0.7f, 0.45f)) >= 0f)
+            {
+                _snap = 1f;
+                FxSystem.Emote(_plant.Holder.position + Vector3.up * 1.5f, FxSprite.Heart);
+                AudioManager.PlayVaried("pop", 0.7f, 0.12f);
+                return true;
+            }
+            if (WorldMath.Hit(ray, _trash.Holder.position + Vector3.up * 0.45f, new Vector3(0.4f, 0.5f, 0.4f)) >= 0f)
+            {
+                _peekTarget = _peekTarget > 0f ? 0f : 1f;
+                _peekAt = 3f;
+                AudioManager.PlayVaried("door", 0.4f, 0.1f);
+                return true;
+            }
+            return false;
+        }
+
+        public void Tick(float dt)
+        {
+            _time += dt;
+            float a = Mathf.Sin(_time * 1.3f), b = Mathf.Sin(_time * 1.7f + 1f);
+            _snap = Mathf.Max(0f, _snap - dt * 1.6f);
+            Set(_plant, "s0", a * 5f + Mathf.Sin(_snap * 18f) * 14f * _snap, 0f, b * 5f);
+            Set(_plant, "s1", b * 4f, 0f, a * 6f);
+            Set(_plant, "s2", a * 4f, 0f, b * 6f);
+            Set(_plant, "jaw", 9f + Mathf.Max(0f, Mathf.Sin(_time * 2.1f)) * 12f + Mathf.Abs(Mathf.Sin(_snap * 16f)) * 34f, 0f, 0f);
+
+            // Обитатель мусорного бака время от времени выглядывает.
+            _peekAt -= dt;
+            if (_peekAt <= 0f)
+            {
+                _peekTarget = _peekTarget > 0f ? 0f : 1f;
+                _peekAt = _peekTarget > 0f ? Random.Range(2f, 4f) : Random.Range(7f, 15f);
+            }
+            _peek = Mathf.Lerp(_peek, _peekTarget, 1f - Mathf.Exp(-dt * 7f));
+            Set(_trash, "lid", -26f * _peek, 0f, 0f);
+            Transform eyes = _trash.Model.Bone("eyes");
+            eyes.localPosition = _trash.Model.RestPosition("eyes") + new Vector3(0f, -0.16f + 0.16f * _peek, 0f);
+            eyes.localRotation = Quaternion.Euler(0f, -135f + Mathf.Sin(_time * 0.8f) * 25f, 0f);
+        }
+
+        private static void Set(Prop prop, string bone, float x, float y, float z)
+        {
+            Transform t = prop.Model.Bone(bone);
+            if (t != null) t.localRotation = Quaternion.Euler(x, y, z);
+        }
+    }
+}

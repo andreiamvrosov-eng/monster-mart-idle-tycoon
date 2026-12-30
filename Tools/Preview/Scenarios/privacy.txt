@@ -1,0 +1,19 @@
+# Политика конфиденциальности: открыть из настроек, прочитать до конца, вернуться. Запускать с разными --size и --lang.
+run 2.2
+skip
+run 1
+calm
+click Settings
+run 0.8
+drag 0.5 0.75 0.5 0.1 0.3
+run 1
+shot v1_settings
+click Privacy
+run 0.8
+shot v2_top
+drag 0.5 0.75 0.5 0.15 0.3
+run 1
+shot v3_end
+back
+run 0.6
+shot v4_back

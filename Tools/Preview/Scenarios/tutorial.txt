@@ -1,0 +1,59 @@
+# Первые минуты: заставка, сценка с Байтом и все шаги обучения.
+run 2.2
+ready
+shot t00_dark
+run 3.2
+shot t01_byte
+run 2.2
+tutorial StockShelf
+run 1.0
+shot t02_stock
+click Shelf0/Action
+run 1.2
+shot t03_restocked
+run 3
+shot t04_zombie
+run 6
+state
+shot t05_serve
+tutorial ServeFirst
+spam Scan 2
+run 0.35
+shot t06_sale
+run 1.6
+shot t07_upgrade
+tutorial UpgradeShelf
+click Shelf0/Upgrade
+run 0.5
+shot t08_newlook
+run 6
+shot t09_combo
+state
+run 5
+spam Scan 4
+shot t10_taps
+spam Scan 6
+run 0.4
+shot t11_combo
+spam Scan 30
+run 2
+state
+shot t12_after
+tutorial HireCashier
+coins 200
+click TabStaff
+run 0.9
+shot t13_hire
+click Employee/Buy
+run 1.2
+shot t14_hired
+run 4
+state
+shot t15_gift
+click Ok
+run 1.5
+tutorial Finished
+shot t16_free
+run 20
+state
+shot t17_later

@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- Тот же код игры, что и в проекте Unity, собранный в WebAssembly: можно поиграть в браузере. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>MonsterMart.Web</AssemblyName>
+    <RootNamespace>MonsterMart.Preview</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <InvariantTimezone>true</InvariantTimezone>
+    <EventSourceSupport>false</EventSourceSupport>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <DebuggerSupport>false</DebuggerSupport>
+    <DebugType>none</DebugType>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Aot)'=='true'">
+    <!-- Машинный код вместо интерпретатора: собирается несколько минут, зато игра идёт плавно. -->
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <WasmStripILAfterAOT>true</WasmStripILAfterAOT>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Game/PreviewGame.csproj" />
+    <ProjectReference Include="../UnityShim/UnityShim.csproj" />
+    <ProjectReference Include="../UGUI/PreviewUGUI.csproj" />
+    <!-- Стенд находит классы игры через отражение, поэтому их нельзя выбрасывать как неиспользуемые. -->
+    <TrimmerRootAssembly Include="MonsterMart.Game" />
+    <TrimmerRootAssembly Include="UnityEngine.UI" />
+    <TrimmerRootAssembly Include="UnityShim" />
+  </ItemGroup>
+</Project>

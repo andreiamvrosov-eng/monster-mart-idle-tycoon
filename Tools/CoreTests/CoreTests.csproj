@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Те же тесты, что и в Unity Test Runner, но без редактора: dotnet test Tools/CoreTests -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <BaseIntermediateOutputPath>obj/</BaseIntermediateOutputPath>
+    <UnityScripts>../../UnityProject/Assets/MonsterMart</UnityScripts>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(UnityScripts)/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="$(UnityScripts)/Tests/EditMode/**/*.cs" LinkBase="Tests" />
+    <Compile Include="../../UnityProject/Assets/MonsterMart/Editor/ReleaseInspector.cs;../../UnityProject/Assets/MonsterMart/Editor/ManifestRules.cs" LinkBase="Editor" />
+    <Content Include="$(UnityScripts)/Resources/Localization/*.txt" LinkBase="Localization" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+  </ItemGroup>
+</Project>

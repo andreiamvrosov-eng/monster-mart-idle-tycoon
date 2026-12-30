@@ -1,0 +1,45 @@
+# Экономная графика, выключенные тени и частицы, режим фото, сдвиг и масштаб камеры.
+run 2.2
+skip
+coins 100000
+shop 3
+shelves
+stock 60
+assign 1 space_soda
+assign 2 ghost_ice_cream
+fill
+hire
+calm
+setting quality Low
+run 1
+shot k0_low
+setting quality Medium
+run 1
+shot k1_medium
+setting shadows off
+setting particles off
+run 1
+shot k2_noshadow
+setting shadows on
+setting particles on
+setting quality High
+run 0.5
+pinch 0.3 0.7
+run 0.6
+shot k3_zoom
+drag 0.5 0.6 0.2 0.45 0.4
+run 0.8
+shot k4_pan
+exists Home
+click Home
+run 1.2
+missing Home
+pinch 0.8 0.2
+run 0.8
+shot k5_far
+click Photo
+run 0.8
+shot k6_photo
+tap 0.5 0.5
+run 0.6
+exists Settings

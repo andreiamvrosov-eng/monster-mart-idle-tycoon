@@ -1,0 +1,19 @@
+# Слабый телефон: четыре кадра в секунду. Модели не должны ломаться, а игра — застревать.
+# Запуск: dotnet run -- --fps 4 --script ../Scenarios/lowfps.txt
+run 2
+skip
+run 2
+coins 200000
+crystals 50
+shop 5
+shelves 3
+fill
+hire
+run 5
+bot 60
+shot lowfps_1
+turbo
+bot 30
+shot lowfps_2
+state
+memory

@@ -1,0 +1,321 @@
+# MONSTER MART — русский язык.
+# Формат: ключ = текст. {0}, {1} — подставляемые значения. \n — новая строка.
+# <coin>, <crystal>, <box> — иконки, <#RRGGBB>текст</> — цвет.
+
+# Вкладки и главный экран
+ui.tab.goods = Товары
+ui.tab.upgrades = Улучшения
+ui.tab.staff = Сотрудники
+ui.tab.build = Стройка
+ui.scan = ПРОБИТЬ
+ui.combo = серия {0}
+ui.combo_step = КОМБО {0}!
+ui.turbo_on = TURBO {0} с
+ui.per_second = /с
+ui.goal = Магазин {0} ур.
+ui.goal_ready = Расширить до {0} ур.!
+ui.level = Уровень {0}
+ui.level_short = Ур. {0}
+ui.level_up = Уровень {0}!
+ui.tip = чаевые +{0}$
+ui.skip = Пропустить
+ui.photo_hint = Коснись экрана, чтобы вернуться
+
+# Общие подписи
+ui.cancel = Отмена
+ui.great = Отлично!
+ui.max = МАКС
+ui.locked = Пока недоступно
+ui.need_coins = Не хватает монет
+ui.need_shop = Нужен магазин {0} уровня
+ui.no_space = Склад заполнен
+ui.nobody = У кассы пока никого нет
+ui.unlock_at_shop = Откроется на {0} уровне магазина
+ui.plus_levels = +{0} ур.
+ui.new_look = новый вид: {0}
+ui.new_look_now = Новый вид!
+ui.value.units = {0} шт.
+ui.value.seconds = {0} с
+ui.value.per_second = {0} тов./с
+
+# Товары
+ui.goods.title = Товары и склад
+ui.goods.storage = Склад: {0} / {1}
+ui.goods.storage_way = Склад: {0} / {1}, в пути {2}
+ui.goods.stored = {0} на складе
+ui.goods.on_shelf = на полках {0}/{1}
+ui.goods.no_shelf = нет на полках
+ui.goods.on_way = едет {0} шт. — {1}
+ui.goods.order = Заказать {0} шт.
+ui.demand.best = Очень высокий спрос
+ui.demand.high = Высокий спрос
+ui.demand.normal = Обычный спрос
+ui.demand.low = Спрос падает
+ui.demand.none = Почти не берут
+
+# Улучшения
+ui.upgrades.title = Улучшения
+ui.shelf_of = Полка: {0}
+ui.effect.price = Цена товара
+
+# Полка
+ui.shelf.title = Полка
+ui.shelf.fill = Пополнить
+ui.shelf.is_full = Полка уже полная
+ui.shelf.no_stock = На складе нет этого товара
+ui.shelf.choose = Что продавать на этой полке
+
+# Сотрудники
+ui.staff.title = Команда и гости
+ui.staff.hire = Нанять
+ui.staff.hired = Теперь в команде! Касса работает сама.
+ui.staff.speed = Скорость работы
+ui.staff.guests = Знакомые покупатели
+ui.role.cashier = Кассир
+ui.guest_at_shop = Заглянет, когда магазин вырастет до {0} уровня
+ui.guest_soon = Скоро заглянет
+ui.visits.one = {0} визит
+ui.visits.few = {0} визита
+ui.visits.many = {0} визитов
+
+# Стройка
+ui.build.title = Стройка
+ui.build.now = Сейчас: {0} уровень — {1}
+ui.build.next = {0} уровень — {1}
+ui.build.opens = Откроется:
+ui.build.expand = Расширить
+ui.build.full = Весь квартал уже завидует!\nСледующие этажи — в новых обновлениях.
+ui.build.shelves = Места для полок
+ui.build.shelf = Полка {0}
+ui.build.sells = Продаёт: {0}
+ui.build.free_place = Свободное место — можно строить
+
+# Праздничные окна
+ui.rank_title = Новый ранг!
+ui.rank_text = Уровень {0}. Весь квартал говорит о тебе!
+ui.shop_title = Магазин растёт!
+ui.shop_text = Уровень магазина — {0}. Теперь доступно:
+ui.gift_title = Подарок
+ui.gift_name = Магазин открыт!
+ui.gift_text = Ты освоил всё главное. Держи кристаллы на счастье!
+ui.new_guest = Новый гость
+ui.new_place = Новое место
+ui.new_upgrades = Улучшения
+ui.new_guest_toast = Новый гость: {0}!
+
+# Профиль
+ui.profile.title = Профиль
+ui.profile.next_rank = Следующий ранг — {0}, с {1} уровня
+ui.profile.top_rank = Выше только звёзды!
+ui.stat.time = Время в игре
+ui.stat.served = Обслужено гостей
+ui.stat.sold = Продано товаров
+ui.stat.earned = Заработано монет
+ui.stat.receipt = Самый большой чек
+ui.stat.combo = Лучшая серия
+ui.stat.turbo = Включений TURBO
+ui.stat.lost = Ушли без покупки
+
+# Настройки
+ui.set.title = Настройки
+ui.set.audio = Звук
+ui.set.master = Общая громкость
+ui.set.sound = Звуки
+ui.set.music = Музыка
+ui.set.vibration = Вибрация
+ui.set.graphics = Графика
+ui.set.quality = Качество
+ui.set.quality.low = Экономное
+ui.set.quality.medium = Среднее
+ui.set.quality.high = Высокое
+ui.set.fps = Кадров в секунду
+ui.set.shadows = Тени
+ui.set.particles = Частицы
+ui.set.reduced = Меньше эффектов
+ui.set.shake = Тряска камеры
+ui.set.game = Игра
+ui.set.language = Язык
+ui.set.size = Размер кнопок
+ui.set.size.small = Мелкий
+ui.set.size.normal = Обычный
+ui.set.size.large = Крупный
+ui.set.hints = Реплики Байта
+ui.set.data = Прогресс
+ui.set.save = Сохранить
+ui.set.saved = Сохранено {0} назад
+ui.set.saved_now = Всё сохранено
+ui.set.not_saved = Ещё не сохранялось
+ui.set.reset = Сбросить
+ui.set.reset_note = Начать игру заново
+ui.set.about = Об игре
+ui.set.version = Версия {0}
+ui.set.about_text = NOVA Games. Small Studio. Big Worlds.\nИгра работает без интернета и не собирает личные данные.
+ui.set.privacy = Конфиденциальность
+ui.set.open = Открыть
+
+# Сброс и выход
+ui.reset.title = Сбросить прогресс?
+ui.reset.text = Ты потеряешь всё: уровень {0}, монеты ({1}), кристаллы ({2}), полки, улучшения и сотрудников. Вернуть их будет нельзя.
+ui.reset.continue = Продолжить
+ui.reset.title2 = Точно-точно?
+ui.reset.text2 = Последний шаг. Магазин снова станет заброшенным гаражом, а сохранение и его копия будут удалены навсегда.
+ui.reset.yes = Удалить всё
+ui.quit.title = Уже уходишь?
+ui.quit.text = Прогресс сохранится. Байт присмотрит за магазином.
+ui.quit.yes = Выйти
+
+# Сохранения
+ui.save.restored = Прогресс восстановлен
+ui.save.restored_text = Основной файл был повреждён — игра взяла резервную копию.
+ui.save.corrupted = Сохранение повреждено
+ui.save.corrupted_text = Начата новая игра. Старые файлы оставлены в папке игры.
+
+# Обучение
+tutorial.step = ШАГ {0} ИЗ {1}
+tutorial.stock = Нажми на пустую полку — выложи желейные мозги
+tutorial.serve = Нажимай большую зелёную кнопку, чтобы пробить товар
+tutorial.upgrade = Нажми золотую стрелку — старая полка станет новой
+tutorial.combo = Нажимай быстро: 5 нажатий подряд — это комбо!
+tutorial.hire = Открой «Сотрудники» и найми кассира Октавию
+tutorial.earn = Заработай {0} монет, чтобы нанять кассира
+
+# Байт: обучение
+byte.intro = Босс, кажется, мы открылись!
+byte.tutorial.stock = Быстрее! Наш первый покупатель!
+byte.tutorial.serve = Он уже несёт товар! Касса, приготовься!
+byte.tutorial.upgrade = Первые деньги! Давай обновим эту старую полку!
+byte.tutorial.combo = Смотри, целая толпа! Жми быстрее!
+byte.tutorial.hire = Мои руки устали. То есть твои. Нужен кассир!
+byte.tutorial.done = Готово, босс! Теперь это настоящий магазин!
+byte.remind.shelf = Босс, полка пустая! Нажми на неё.
+byte.remind.checkout = Покупатель ждёт! Жми на зелёную кнопку.
+byte.remind.upgrade = Вот эта золотая стрелка. Прямо над полкой!
+byte.remind.staff = Загляни в «Сотрудники», босс!
+
+# Байт: события
+byte.hello = Доброй ночи, босс! Магазин открыт!
+byte.back = Пока тебя не было, я следил за магазином.
+byte.woke = А? Что? Я не спал! Я проверял подушку.
+byte.shelf_empty = Полка «{0}» опустела! На складе ещё есть.
+byte.no_goods = Босс, у нас закончились {0}! Пора заказать.
+byte.can_expand = Кажется, нам нужен магазин побольше!
+byte.queue = Ого, какая очередь! Помогай на кассе!
+byte.rich_customer = У этого покупателя больше денег, чем у нас!
+byte.turbo = ТУРБО! Надеюсь, эта касса выдержит!
+byte.level_up = Босс, мы богатеем!
+byte.expanded = Стены раздвинулись! Почти без магии.
+byte.new_shelf = Новая полка! Пахнет успехом. И краской.
+byte.hired = Восемь щупалец — и ни одного перерыва!
+byte.emergency = Монеты кончились? Я нашёл запасную коробку. Не спрашивай где.
+byte.angry = Кто-то ушёл сердитым… Давай пошустрее, босс!
+
+# Байт: болтовня
+byte.poke.1 = Хи-хи! Щекотно!
+byte.poke.2 = Я всё вижу, босс…
+byte.poke.3 = Ещё раз — и я начну брать за это монеты!
+byte.poke.4 = Я ничего не трогал. Почти.
+byte.poke.5 = Мои батарейки в полном порядке. Спасибо, что спросил!
+byte.poke.6 = Осторожно, я тут самое дорогое оборудование!
+byte.idle.1 = Удержи кнопку кассы — она будет пробивать сама.
+byte.idle.2 = Снизишь цену — придёт больше желающих. Поднимешь — заработаешь с каждого.
+byte.idle.3 = Кажется, кто-то съел витрину. Шучу. Наверное.
+byte.idle.4 = Довольные гости оставляют чаевые. Не заставляй их ждать!
+byte.idle.5 = Слизень опять оставил липкую монетку. Она твоя, если успеешь!
+byte.idle.6 = Сто нажатий — и включится TURBO. Я считал!
+byte.idle.7 = Ночью магазин красивее. Поэтому у нас всегда ночь.
+byte.idle.8 = Сдвигай камеру пальцем, приближай двумя. Я люблю крупный план!
+
+# Товары
+product.jelly_brains.name = Желейные мозги
+product.jelly_brains.desc = Вишнёвое желе в форме мозга. Думает только о том, чтобы его съели.
+product.space_soda.name = Космическая газировка
+product.space_soda.desc = Пузырьки с орбиты. Пить только в шлеме.
+product.ghost_ice_cream.name = Призрачное мороженое
+product.ghost_ice_cream.desc = Иногда исчезает раньше, чем успеешь лизнуть.
+product.moon_cookies.name = Лунное печенье
+product.moon_cookies.desc = С настоящими кратерами и звёздной крошкой.
+product.batteries.name = Батарейки
+product.batteries.desc = Для роботов это десерт.
+
+# Покупатели
+customer.zombie.name = Зомби
+customer.zombie.desc = Ходит медленно, ест много, улыбается широко.
+customer.zombie.ability = Любимого товара берёт вдвое больше
+customer.skeleton.name = Скелет
+customer.skeleton.desc = Вечно спешит: ждать ему буквально нечем.
+customer.skeleton.ability = За быстрое обслуживание даёт щедрые чаевые
+customer.slime.name = Слизень
+customer.slime.desc = Мягкий характер. И всё остальное тоже.
+customer.slime.ability = Роняет на пол липкие монетки — собирай!
+customer.little_ghost.name = Маленький призрак
+customer.little_ghost.desc = Пугается сам, если сказать «бу».
+customer.little_ghost.ability = Иногда дарит кристалл
+customer.robot.name = Робот
+customer.robot.desc = Пришёл за батарейками. И за дружбой.
+customer.robot.ability = Сам помогает сканировать товары
+
+# Сотрудники
+employee.octavia.name = Октавия
+employee.octavia.desc = Восемь щупалец, ноль ошибок. Пробивает товары сама, пока ты строишь империю.
+
+# Оборудование
+upgrade.checkout.name = Касса
+upgrade.checkout.desc = Кассир работает быстрее
+upgrade.tap_power.name = Сила нажатия
+upgrade.tap_power.desc = Одно нажатие пробивает больше
+upgrade.signboard.name = Вывеска
+upgrade.signboard.desc = Приводит больше гостей
+upgrade.lighting.name = Освещение
+upgrade.lighting.desc = Гости терпеливее ждут
+upgrade.storage.name = Склад
+upgrade.storage.desc = Помещается больше товара
+upgrade.delivery.name = Дроны доставки
+upgrade.delivery.desc = Заказы приезжают быстрее
+upgrade.baskets.name = Большие корзины
+upgrade.baskets.desc = Шанс, что возьмут ещё один товар
+upgrade.combo.name = Сила комбо
+upgrade.combo.desc = Серии приносят больше монет
+upgrade.turbo.name = Заряд TURBO
+upgrade.turbo.desc = TURBO длится дольше
+
+# Этапы магазина
+shop.stage.garage = Заброшенный гараж
+shop.stage.small_store = Маленькая лавка
+shop.stage.night_kiosk = Ночной ларёк
+
+# Ранги
+rank.novice = Новичок
+rank.seller = Продавец
+rank.entrepreneur = Предприниматель
+rank.manager = Управляющий
+rank.businessman = Бизнесмен
+rank.millionaire = Миллионер
+rank.magnate = Магнат
+rank.billionaire = Миллиардер
+rank.trade_emperor = Император торговли
+rank.space_magnate = Космический магнат
+rank.legend = Легенда
+rank.galaxy_lord = Повелитель галактики
+rank.nova_god = Бог NOVA
+
+# Политика конфиденциальности. Из этих же строк собирается страница для Google Play: Tools/Store/privacy.py
+privacy.title = Политика конфиденциальности
+privacy.date = Действует с 30 декабря 2026 года
+privacy.1.head = Коротко
+privacy.1.text = Monster Mart: Idle Tycoon — игра студии NOVA Games. Она не собирает, не передаёт и не продаёт личные данные. Регистрация не нужна.
+privacy.2.head = Что хранится на телефоне
+privacy.2.text = Прогресс игры и настройки. Они лежат только на этом телефоне, студия их не получает.
+privacy.3.head = Интернет и разрешения
+privacy.3.text = Игра работает без интернета и не просит разрешений. В ней нет рекламы, покупок и сбора статистики.
+privacy.4.head = Резервная копия
+privacy.4.text = Если на телефоне включено резервное копирование Android, система может сохранить копию прогресса в вашем аккаунте Google. Это включается и выключается в настройках телефона.
+privacy.5.head = Google Play
+privacy.5.text = Игру устанавливает Google Play. Google может обрабатывать данные по своим правилам, например отчёты о сбоях, если вы разрешили их отправлять.
+privacy.6.head = Как удалить данные
+privacy.6.text = Нажмите «Сбросить» в настройках игры или удалите игру. Прогресс сразу исчезнет с телефона. Серверов у игры нет, поэтому удалять там нечего. Резервную копию Android можно удалить в своём аккаунте Google.
+privacy.7.head = Дети
+privacy.7.text = Игра не собирает данные ни у кого, в том числе у детей.
+privacy.8.head = Изменения
+privacy.8.text = Если в игре появятся покупки, реклама или сетевые функции, мы сначала обновим этот текст и дату вверху.
+privacy.9.head = Вопросы
+privacy.9.text = Напишите нам. Адрес почты указан на странице игры в Google Play, в контактах разработчика.
