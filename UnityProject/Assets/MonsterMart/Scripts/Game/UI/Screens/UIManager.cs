@@ -106,8 +106,10 @@ namespace MonsterMart.Game
         public readonly SetModal Set;
         public readonly HouseAdModal HouseAd;
         public readonly WorkplaceModal Workplace;
+        public readonly DecorModal DecorCard;
         public readonly TryOnBar TryOn;
         public readonly FurnitureEditor Furniture;
+        public readonly PortalCurtain Portal;
         private readonly PhotoFrame _photoFrame;
 
         public UIManager(GameManager game, Transform parent)
@@ -162,6 +164,7 @@ namespace MonsterMart.Game
             _modals.Add(Offline = new OfflineModal(game, ModalLayer));
             _modals.Add(Product = new ProductModal(game, ModalLayer));
             _modals.Add(Workplace = new WorkplaceModal(game, ModalLayer));
+            _modals.Add(DecorCard = new DecorModal(game, ModalLayer));
             _modals.Add(Codes = new CodesModal(game, ModalLayer));
             _modals.Add(Set = new SetModal(game, ModalLayer));
             _modals.Add(Look = new LookModal(game, ModalLayer));
@@ -172,6 +175,7 @@ namespace MonsterMart.Game
             TryOn = new TryOnBar(game, TopLayer);
             Furniture = new FurnitureEditor(game, TopLayer);
             _photoFrame = new PhotoFrame(game, TopLayer);
+            Portal = new PortalCurtain(TopLayer);
         }
 
         private UiLayer Layer(Transform root, string name, int order, bool touch)
@@ -257,7 +261,7 @@ namespace MonsterMart.Game
         }
 
         /// <summary>Идёт примерка, расстановка мебели или съёмка: игра не показывает окна сама.</summary>
-        public bool Busy { get { return _photo || _hidden || TryOn.Active || Furniture.Active; } }
+        public bool Busy { get { return _photo || _hidden || TryOn.Active || Furniture.Active || Portal.Playing; } }
 
         /// <summary>Спрятать интерфейс ради красивого снимка экрана.</summary>
         public void SetPhotoMode(bool on)
@@ -320,6 +324,7 @@ namespace MonsterMart.Game
             Tutorial.Tick(dt);
             Toasts.Tick(dt);
             Flight.Tick(dt);
+            Portal.Tick(dt);
         }
     }
 }

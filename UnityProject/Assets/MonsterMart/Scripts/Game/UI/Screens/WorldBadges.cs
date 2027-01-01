@@ -20,8 +20,22 @@ namespace MonsterMart.Game
             public GameText Price;
             public int Shown = int.MinValue, Mode = -1;
             public float Pop;
+            public bool CanUpgrade;
         }
 
+        /// <summary>Над кассой: цена нового места, ключ при поломке, рука, если некому пробивать.</summary>
+        private sealed class CheckoutBadge
+        {
+            public CheckoutController Checkout;
+            public RectTransform Root;
+            public UiShape Plate;
+            public GameText Price;
+            public UiButton Repair;
+            public UiRing Ring;
+            public UiIcon Hand;
+            public int Shown = -1, Mode = -1;
+            public float Pop;
+        }
         private enum Thought { None, Wish, Basket, Sad }
 
         private sealed class Bubble
@@ -42,10 +56,13 @@ namespace MonsterMart.Game
         private readonly UiLayer _layer;
         private readonly RectTransform _root;
         private readonly List<ShelfBadge> _shelves = new List<ShelfBadge>();
+        private readonly List<CheckoutBadge> _checkouts = new List<CheckoutBadge>();
+        private readonly List<ShelfBadge> _offers = new List<ShelfBadge>();
+        private readonly List<BigNumber> _prices = new List<BigNumber>();
         private readonly Dictionary<CustomerView, Bubble> _used = new Dictionary<CustomerView, Bubble>();
         private readonly Stack<Bubble> _free = new Stack<Bubble>();
         private readonly List<CustomerView> _gone = new List<CustomerView>();
-        private float _time;
+        private float _time, _scan, _scale = 1f;
 
         public WorldBadges(GameManager game, UiLayer layer)
         {
@@ -53,6 +70,7 @@ namespace MonsterMart.Game
             _sim = game.Sim;
             _layer = layer;
             _root = Ui.Node("Badges", layer.Full).Stretch();
+            foreach (CheckoutController c in game.World.Checkouts) _checkouts.Add(Create(c));
             foreach (ShelfController s in game.World.Shelves) _shelves.Add(Create(s));
         }
 
@@ -81,6 +99,24 @@ namespace MonsterMart.Game
             return b;
         }
 
+        private CheckoutBadge Create(CheckoutController checkout)
+        {
+            var b = new CheckoutBadge { Checkout = checkout };
+            b.Root = Ui.Node("Checkout" + checkout.Station.Index, _root).Place(Ui.BottomLeft, Ui.Bottom, 0f, 0f, 200f, 90f);
+            b.Plate = Ui.Panel("Plate", b.Root, UiTheme.Radius(UiTheme.Pill(), 28f)).Place(Ui.Bottom, 0f, 0f, 168f, 54f);
+            b.Price = Ui.Title("Price", b.Plate.transform, "", 32f, UiTheme.White).Stretch(8f, 0f, 8f, 3f);
+            b.Repair = Ui.IconButton("Repair", b.Root, UiTheme.Round(UiTheme.ButtonRed(), 104f), "wrench", 60f, () => _game.TapRegister(checkout.Station));
+            b.Repair.Place(Ui.Bottom, 0f, 0f, 104f, 104f);
+            b.Repair.Sound = "";
+            b.Ring = Ui.Ring("Ring", b.Repair.transform).Place(Ui.Centre, 0f, 4f, 128f, 128f);
+            b.Ring.Thickness = 11f;
+            b.Ring.color = UiTheme.Green;
+            b.Ring.Back = UiTheme.Hex(0x160B33, 150);
+            b.Hand = Ui.Icon("Hand", b.Root, "hand").Place(Ui.Bottom, 0f, 0f, 92f, 92f);
+            b.Hand.Shadow = 0.06f;
+            return b;
+        }
+
         public RectTransform UpgradeRect(int shelf) { return (RectTransform)_shelves[shelf].Upgrade.transform; }
         public RectTransform ActionRect(int shelf) { return (RectTransform)_shelves[shelf].Action.transform; }
 
@@ -90,18 +126,94 @@ namespace MonsterMart.Game
         {
             _time += dt;
             bool calm = _game.Ui.Opened == SheetKind.None && !_game.InIntro;
+            // Чем дальше камера, тем мельче значки: в большом магазине они не должны закрывать товары.
+            Vector3 home = new Vector3(_game.World.Plan.Home.x, 0f, _game.World.Plan.Home.y);
+            float metre = Vector2.Distance(At(home), At(home + _game.Camera.Camera.transform.right));
+            _scale = Mathf.Clamp(metre / 112f, 0.5f, 1f);
+            _scan -= dt;
+            if (_scan <= 0f) { _scan = 0.4f; FindUpgrades(); }
             foreach (ShelfBadge b in _shelves) TickShelf(b, dt, calm);
+            foreach (CheckoutBadge b in _checkouts) TickCheckout(b, dt, calm);
             TickBubbles(dt);
         }
 
+        /// <summary>Стрелки улучшения — только у трёх самых дешёвых товаров, иначе в большом зале рябит в глазах.</summary>
+        private void FindUpgrades()
+        {
+            _offers.Clear();
+            _prices.Clear();
+            bool tutorial = _sim.Tutorial.IsActive;
+            foreach (ShelfBadge b in _shelves)
+            {
+                b.CanUpgrade = false;
+                ShelfState s = b.Shelf.State;
+                if (!s.Built || s.Product == null || (tutorial && _sim.Tutorial.Target != TutorialTarget.ShelfUpgrade)) continue;
+                bool known = false;
+                foreach (ShelfBadge o in _offers) known |= o.Shelf.State.Product == s.Product;
+                if (known) continue;
+                UpgradeQuote q = _sim.Building.QuoteShelf(s, BuyMode.One);
+                if (!q.Affordable || q.MaxedOut) continue;
+                int at = 0;
+                while (at < _prices.Count && _prices[at] <= q.Cost) at++;
+                _prices.Insert(at, q.Cost);
+                _offers.Insert(at, b);
+            }
+            for (int i = 0; i < _offers.Count && i < 3; i++) _offers[i].CanUpgrade = true;
+        }
+
+        private void TickCheckout(CheckoutBadge b, float dt, bool calm)
+        {
+            CheckoutStation s = b.Checkout.Station;
+            // 1 — место продаётся, 2 — касса сломана, 3 — есть покупатель, но нет кассира.
+            int mode = 0;
+            if (calm && !_game.Ui.Busy)
+            {
+                if (!s.Built) mode = b.Checkout.CanBuild ? 1 : 0;
+                else if (s.Broken) mode = 2;
+                else if (s.Cashier == null && s.Current != null && _sim.Checkouts.BuiltCount > 1) mode = 3;
+            }
+            if (mode != b.Mode)
+            {
+                b.Mode = mode;
+                b.Shown = -1;
+                b.Pop = 0f;
+                Ui.Show(b.Root, mode != 0);
+                Ui.Show(b.Plate, mode == 1);
+                Ui.Show(b.Repair, mode == 2);
+                Ui.Show(b.Hand, mode == 3);
+            }
+            if (mode == 0) return;
+            b.Pop = Mathf.MoveTowards(b.Pop, 1f, dt * 5f);
+            b.Root.anchoredPosition = At(b.Checkout.BadgePoint);
+            b.Root.localScale = Vector3.one * (mode == 1 ? _scale : Mathf.Max(0.66f, _scale) * Tween.Evaluate(Ease.OutBack, b.Pop));
+            if (mode == 1)
+            {
+                CheckoutSlotDefinition slot = _sim.Checkouts.SlotOf(s);
+                bool ok = _sim.Wallet.CanAfford(BigNumber.FromDouble(slot.cost));
+                if (b.Shown != (ok ? 1 : 0))
+                {
+                    b.Shown = ok ? 1 : 0;
+                    b.Price.Text = "<coin> " + L.Num(slot.cost);
+                    b.Plate.Style = ok ? PricePlate() : UiTheme.Radius(UiTheme.Pill(), 28f);
+                }
+                b.Plate.transform.localScale = Vector3.one * (ok ? 1f + 0.05f * Mathf.Sin(_time * 5f) : 1f);
+            }
+            else if (mode == 2)
+            {
+                b.Ring.Value = s.Repair01;
+                b.Repair.Content.localRotation = Quaternion.Euler(0f, 0f, 9f * Mathf.Sin(_time * 9f));
+            }
+            else b.Hand.rectTransform.anchoredPosition = new Vector2(0f, Mathf.Abs(Mathf.Sin(_time * 4.4f)) * 22f);
+        }
         private void TickShelf(ShelfBadge b, float dt, bool calm)
         {
             ShelfState s = b.Shelf.State;
             bool sheet = _game.Ui.Opened == SheetKind.Shelf || _game.Ui.Opened == SheetKind.Upgrades;
-            bool visible = (calm || (sheet && s.Built)) && !_game.InIntro && (s.Built || b.Shelf.CanBuild) && !_game.Ui.PhotoMode;
+            bool visible = (calm || (sheet && s.Built)) && !_game.InIntro && (s.Built || b.Shelf.CanBuild) && !_game.Ui.Busy;
             Ui.Show(b.Root, visible);
             if (!visible) return;
             b.Root.anchoredPosition = At(b.Shelf.BadgePoint);
+            b.Root.localScale = Vector3.one * _scale;
             if (!s.Built)
             {
                 ShelfSlotDefinition slot = _sim.Building.SlotOf(s);
@@ -146,14 +258,8 @@ namespace MonsterMart.Game
             }
             if (mode == 3) b.Ring.Value = order != null ? order.Progress01 : 0f;
 
-            bool upgrade = false;
-            if (!_sim.Tutorial.IsActive || _sim.Tutorial.Target == TutorialTarget.ShelfUpgrade)
-            {
-                UpgradeQuote q = _sim.Building.QuoteShelf(s, BuyMode.One);
-                upgrade = q.Affordable && !q.MaxedOut;
-            }
-            Ui.Show(b.Upgrade, upgrade);
-            if (upgrade) b.Upgrade.Content.localScale = Vector3.one * (1f + 0.09f * Mathf.Sin(_time * 6f));
+            Ui.Show(b.Upgrade, b.CanUpgrade);
+            if (b.CanUpgrade) b.Upgrade.Content.localScale = Vector3.one * (1f + 0.09f * Mathf.Sin(_time * 6f));
         }
 
         private static ShapeStyle PricePlate()
@@ -194,7 +300,7 @@ namespace MonsterMart.Game
 
         private void TickBubbles(float dt)
         {
-            bool visible = _game.Ui.Opened == SheetKind.None && !_game.Ui.PhotoMode;
+            bool visible = _game.Ui.Opened == SheetKind.None && !_game.Ui.Busy;
             foreach (KeyValuePair<CustomerView, Bubble> pair in _used) if (pair.Key.AI == null) _gone.Add(pair.Key);
             foreach (CustomerView v in _gone)
             {
@@ -238,6 +344,7 @@ namespace MonsterMart.Game
                 }
                 b.Root.anchoredPosition = At(view.Head + Vector3.up * 0.12f);
                 float pop = Tween.Evaluate(Ease.OutBack, b.Alpha);
+                pop *= Mathf.Max(0.62f, _scale);
                 b.Root.localScale = new Vector3(pop, pop, 1f);
             }
         }
@@ -251,6 +358,9 @@ namespace MonsterMart.Game
             switch (ai.State)
             {
                 case CustomerState.WalkingToShelf:
+                    // В большом зале желания видны только у тех, кто уже подошёл к полке.
+                    if (_scale < 0.8f) return Thought.None;
+                    goto case CustomerState.Browsing;
                 case CustomerState.WaitingForSpot:
                 case CustomerState.Browsing:
                     WishItem wish = ai.CurrentWish;
@@ -259,7 +369,8 @@ namespace MonsterMart.Game
                     count = wish.Quantity - wish.Taken;
                     return Thought.Wish;
                 case CustomerState.AtCheckout:
-                    count = ai.Basket.Count - _sim.Checkout.ItemsScanned;
+                    if (ai.Station == null) return Thought.None;
+                    count = ai.Basket.Count - ai.Station.ItemsScanned;
                     return count > 0 ? Thought.Basket : Thought.None;
                 case CustomerState.InQueue:
                     return ai.Patience01 < 0.35f ? Thought.Sad : Thought.None;

@@ -21,9 +21,8 @@ namespace MonsterMart.Game
         private int _pointer = int.MinValue;
         private Vector2 _from;
         private float _held, _repeat, _pinch;
-        private bool _dragging, _onCheckout, _longDone;
+        private bool _dragging, _onCheckout, _longDone, _onFurniture, _onByte, _hugged;
         private CheckoutStation _station;
-
         public TouchPad(GameManager game, Transform parent)
         {
             _game = game;
@@ -31,19 +30,27 @@ namespace MonsterMart.Game
             area.gameObject.AddComponent<Receiver>().Pad = this;
         }
 
-        private bool Ready { get { return !_game.InIntro; } }
-
+        private bool Ready { get { return !_game.InIntro && !_game.Ui.Portal.Playing; } }
+        /// <summary>Игрок расставляет мебель или примеряет оформление: магазин не реагирует на нажатия.</summary>
+        private bool Editing { get { return _game.Ui.Furniture.Active || _game.Ui.TryOn.Active; } }
         private void Down(PointerEventData e)
         {
             if (!Ready || _pointer != int.MinValue) return;
             _pointer = e.pointerId;
             _from = e.position;
             _held = 0f;
-            _dragging = _longDone = false;
+            _dragging = _longDone = _onCheckout = _onFurniture = _onByte = _hugged = false;
+            if (Editing)
+            {
+                _onFurniture = _game.Ui.Furniture.Active && _game.Ui.Furniture.Press(e.position);
+                return;
+            }
             _game.World.Byte.NoticePlayer();
             object found;
+            WorldTarget target = Peek(e.position, false, out found);
+            _onByte = target == WorldTarget.Byte;
             // Касса срабатывает сразу при касании: серия нажатий должна ощущаться мгновенно.
-            _onCheckout = Peek(e.position, false, out found) == WorldTarget.Checkout;
+            _onCheckout = target == WorldTarget.Checkout;
             if (!_onCheckout) return;
             _station = ((CheckoutController)found).Station;
             _game.TapRegister(_station);
@@ -59,7 +66,8 @@ namespace MonsterMart.Game
         {
             if (e.pointerId != _pointer) return;
             _pointer = int.MinValue;
-            if (!Ready || _dragging || _onCheckout || _longDone || _pinch > 0f) { _onCheckout = false; return; }
+            if (_onFurniture) { _onFurniture = false; _game.Ui.Furniture.Lift(); return; }
+            if (!Ready || Editing || _dragging || _onCheckout || _longDone || _pinch > 0f) { _onCheckout = false; return; }
             Select(e.position, false);
         }
 
@@ -74,15 +82,21 @@ namespace MonsterMart.Game
                     _game.TapShelf((ShelfController)found, isLong);
                     break;
                 case WorldTarget.BuildSpot:
-                case WorldTarget.CheckoutSpot:
                     ui.Open(SheetKind.Build);
+                    break;
+                case WorldTarget.CheckoutSpot:
+                    _game.BuildCheckout((CheckoutController)found);
                     break;
                 case WorldTarget.Decor: _game.World.Decor.Poke((DecorView.Item)found); break;
                 case WorldTarget.Storage:
                     _game.World.Storage.Bump();
+                    _game.Sim.Eggs.TapStorage();
                     ui.Open(SheetKind.Goods);
                     break;
-                case WorldTarget.Byte: _game.World.Byte.Poke(); break;
+                case WorldTarget.Byte:
+                    _game.World.Byte.Poke();
+                    _game.Sim.Eggs.TapByte();
+                    break;
                 case WorldTarget.Customer: ((CustomerView)found).Poke(); break;
                 case WorldTarget.Employee:
                     ((EmployeeView)found).Poke();
@@ -96,13 +110,14 @@ namespace MonsterMart.Game
 
         private void StartDrag(PointerEventData e)
         {
-            if (!Ready || e.pointerId != _pointer || _onCheckout) return;
+            if (!Ready || e.pointerId != _pointer || _onCheckout || _onFurniture) return;
             _dragging = true;
             _game.Camera.BeginDrag();
         }
 
         private void Move(PointerEventData e)
         {
+            if (_onFurniture && e.pointerId == _pointer) { _game.Ui.Furniture.Drag(e.position); return; }
             if (!_dragging || e.pointerId != _pointer || Input.touchCount > 1) return;
             _game.Camera.Drag(e.delta, Time.unscaledDeltaTime);
         }
@@ -129,10 +144,16 @@ namespace MonsterMart.Game
                         _game.TapRegister(_station);
                     }
                 }
-                else if (!_longDone && _held > 0.5f && Input.touchCount < 2)
+                else if (!Editing && !_longDone && _held > 0.5f && Input.touchCount < 2)
                 {
                     _longDone = true;
                     Select(_from, true);
+                }
+                // Если долго держать Байта, он признается в любви к начальству.
+                if (_onByte && !_hugged && _held > 5f)
+                {
+                    _hugged = true;
+                    _game.Sim.Eggs.HoldByte();
                 }
             }
             Pinch();

@@ -191,6 +191,8 @@ namespace MonsterMart.Game
         /// <summary>На сколько прокручено вниз.</summary>
         public float Position { get { return Content.anchoredPosition.y; } }
 
+        /// <summary>Докрутили до самого низа.</summary>
+        public bool AtEnd { get { return Content.rect.height > View.rect.height && Position >= Content.rect.height - View.rect.height - 6f; } }
         public void JumpTo(float top)
         {
             _scroll.StopMovement();

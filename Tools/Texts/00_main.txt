@@ -62,7 +62,7 @@ ui.shelf.no_stock | На складе нет этого товара | None of t
 ui.shelf.choose | Что продавать на этой полке | What to sell on this shelf | Co prodávat v tomto regálu
 
 # Сотрудники
-ui.staff.title | Команда и гости | Team & guests | Tým a hosté
+ui.staff.title | Сотрудники | Staff | Zaměstnanci
 ui.staff.hire | Нанять | Hire | Najmout
 ui.staff.hired | Теперь в команде! Касса работает сама. | Joined the team! The register now runs itself. | Je v týmu! Pokladna teď pracuje sama.
 ui.staff.speed | Скорость работы | Work speed | Rychlost práce
@@ -80,7 +80,7 @@ ui.build.now | Сейчас: {0} уровень — {1} | Now: level {0} — {1}
 ui.build.next | {0} уровень — {1} | Level {0} — {1} | Úroveň {0} — {1}
 ui.build.opens | Откроется: | Unlocks: | Odemkne se:
 ui.build.expand | Расширить | Expand | Rozšířit
-ui.build.full | Весь квартал уже завидует!\nСледующие этажи — в новых обновлениях. | The whole block is jealous!\nMore floors are coming in future updates. | Celá čtvrť ti závidí!\nDalší patra přijdou v příštích aktualizacích.
+ui.build.full | Империя монстров достроена!\nВыше только звёзды. | The monster empire is complete!\nOnly the stars are higher. | Říše monster je hotová!\nVýš už jsou jen hvězdy.
 ui.build.shelves | Места для полок | Shelf spots | Místa pro regály
 ui.build.shelf | Полка {0} | Shelf {0} | Regál {0}
 ui.build.sells | Продаёт: {0} | Sells: {0} | Prodává: {0}
@@ -218,7 +218,7 @@ byte.idle.3 | Кажется, кто-то съел витрину. Шучу. Н�
 byte.idle.4 | Довольные гости оставляют чаевые. Не заставляй их ждать! | Happy guests leave tips. Don't keep them waiting! | Spokojení hosté nechávají spropitné. Nenech je čekat!
 byte.idle.5 | Слизень опять оставил липкую монетку. Она твоя, если успеешь! | The slime dropped a sticky coin again. It's yours if you're quick! | Sliz zase nechal lepkavou minci. Je tvoje, když ji stihneš!
 byte.idle.6 | Сто нажатий — и включится TURBO. Я считал! | A hundred taps and TURBO kicks in. I counted! | Sto klepnutí a naskočí TURBO. Počítal jsem to!
-byte.idle.7 | Ночью магазин красивее. Поэтому у нас всегда ночь. | The shop looks best at night. That's why it's always night. | V noci je obchod nejhezčí. Proto je u nás pořád noc.
+byte.idle.7 | Монеты спят только в кошельке. Не буди их зря! | Coins only sleep in a wallet. Don't wake them for nothing! | Mince spí jen v peněžence. Zbytečně je nebuď!
 byte.idle.8 | Сдвигай камеру пальцем, приближай двумя. Я люблю крупный план! | Drag to move the camera, pinch to zoom. I love close-ups! | Kameru posuneš prstem, přiblížíš dvěma. Detaily miluju!
 
 # Товары

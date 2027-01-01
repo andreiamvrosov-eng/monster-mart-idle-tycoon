@@ -303,7 +303,7 @@ namespace MonsterMart.Game
         {
             _money = Total(0, "coins", UiTheme.Gold);
             _xp = Total(1, "star", UiTheme.Neon);
-            UiButton shop = Ui.TextButton("Shop", Foot, UiTheme.ButtonGold(), "", 38f, () => { Close(); Game.Ui.OpenStore(StoreSection.Free); }).Stretch(60f, 0f, 60f, 0f);
+            UiButton shop = Ui.TextButton("Shop", Foot, UiTheme.ButtonGold(), "", 38f, () => { Close(); Game.Ui.OpenStore(StorePage.Free); }).Stretch(60f, 0f, 60f, 0f);
             _shop = shop.Label;
             _shop.Shrink = true;
         }

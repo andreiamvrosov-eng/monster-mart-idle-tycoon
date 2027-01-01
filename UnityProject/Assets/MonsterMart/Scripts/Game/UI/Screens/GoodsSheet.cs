@@ -66,103 +66,72 @@ namespace MonsterMart.Game
         }
     }
 
-    /// <summary>«Товары»: склад, закупка, цены.</summary>
+    /// <summary>«Товары»: склад, закупка, цены. Сначала то, что стоит на полках.</summary>
     public sealed class GoodsSheet : Sheet
     {
         private const float CardHeight = 262f;
-
-        private sealed class Card
-        {
-            public ProductStock Product;
-            public UiShape Shape, Slot;
-            public UiIcon Icon, Lock;
-            public GameText Name, Stock, Reason, OrderTop, OrderCost, Way;
-            public UiButton Order;
-            public PriceControl Price;
-            public UiBar WayBar;
-            public UiIcon[] Fans;
-            public RectTransform Open;
-            public bool Locked;
-            public bool Ready;
-        }
-
-        private readonly List<Card> _cards = new List<Card>();
+        private readonly UiFlow _flow;
         private readonly UiBar _bar;
         private readonly GameText _barText;
+        private int _key = -1;
 
-        public GoodsSheet(GameManager game, UiLayer layer) : base(game, layer, SheetKind.Goods, "ui.goods.title", "box", 0.63f, 58f)
+        public GoodsSheet(GameManager game, UiLayer layer) : base(game, layer, SheetKind.Goods, "ui.goods.title", "box", 0.66f, 58f)
         {
             Ui.Icon("Icon", Head, "storage").Place(Ui.Left, 0f, 2f, 78f, 78f);
             _bar = Ui.Bar("Storage", Head).Row(86f, 7f, 0f, 44f);
             _bar.Paint(UiTheme.Hex(0x8FE3FF), UiTheme.BlueDark);
             _barText = Ui.Title("Text", _bar.transform, "", 28f, UiTheme.White).Stretch();
-            float y = 4f;
-            foreach (ProductStock p in Sim.Inventory.Products)
-            {
-                Card card = Create(p);
-                card.Shape.Row(8f, y, 8f, CardHeight);
-                y += CardHeight + CardGap;
-                _cards.Add(card);
-            }
-            Scroll.SetHeight(y);
+            _flow = new UiFlow(Scroll);
         }
 
-        private Card Create(ProductStock p)
+        public override void Relocalize()
         {
-            var c = new Card { Product = p, Shape = Ui.Panel("Card_" + p.Def.id, Scroll.Content, UiTheme.Card()) };
-            Transform t = c.Shape.transform;
-            c.Slot = Ui.Panel("Slot", t, UiTheme.Slot()).Place(Ui.TopLeft, 16f, -16f, 150f, 150f);
-            c.Icon = Ui.Icon("Icon", c.Slot.transform, "product_" + p.Def.id).Stretch(2f, 2f, 2f, 2f);
-            c.Icon.Shadow = 0.05f;
-            c.Lock = Ui.Icon("Lock", c.Slot.transform, "lock").Place(Ui.Centre, 0f, 0f, 62f, 62f);
-            c.Name = Ui.Title("Name", t, "", 34f, UiTheme.White, TextAnchor.MiddleLeft).Row(186f, 14f, 290f, 44f);
-            c.Name.Shrink = true;
-            c.Reason = Ui.Label("Reason", t, "", 28f, UiTheme.Muted, TextAnchor.UpperLeft).Row(186f, 66f, 30f, 80f);
-            c.Reason.Wrap = true;
-            c.Open = Ui.Node("Open", t).Stretch();
-            c.Stock = Ui.Label("Stock", c.Open, "", 28f, UiTheme.Hex(0xE3D7FF), TextAnchor.MiddleLeft).Row(186f, 62f, 290f, 40f);
-            c.Stock.Shrink = true;
-            c.Price = new PriceControl(c.Open, Sim);
-            c.Price.Root.Row(180f, 112f, 296f, 92f);
-            c.Way = Ui.Title("WayText", c.Open, "", 24f, UiTheme.White);
-            c.WayBar = Ui.Bar("Way", c.Open).Row(186f, 216f, 296f, 30f);
-            c.WayBar.Paint(UiTheme.Hex(0x8CF5F0), UiTheme.Hex(0x1AA8B4));
-            c.Way.transform.SetParent(c.WayBar.transform, false);
-            c.Way.Stretch();
-            c.Way.Shrink = true;
-            // Кто любит этот товар: подсказка, что закупать.
-            c.Fans = new UiIcon[Mathf.Min(4, p.Def.lovedBy.Length)];
-            for (int i = 0; i < c.Fans.Length; i++)
-                c.Fans[i] = Ui.Icon("Fan" + i, c.Open, "customer_" + p.Def.lovedBy[i]).Place(Ui.TopLeft, 16f + i * 52f + (150f - c.Fans.Length * 52f) * 0.5f, -186f, 58f, 58f);
-            c.Order = Ui.Button("Order", c.Open, UiTheme.ButtonGreen(), () => Buy(c, true));
-            c.Order.Place(Ui.Right, -16f, 16f, 264f, 146f);
-            c.Order.Sound = "";
-            c.Order.Repeat = () => Buy(c, false);
-            c.OrderTop = Ui.Label("Top", c.Order.Content, "", 27f, UiTheme.White, TextAnchor.MiddleCenter).Row(4f, 14f, 4f, 40f);
-            c.OrderTop.Shrink = true;
-            c.OrderCost = Ui.Title("Cost", c.Order.Content, "", 42f, UiTheme.White).Row(2f, 56f, 2f, 58f);
-            c.OrderCost.Shrink = true;
-            c.Ready = true;
-            return c;
+            base.Relocalize();
+            _key = -1;
         }
 
-        private bool Buy(Card c, bool first)
+        /// <summary>Список собирается заново, когда открылся товар или полки поменяли содержимое.</summary>
+        private int Key()
         {
-            int units = UnitsToOrder(c.Product);
-            OrderResult result = Sim.Inventory.TryOrder(c.Product, units);
-            if (result == OrderResult.Ok)
-            {
-                AudioManager.Play("upgrade", 0.55f, 1.15f);
-                Haptics.Medium();
-                c.Order.Celebrate();
-                Refresh();
-                return true;
-            }
-            if (!first) return false;
-            c.Order.Refuse();
-            Game.ExplainOrder(result);
-            return false;
+            int key = Sim.Inventory.UnlockedCount;
+            foreach (ShelfState s in Sim.Building.Shelves) if (s.Built && s.Product != null) key = key * 31 + s.Product.Def.number;
+            return key & 0x7FFFFFFF;
         }
+
+        private void Fill()
+        {
+            _flow.Clear();
+            var selling = new HashSet<ProductStock>();
+            foreach (ShelfState s in Sim.Building.Shelves) if (s.Built && s.Product != null) selling.Add(s.Product);
+            List<ProductStock> all = Sim.Inventory.Products;
+            bool sections = Sim.Inventory.UnlockedCount > selling.Count;
+            if (sections) _flow.Heading(L.Get("ui.goods.selling"));
+            foreach (ProductStock p in all) if (selling.Contains(p)) Add(p);
+            if (sections)
+            {
+                _flow.Heading(L.Get("ui.goods.other"));
+                // Новинки — первыми: их чаще всего и ищут.
+                for (int i = all.Count - 1; i >= 0; i--) if (Sim.Inventory.IsUnlocked(all[i]) && !selling.Contains(all[i])) Add(all[i]);
+            }
+            int locked = 0;
+            foreach (ProductStock p in all)
+            {
+                if (Sim.Inventory.IsUnlocked(p) || locked >= 4) continue;
+                if (locked++ == 0) _flow.Heading(L.Get("ui.goods.soon"));
+                ProductStock product = p;
+                _flow.Add("Goods_" + p.Def.id, 130f, root =>
+                {
+                    var card = new RowCard(root, 130f, "product_" + product.Def.id, 0f, null);
+                    card.SetLocked(true);
+                    card.Name.Text = L.Get(product.Def.NameKey);
+                    card.Text.Text = "<lock> " + L.Get("ui.unlock_at_shop", product.Def.requiredShopLevel);
+                    return null;
+                });
+            }
+            _flow.Layout();
+        }
+
+        private void Add(ProductStock p) { _flow.Add("Goods_" + p.Def.id, CardHeight, root => Card(root, p)); }
 
         /// <summary>Обычно партия, но если не хватает места или денег — столько, сколько получится.</summary>
         private int UnitsToOrder(ProductStock p)
@@ -171,10 +140,28 @@ namespace MonsterMart.Game
             return possible > 0 ? possible : batch;
         }
 
+        private bool Buy(ProductStock p, UiButton button, bool first)
+        {
+            OrderResult result = Sim.Inventory.TryOrder(p, UnitsToOrder(p));
+            if (result == OrderResult.Ok)
+            {
+                AudioManager.Play("upgrade", 0.55f, 1.15f);
+                Haptics.Medium();
+                button.Celebrate();
+                Refresh();
+                return true;
+            }
+            if (!first) return false;
+            button.Refuse();
+            Game.ExplainOrder(result);
+            return false;
+        }
+
         /// <summary>Прокрутить к товару, который закончился.</summary>
         public void Focus(ProductStock product)
         {
-            for (int i = 0; i < _cards.Count; i++) if (_cards[i].Product == product) Scroll.ScrollTo(i * (CardHeight + CardGap));
+            UiFlow.Block b = _flow.Find("Goods_" + product.Def.id);
+            if (b != null) _flow.ScrollTo(b);
         }
 
         public override void Refresh()
@@ -183,57 +170,92 @@ namespace MonsterMart.Game
             int used = inv.StoredTotal, way = inv.IncomingTotal;
             _bar.Value = inv.Capacity > 0 ? (used + way) / (float)inv.Capacity : 0f;
             _barText.Text = way > 0 ? L.Get("ui.goods.storage_way", used, inv.Capacity, way) : L.Get("ui.goods.storage", used, inv.Capacity);
-            foreach (Card c in _cards) RefreshCard(c);
+            int key = Key();
+            if (key != _key)
+            {
+                _key = key;
+                float at = Scroll.Position;
+                Fill();
+                Scroll.JumpTo(at);
+            }
+            _flow.Tick(true);
         }
 
-        private void RefreshCard(Card c)
+        public override void Tick(float dt)
         {
-            ProductStock p = c.Product;
-            bool locked = !Sim.Inventory.IsUnlocked(p);
-            if (locked != c.Locked || c.Name.Text.Length == 0)
-            {
-                c.Locked = locked;
-                c.Shape.Style = locked ? UiTheme.CardLocked() : UiTheme.Card();
-                c.Icon.Overlay = locked ? UiTheme.Hex(0x160B33, 235) : UiTheme.Clear;
-                Ui.Show(c.Lock, locked);
-                Ui.Show(c.Open, !locked);
-                Ui.Show(c.Reason, locked);
-            }
-            c.Name.Text = L.Get(p.Def.NameKey);
-            if (locked)
-            {
-                c.Reason.Text = L.Get("ui.unlock_at_shop", p.Def.requiredShopLevel);
-                return;
-            }
-            int onShelves = 0, room = 0;
-            foreach (ShelfState s in Sim.Building.Shelves)
-                if (s.Built && s.Product == p) { onShelves += s.Stock; room += s.Capacity; }
-            string shelf = room > 0 ? L.Get("ui.goods.on_shelf", onShelves, room) : "<#FFB3C0>" + L.Get("ui.goods.no_shelf") + "</>";
-            c.Stock.Text = "<box> " + L.Get("ui.goods.stored", p.Stored) + "   " + shelf;
-            c.Price.Show(p);
+            base.Tick(dt);
+            _flow.Tick(false);
+        }
 
-            DeliveryOrder order = null;
-            int incoming = 0;
-            foreach (DeliveryOrder o in Sim.Inventory.Orders)
+        private Action Card(RectTransform root, ProductStock p)
+        {
+            Transform t = Ui.Panel("Card", root, UiTheme.Card()).Stretch().transform;
+            ShapeStyle slotStyle = UiTheme.Slot();
+            slotStyle.line = Art.Of(p.Def.rarity);
+            UiButton slot = Ui.Button("Slot", t, slotStyle, () => Game.Ui.Product.Open(p));
+            slot.Place(Ui.TopLeft, 16f, -16f, 150f, 150f);
+            slot.Content.Stretch();
+            UiIcon icon = Ui.Icon("Icon", slot.Content, "product_" + p.Def.id).Stretch(2f, 2f, 2f, 2f);
+            icon.Shadow = 0.05f;
+            UiShape info = Ui.Panel("Info", slot.Content, UiTheme.Badge(UiTheme.Violet)).Place(Ui.TopRight, Ui.Centre, -16f, -16f, 44f, 44f);
+            Ui.Icon("Icon", info.transform, "info").Place(Ui.Centre, 0f, 0f, 30f, 30f);
+            GameText name = Ui.Title("Name", t, L.Get(p.Def.NameKey), 34f, UiTheme.White, TextAnchor.MiddleLeft).Row(186f, 14f, 290f, 44f);
+            name.Shrink = true;
+            GameText stock = Ui.Label("Stock", t, "", 28f, UiTheme.Hex(0xE3D7FF), TextAnchor.MiddleLeft).Row(186f, 62f, 290f, 40f);
+            stock.Shrink = true;
+            var price = new PriceControl(t, Sim);
+            price.Root.Row(180f, 112f, 296f, 92f);
+            UiBar wayBar = Ui.Bar("Way", t).Row(186f, 216f, 296f, 30f);
+            wayBar.Paint(UiTheme.Hex(0x8CF5F0), UiTheme.Hex(0x1AA8B4));
+            GameText way = Ui.Title("Text", wayBar.transform, "", 24f, UiTheme.White).Stretch();
+            way.Shrink = true;
+            // Кто любит этот товар: подсказка, что закупать. Незнакомые гости видны силуэтом.
+            int fans = Mathf.Min(3, p.Def.lovedBy.Length);
+            var fanIcons = new UiIcon[fans];
+            for (int i = 0; i < fans; i++)
+                fanIcons[i] = Ui.Icon("Fan" + i, t, "customer_" + p.Def.lovedBy[i]).Place(Ui.TopLeft, 16f + i * 52f + (150f - fans * 52f) * 0.5f, -186f, 58f, 58f);
+            UiButton order = null;
+            order = Ui.Button("Order", t, UiTheme.ButtonGreen(), () => Buy(p, order, true));
+            order.Place(Ui.Right, -16f, 16f, 264f, 146f);
+            order.Sound = "";
+            order.Repeat = () => Buy(p, order, false);
+            GameText top = Ui.Label("Top", order.Content, "", 27f, UiTheme.White, TextAnchor.MiddleCenter).Row(4f, 14f, 4f, 40f);
+            top.Shrink = true;
+            GameText cost = Ui.Title("Cost", order.Content, "", 42f, UiTheme.White).Row(2f, 56f, 2f, 58f);
+            cost.Shrink = true;
+            int shown = -1;
+            return () =>
             {
-                if (o.Product != p) continue;
-                incoming += o.Units;
-                if (order == null || o.TimeLeft < order.TimeLeft) order = o;
-            }
-            Ui.Show(c.WayBar, order != null);
-            if (order != null)
-            {
-                c.WayBar.Value = order.Progress01;
-                c.Way.Text = L.Get("ui.goods.on_way", incoming, NumberFormatter.Time(Math.Ceiling(order.TimeLeft)));
-            }
+                int onShelves = 0, room = 0;
+                foreach (ShelfState s in Sim.Building.Shelves)
+                    if (s.Built && s.Product == p) { onShelves += s.Stock; room += s.Capacity; }
+                string shelf = room > 0 ? L.Get("ui.goods.on_shelf", onShelves, room) : "<#FFB3C0>" + L.Get("ui.goods.no_shelf") + "</>";
+                stock.Text = "<box> " + L.Get("ui.goods.stored", p.Stored) + "   " + shelf;
+                price.Show(p);
+                for (int i = 0; i < fanIcons.Length; i++) fanIcons[i].Overlay = Sim.Stats.Visits(p.Def.lovedBy[i]) > 0 ? UiTheme.Clear : UiTheme.Hex(0x160B33, 235);
 
-            int units = UnitsToOrder(p);
-            bool ready = Sim.Inventory.CheckOrder(p, units) == OrderResult.Ok;
-            c.OrderTop.Text = L.Get("ui.goods.order", units);
-            c.OrderCost.Text = "<coin> " + L.Num(Sim.Inventory.OrderCost(p, units));
-            if (ready == c.Ready) return;
-            c.Ready = ready;
-            c.Order.Shape.Style = ready ? UiTheme.ButtonGreen() : UiTheme.ButtonGrey();
+                DeliveryOrder first = null;
+                int incoming = 0;
+                foreach (DeliveryOrder o in Sim.Inventory.Orders)
+                {
+                    if (o.Product != p) continue;
+                    incoming += o.Units;
+                    if (first == null || o.TimeLeft < first.TimeLeft) first = o;
+                }
+                Ui.Show(wayBar, first != null);
+                if (first != null)
+                {
+                    wayBar.Value = first.Progress01;
+                    way.Text = L.Get("ui.goods.on_way", incoming, NumberFormatter.Time(Math.Ceiling(first.TimeLeft)));
+                }
+
+                int units = UnitsToOrder(p), ready = Sim.Inventory.CheckOrder(p, units) == OrderResult.Ok ? 1 : 0;
+                top.Text = L.Get("ui.goods.order", units);
+                cost.Text = "<coin> " + L.Num(Sim.Inventory.OrderCost(p, units));
+                if (ready == shown) return;
+                shown = ready;
+                order.Shape.Style = ready == 1 ? UiTheme.ButtonGreen() : UiTheme.ButtonGrey();
+            };
         }
     }
 }

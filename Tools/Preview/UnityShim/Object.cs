@@ -151,7 +151,7 @@ namespace UnityEngine
         public void StopCoroutine(IEnumerator e) { m_Coroutines.RemoveAll(c => c.stack.Contains(e)); }
         public void StopAllCoroutines() { foreach (Coroutine c in m_Coroutines) c.done = true; m_Coroutines.Clear(); }
         public static void print(object o) => Debug.Log(o);
-        protected void MarkDirty() { }
+        protected void MarkNativeDirty() { }
         public bool useGUILayout { get; set; }
         public bool destroyCancellationTokenRaised => false;
     }

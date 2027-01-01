@@ -44,7 +44,7 @@ event.crystal_rain.desc | Собирай кристаллы, пока не ис�
 event.dragon_day.name | День драконов | Dragon Day | Den draků | 巨龙日
 event.dragon_day.desc | Сегодня заходят только драконы. Щедрые! | Only dragons visit today. Generous ones! | Dnes chodí jen draci. A štědří! | 今天只有龙光临，而且很大方！
 event.reverse_reality.name | Обратная реальность | Reverse Reality | Obrácená realita | 逆转现实
-event.reverse_reality.desc | Все ходят задом наперёд, а опыта вдвое больше | Everyone walks backwards, experience is doubled | Všichni chodí pozpátku, zkušenosti jsou dvojnásobné | 大家都倒着走，经验翻倍
+event.reverse_reality.desc | Все ходят задом наперёд и платят в полтора раза больше | Everyone walks backwards and pays half as much again | Všichni chodí pozpátku a platí o polovinu víc | 大家都倒着走，付款多出一半
 event.black_hole.name | Чёрная дыра | Black Hole | Černá díra | 黑洞
 event.black_hole.desc | Необычный гость забирает остатки с полок и щедро платит | A strange guest takes what is left on shelves and pays well | Zvláštní host bere zbytky z regálů a dobře platí | 奇怪的客人带走货架余货并慷慨付款
 event.giants_shop.name | Магазин великанов | Giants' Shop | Obchod obrů | 巨人商店

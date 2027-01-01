@@ -242,6 +242,16 @@ namespace MonsterMart.Game
             else Ui.Toasts.Hint("coin", L.Get("ui.need_coins"));
         }
 
+        /// <summary>Нажатие на место для новой кассы.</summary>
+        public void BuildCheckout(CheckoutController checkout)
+        {
+            BuyResult result = Sim.Checkouts.Buy(checkout.Station);
+            if (result == BuyResult.Ok) return;
+            AudioManager.Play("error");
+            if (result == BuyResult.NeedShopLevel) Ui.Toasts.Hint("lock", L.Get("ui.need_shop", Sim.Checkouts.SlotOf(checkout.Station).requiredShopLevel));
+            else Ui.Toasts.Hint("coin", L.Get("ui.need_coins"));
+        }
+
         /// <summary>Стрелка над полкой: улучшить на один уровень.</summary>
         public void QuickUpgrade(ShelfState shelf)
         {

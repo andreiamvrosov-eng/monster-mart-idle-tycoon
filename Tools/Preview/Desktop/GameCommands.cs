@@ -82,6 +82,16 @@ namespace MonsterMart.Preview
                 case "calm": for (int i = 0; i < 12; i++) { Program.Step(0.5f); if (Game.Ui.ModalOpen) { Game.Ui.Back(); i = Math.Max(0, i - 3); } } break;
                 case "bare": foreach (UiLayer l in new[] { Game.Ui.WorldLayer, Game.Ui.HudLayer, Game.Ui.SheetLayer, Game.Ui.EffectLayer, Game.Ui.TopLayer }) Ui.Show(l.Canvas, c[1] != "on"); break;
                 case "parts": Parts((int)N(c[1])); break;
+                case "sheet": Game.Ui.Open((SheetKind)Enum.Parse(typeof(SheetKind), c[1])); break;
+                case "store": Game.Ui.OpenStore((StorePage)Enum.Parse(typeof(StorePage), c[1])); break;
+                case "win": Window(c); break;
+                case "close": Game.Ui.CloseModals(); Game.Ui.CloseSheet(); break;
+                case "roll": Roll((float)N(c[1])); break;
+                case "server": Sim.Clock.SetServerTime((long)N(c[1])); Sim.Network.ReportSuccess(0.05f); break;
+                case "testshop": Sim.Purchases.Backend = new TestStore(); Sim.Ads.Backend = new TestAds(); break;
+                case "furnish": Game.Ui.Furniture.Begin(c.Length > 1 ? Sim.Decor.Placed.First(p => p.Def.id == c[1]) : null); break;
+                case "cores": Sim.Wallet.AddPrestigeCores((int)N(c[1])); break;
+                case "earn": Sim.Stats.Count(Metric.Earned, N(c[1])); break;
                 case "bot": Bot((float)N(c[1])); break;
                 case "state": Print(); break;
                 case "save": Expect(Game.SaveNow(), "сохранение не удалось"); break;
@@ -168,6 +178,59 @@ namespace MonsterMart.Preview
         }
 
         /// <summary>Сколько памяти и времени уходит на каждую часть кадра.</summary>
+        /// <summary>Открыть окно по имени; для карточек второе слово — что показать.</summary>
+        private static void Window(string[] c)
+        {
+            UIManager ui = Game.Ui;
+            switch (c[1])
+            {
+                case "GuestCard": ui.GuestCard.Open(Sim.Database.Customer(c[2])); return;
+                case "Product": ui.Product.Open(Sim.Inventory.Get(c[2])); return;
+                case "Look": ui.Look.Open(Sim.Database.Cosmetic(c[2])); return;
+                case "Set": if (Sim.Database.StoreItem(c[2]) != null) ui.Set.Open(Sim.Database.StoreItem(c[2])); else ui.Set.Open(Sim.Database.packs.First(p => p.id == c[2])); return;
+                case "Workplace": ui.Workplace.Open(Sim.Employees.All.First(e => e.Def.id == c[2])); return;
+                case "DecorCard": ui.DecorCard.Open(Sim.Database.Decor(c[2])); return;
+                case "Reward": ui.Reward.Show("gift", "Награда", "Проверка", "Текст", UnityEngine.Color.yellow, Sim.RewardBox.TryGrant("stand_" + _gifts++, Sim.Database.dailyCalendar[29].rewards), true); return;
+            }
+            object w = typeof(UIManager).GetField(c[1]).GetValue(ui);
+            if (c.Length > 2) w.GetType().GetMethod("Open", new[] { typeof(int) }).Invoke(w, new object[] { (int)N(c[2]) });
+            else w.GetType().GetMethod("Open", Type.EmptyTypes).Invoke(w, null);
+        }
+
+        /// <summary>Прокрутить открытое окно или панель до отметки.</summary>
+        private static void Roll(float to)
+        {
+            UIManager ui = Game.Ui;
+            object top = null;
+            int order = -1;
+            foreach (var f in typeof(UIManager).GetFields())
+                if (f.GetValue(ui) is ListModal m && m.Active && m.Order > order) { top = m; order = m.Order; }
+            top ??= ui.Get(ui.Opened);
+            for (Type t = top.GetType(); t != null; t = t.BaseType)
+            {
+                var f = t.GetField("Scroll", Hidden | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly);
+                if (f == null) continue;
+                ((UiScroll)f.GetValue(top)).JumpTo(to);
+                return;
+            }
+        }
+
+        /// <summary>Проверочный магазин: покупка проходит сразу, деньги не участвуют.</summary>
+        private sealed class TestStore : IStoreBackend
+        {
+            public bool Ready => true;
+            public bool IsTest => true;
+            public string PriceOf(string id) => null;
+            public void Buy(string id, Action<PurchaseResult, string> done) => done(PurchaseResult.Success, "стенд-" + id + "-" + Guid.NewGuid().ToString("N"));
+            public void Restore(Action<string, string> owned, Action<PurchaseResult> done) => done(PurchaseResult.Success);
+        }
+
+        private sealed class TestAds : IAdsBackend
+        {
+            public bool Ready => true;
+            public void Show(Action<bool> done) => done(true);
+        }
+
         private static void Parts(int frames)
         {
             const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;

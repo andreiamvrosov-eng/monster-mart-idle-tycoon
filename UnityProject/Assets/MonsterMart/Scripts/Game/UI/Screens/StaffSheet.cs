@@ -1,112 +1,27 @@
 using System;
-using System.Collections.Generic;
 using MonsterMart.Core;
 using UnityEngine;
 
 namespace MonsterMart.Game
 {
-    /// <summary>«Сотрудники»: наём и обучение кассира, знакомые покупатели.</summary>
+    /// <summary>«Сотрудники»: вся команда, наём, обучение и рабочие места.</summary>
     public sealed class StaffSheet : Sheet
     {
-        private const float StaffHeight = 300f, GuestHeight = 168f;
-
-        private sealed class Guest
-        {
-            public CustomerDefinition Def;
-            public UiShape Shape;
-            public UiIcon Icon;
-            public GameText Name, Ability, Visits;
-            public UiIcon[] Loves;
-        }
-
-        private readonly EmployeeState _staff;
-        private readonly UiShape _card;
-        private readonly GameText _name, _role, _text, _effect, _top, _cost, _level, _guestsTitle;
-        private readonly UiButton _buy;
-        private readonly UiShape _badge;
+        private const float CardHeight = 226f;
+        private readonly UiFlow _flow;
         private readonly BuyModeBar _mode;
-        private readonly List<Guest> _guests = new List<Guest>();
-        private bool _green = true;
+        private UiButton _first;
+        private int _shown = -1;
 
-        public StaffSheet(GameManager game, UiLayer layer) : base(game, layer, SheetKind.Staff, "ui.staff.title", "employee_octavia", 0.63f, 76f)
+        public StaffSheet(GameManager game, UiLayer layer) : base(game, layer, SheetKind.Staff, "ui.staff.title", "employee_octavia", 0.72f, 76f)
         {
-            _mode = new BuyModeBar(Head, Refresh);
+            _mode = new BuyModeBar(Head, () => _flow.Tick(true));
             _mode.Rect.Stretch(0f, 0f, 0f, 2f);
-            _staff = Sim.Employees.All[0];
-            _card = Ui.Panel("Employee", Scroll.Content, UiTheme.CardGold()).Row(8f, 4f, 8f, StaffHeight);
-            Transform t = _card.transform;
-            UiShape slot = Ui.Panel("Slot", t, UiTheme.Slot(32f)).Place(Ui.Left, 18f, 0f, 236f, 260f);
-            Ui.Icon("Portrait", slot.transform, "employee_" + _staff.Def.id).Place(Ui.Centre, 0f, 6f, 246f, 246f);
-            _badge = Ui.Panel("Level", t, UiTheme.Badge(UiTheme.Violet)).Place(Ui.Left, Ui.Centre, 136f, -118f, 150f, 48f);
-            _level = Ui.Title("Text", _badge.transform, "", 29f, UiTheme.White).Stretch(6f, 0f, 6f, 0f);
-            _name = Ui.Title("Name", t, "", 42f, UiTheme.White, TextAnchor.MiddleLeft).Row(276f, 16f, 20f, 52f);
-            _role = Ui.Label("Role", t, "", 27f, UiTheme.Gold, TextAnchor.MiddleLeft).Row(276f, 66f, 20f, 34f);
-            _text = Ui.Label("Text", t, "", 26f, UiTheme.Hex(0xE3D7FF), TextAnchor.UpperLeft).Row(276f, 104f, 22f, 72f);
-            _text.Wrap = true;
-            _text.Shrink = true;
-            _effect = Ui.Label("Effect", t, "", 27f, UiTheme.White, TextAnchor.MiddleLeft).Row(276f, 190f, 296f, 88f);
-            _effect.Wrap = true;
-            _effect.Shrink = true;
-            _buy = Ui.Button("Buy", t, UiTheme.ButtonGreen(), () => { if (!Buy()) _buy.Refuse(); });
-            _buy.Place(Ui.BottomRight, -18f, 16f, 268f, 110f);
-            _buy.Sound = "";
-            _buy.Repeat = () => _staff.Hired && Buy();
-            _top = Ui.Label("Top", _buy.Content, "", 26f, UiTheme.White, TextAnchor.MiddleCenter).Row(4f, 6f, 4f, 34f);
-            _top.Shrink = true;
-            _cost = Ui.Title("Cost", _buy.Content, "", 38f, UiTheme.White).Row(2f, 38f, 2f, 52f);
-            _cost.Shrink = true;
-
-            float y = 4f + StaffHeight + 18f;
-            _guestsTitle = Ui.Title("GuestsTitle", Scroll.Content, "", 36f, UiTheme.White, TextAnchor.MiddleLeft).Row(24f, y, 24f, 50f);
-            y += 60f;
-            foreach (CustomerDefinition d in Sim.Database.customers)
-            {
-                Guest g = Create(d);
-                g.Shape.Row(8f, y, 8f, GuestHeight);
-                y += GuestHeight + CardGap;
-                _guests.Add(g);
-            }
-            Scroll.SetHeight(y);
+            _flow = new UiFlow(Scroll);
         }
 
-        public RectTransform BuyRect { get { return (RectTransform)_buy.transform; } }
-
-        private Guest Create(CustomerDefinition d)
-        {
-            var g = new Guest { Def = d, Shape = Ui.Panel("Guest_" + d.id, Scroll.Content, UiTheme.Card()) };
-            Transform t = g.Shape.transform;
-            UiShape slot = Ui.Panel("Slot", t, UiTheme.Slot()).Place(Ui.Left, 16f, 0f, 138f, 138f);
-            g.Icon = Ui.Icon("Icon", slot.transform, "customer_" + d.id).Stretch(2f, 2f, 2f, 2f);
-            g.Name = Ui.Title("Name", t, "", 32f, UiTheme.White, TextAnchor.MiddleLeft).Row(174f, 12f, 250f, 44f);
-            g.Name.Shrink = true;
-            g.Ability = Ui.Label("Ability", t, "", 26f, UiTheme.Hex(0xE3D7FF), TextAnchor.UpperLeft).Row(174f, 58f, 250f, 96f);
-            g.Ability.Wrap = true;
-            g.Ability.Shrink = true;
-            g.Visits = Ui.Label("Visits", t, "", 25f, UiTheme.Muted, TextAnchor.MiddleRight).Place(Ui.TopRight, -20f, -14f, 226f, 40f);
-            g.Visits.Shrink = true;
-            var loves = new List<string>();
-            foreach (ProductDefinition p in Sim.Database.products)
-                foreach (string who in p.lovedBy) if (who == d.id) loves.Add(p.id);
-            g.Loves = new UiIcon[Mathf.Min(3, loves.Count)];
-            for (int i = 0; i < g.Loves.Length; i++) g.Loves[i] = Ui.Icon("Love" + i, t, "product_" + loves[i]).Place(Ui.BottomRight, -18f - i * 74f, 14f, 78f, 78f);
-            return g;
-        }
-
-        private bool Buy()
-        {
-            if (!_staff.Hired)
-            {
-                BuyResult result = Sim.Employees.Hire(_staff);
-                if (result != BuyResult.Ok) { Game.Ui.Toasts.Hint("coin", L.Get("ui.need_coins")); return false; }
-                Refresh();
-                return true;
-            }
-            if (!Sim.Employees.Upgrade(_staff, BuyModeBar.Mode)) { Game.Ui.Toasts.Hint("coin", L.Get("ui.need_coins")); return false; }
-            Game.OnUpgraded(null);
-            _buy.Celebrate();
-            Refresh();
-            return true;
-        }
+        /// <summary>Кнопка первого кассира: на неё показывает обучение.</summary>
+        public RectTransform BuyRect { get { return _first != null ? (RectTransform)_first.transform : Scroll.View; } }
 
         protected override void OnShown() { _mode.Sync(); }
 
@@ -114,53 +29,178 @@ namespace MonsterMart.Game
         {
             base.Relocalize();
             _mode.Sync();
-            _guestsTitle.Text = L.Get("ui.staff.guests");
-            _name.Text = L.Get(_staff.Def.NameKey);
-            _role.Text = L.Get("ui.role.cashier");
-            _text.Text = L.Get(_staff.Def.DescriptionKey);
+            if (Visible) Fill();
+        }
+
+        private bool IsOpen(EmployeeState e) { return e.Hired || Sim.Building.ShopLevel >= e.Def.requiredShopLevel; }
+
+        private void Fill()
+        {
+            _shown = Sim.Building.ShopLevel;
+            _first = null;
+            _flow.Clear();
+            _flow.Add("Summary", 92f, Summary);
+            int locked = 0;
+            foreach (EmployeeState e in Sim.Employees.All)
+            {
+                // Из тех, кто придёт позже, видны только ближайшие.
+                if (!IsOpen(e) && ++locked > 4) continue;
+                EmployeeState worker = e;
+                _flow.Add("Employee_" + e.Def.id, CardHeight, root => Card(root, worker));
+            }
+            _flow.Layout();
         }
 
         public override void Refresh()
         {
-            Ui.Show(_badge, _staff.Hired);
-            _level.Text = L.Get("ui.level_short", _staff.Level);
-            bool green;
-            if (!_staff.Hired)
-            {
-                BigNumber cost = BigNumber.FromDouble(_staff.Def.hireCost);
-                green = Sim.Employees.CheckHire(_staff) == BuyResult.Ok;
-                _top.Text = L.Get("ui.staff.hire");
-                _cost.Text = "<coin> " + L.Num(cost);
-                _effect.Text = L.Get("ui.staff.speed") + "\n<#73FF57>" + Rate(_staff.WorkRateAt(1)) + "</>";
-            }
-            else
-            {
-                UpgradeQuote q = Sim.Employees.Quote(_staff, BuyModeBar.Mode);
-                green = q.Affordable && !q.MaxedOut;
-                string now = Rate(_staff.WorkRateAt(_staff.Level));
-                _top.Text = q.MaxedOut ? "" : L.Get("ui.plus_levels", q.Levels);
-                _cost.Text = q.MaxedOut ? L.Get("ui.max") : "<coin> " + L.Num(q.Cost);
-                _effect.Text = L.Get("ui.staff.speed") + "\n<#FFFFFF>" + now + "</>" + (q.MaxedOut ? "" : " <next> <#73FF57>" + Rate(_staff.WorkRateAt(_staff.Level + Math.Max(1, q.Levels))) + "</>");
-            }
-            if (green != _green)
-            {
-                _green = green;
-                _buy.Shape.Style = green ? UiTheme.ButtonGreen() : UiTheme.ButtonGrey();
-            }
-            foreach (Guest g in _guests)
-            {
-                long visits = Sim.Stats.Visits(g.Def.id);
-                bool known = visits > 0;
-                g.Icon.Overlay = known ? UiTheme.Clear : UiTheme.Hex(0x160B33, 245);
-                g.Shape.Style = known ? UiTheme.Card() : UiTheme.CardLocked();
-                g.Name.Text = known ? L.Get(g.Def.NameKey) : "???";
-                bool later = Sim.Building.ShopLevel < g.Def.requiredShopLevel;
-                g.Ability.Text = known ? L.Get(g.Def.AbilityKey, L.Num(g.Def.AbilityValue)) : later ? L.Get("ui.guest_at_shop", g.Def.requiredShopLevel) : L.Get("ui.guest_soon");
-                g.Visits.Text = known ? L.Plural("ui.visits", visits) : "";
-                foreach (UiIcon icon in g.Loves) Ui.Show(icon, known);
-            }
+            if (_shown != Sim.Building.ShopLevel) Fill();
+            _flow.Tick(true);
         }
 
-        private static string Rate(float perSecond) { return L.Get("ui.value.per_second", NumberFormatter.Decimal(perSecond, 2)); }
+        public override void Tick(float dt)
+        {
+            base.Tick(dt);
+            _flow.Tick(false);
+        }
+
+        private Action Summary(RectTransform root)
+        {
+            UiShape card = Ui.Panel("Card", root, UiTheme.CardGold()).Stretch();
+            Ui.Icon("Icon", card.transform, "users").Place(Ui.Left, Ui.Centre, 52f, 0f, 54f, 54f);
+            GameText team = Ui.Title("Team", card.transform, "", 32f, UiTheme.White, TextAnchor.MiddleLeft).Stretch(96f, 0f, 500f, 0f);
+            team.Shrink = true;
+            GameText income = Ui.Label("Income", card.transform, "", 28f, UiTheme.Green, TextAnchor.MiddleRight).Stretch(470f, 0f, 26f, 0f);
+            income.Shrink = true;
+            return () =>
+            {
+                team.Text = L.Get("ui.staff.team", Sim.Employees.HiredCount, Sim.Employees.All.Count);
+                income.Text = L.Get("ui.staff.auto", "<coin> " + NumberFormatter.PerSecond(Sim.Economy.AutomatedPerSecond) + L.Get("ui.per_second"));
+            };
+        }
+
+        private Action Card(RectTransform root, EmployeeState e)
+        {
+            UiShape card = Ui.Panel("Card", root, UiTheme.Card()).Stretch();
+            Transform t = card.transform;
+            Color32 color = UiTheme.Parse(e.Def.color);
+            ShapeStyle slotStyle = UiTheme.Slot(30f);
+            slotStyle.line = color;
+            UiShape slot = Ui.Panel("Slot", t, slotStyle).Place(Ui.Left, 14f, 6f, 176f, 190f);
+            UiIcon icon = Ui.Icon("Portrait", slot.transform, "employee_" + e.Def.id).Place(Ui.Centre, 0f, 4f, 184f, 184f);
+            UiShape badge = Ui.Panel("Level", t, UiTheme.Badge(UiTheme.Violet)).Place(Ui.Left, Ui.Centre, 102f, -88f, 132f, 42f);
+            GameText level = Ui.Title("Text", badge.transform, "", 26f, UiTheme.White).Stretch(6f, 0f, 6f, 0f);
+            level.Shrink = true;
+            UiIcon padlock = Ui.Icon("Lock", slot.transform, "lock").Place(Ui.Centre, 0f, 0f, 70f, 70f);
+            GameText name = Ui.Title("Name", t, L.Get(e.Def.NameKey), 36f, UiTheme.White, TextAnchor.MiddleLeft).Row(208f, 10f, 296f, 44f);
+            name.Shrink = true;
+            GameText role = Ui.Label("Role", t, L.Get("ui.role." + e.Def.role.ToString().ToLowerInvariant()), 27f, Color32.Lerp(color, UiTheme.White, 0.35f), TextAnchor.MiddleLeft).Row(208f, 54f, 296f, 34f);
+            role.Shrink = true;
+            GameText text = Ui.Label("Text", t, L.Get(e.Def.DescriptionKey), 25f, UiTheme.Hex(0xE3D7FF), TextAnchor.UpperLeft).Row(208f, 90f, 296f, 64f);
+            text.Wrap = true;
+            text.Shrink = true;
+            GameText effect = Ui.Label("Effect", t, "", 27f, UiTheme.White, TextAnchor.MiddleLeft).Row(208f, 160f, 296f, 48f);
+            effect.Shrink = true;
+
+            UiButton place = Ui.Button("Place", t, UiTheme.Radius(UiTheme.ButtonViolet(), 24f), () => Game.Ui.Workplace.Open(e));
+            place.Place(Ui.TopRight, -16f, -14f, 268f, 74f);
+            place.Content.Stretch();
+            GameText where = Ui.Title("Text", place.Content, "", 27f, UiTheme.White).Stretch(12f, 0f, 12f, 8f);
+            where.Shrink = true;
+
+            UiButton buy = null;
+            buy = Ui.Button("Buy", t, UiTheme.ButtonGreen(), () => { if (!Act(e, buy)) buy.Refuse(); });
+            buy.Place(Ui.BottomRight, -16f, 14f, 268f, 118f);
+            buy.Sound = "";
+            buy.Repeat = () => e.Hired && Act(e, buy);
+            GameText top = Ui.Label("Top", buy.Content, "", 26f, UiTheme.White, TextAnchor.MiddleCenter).Row(4f, 8f, 4f, 36f);
+            top.Shrink = true;
+            GameText cost = Ui.Title("Cost", buy.Content, "", 39f, UiTheme.White).Row(2f, 42f, 2f, 54f);
+            cost.Shrink = true;
+            if (e == Sim.Employees.All[0]) _first = buy;
+            int state = -1;
+            return () =>
+            {
+                bool open = IsOpen(e), green;
+                if (!open)
+                {
+                    green = false;
+                    text.Text = L.Get("ui.unlock_at_shop", e.Def.requiredShopLevel);
+                    effect.Text = "";
+                }
+                else if (!e.Hired)
+                {
+                    green = Sim.Employees.CheckHire(e) == BuyResult.Ok;
+                    text.Text = L.Get(e.Def.DescriptionKey);
+                    top.Text = L.Get("ui.staff.hire");
+                    cost.Text = "<coin> " + L.Num(e.Def.hireCost);
+                    effect.Text = Effect(e, 1, 0);
+                }
+                else
+                {
+                    UpgradeQuote q = Sim.Employees.Quote(e, BuyModeBar.Mode);
+                    green = q.Affordable && !q.MaxedOut;
+                    top.Text = q.MaxedOut ? "" : L.Get("ui.plus_levels", q.Levels);
+                    cost.Text = q.MaxedOut ? L.Get("ui.max") : "<coin> " + L.Num(q.Cost);
+                    effect.Text = Effect(e, e.Level, q.MaxedOut ? 0 : Math.Min(e.Def.maxLevel, e.Level + Math.Max(1, q.Levels)));
+                    level.Text = L.Get("ui.level_short", e.Level);
+                    if (WorkplaceModal.Has(e)) where.Text = WorkplaceModal.Describe(Sim, e);
+                }
+                int now = (open ? 1 : 0) | (e.Hired ? 2 : 0) | (green ? 4 : 0);
+                if (now == state) return;
+                state = now;
+                card.Style = !open ? UiTheme.CardLocked() : e.Hired ? UiTheme.Card() : UiTheme.CardGold();
+                icon.Overlay = open ? UiTheme.Clear : UiTheme.Hex(0x160B33, 235);
+                name.Solid(open ? UiTheme.White : UiTheme.Muted);
+                Ui.Show(padlock, !open);
+                Ui.Show(badge, e.Hired);
+                Ui.Show(buy, open);
+                Ui.Show(place, WorkplaceModal.Has(e));
+                buy.Shape.Style = green ? UiTheme.ButtonGreen() : UiTheme.ButtonGrey();
+            };
+        }
+
+        private bool Act(EmployeeState e, UiButton button)
+        {
+            if (!e.Hired)
+            {
+                BuyResult result = Sim.Employees.Hire(e);
+                if (result != BuyResult.Ok) { Shopping.Explain(Game, result, false, e.Def.requiredShopLevel); return false; }
+                Refresh();
+                return true;
+            }
+            if (!Sim.Employees.Upgrade(e, BuyModeBar.Mode))
+            {
+                Game.Ui.Toasts.Hint("coin", L.Get(e.Level >= e.Def.maxLevel ? "ui.max" : "ui.need_coins"));
+                return false;
+            }
+            Game.OnUpgraded(null);
+            button.Celebrate();
+            _flow.Tick(true);
+            return true;
+        }
+
+        /// <summary>Чем полезен сотрудник на этом уровне и что даст следующий.</summary>
+        private static string Effect(EmployeeState e, int level, int next)
+        {
+            string line = L.Get("ui.work.effect." + e.Def.role.ToString().ToLowerInvariant()) + "  <#FFFFFF>" + Value(e, level) + "</>";
+            return next > level ? line + " <next> <#73FF57>" + Value(e, next) + "</>" : line;
+        }
+
+        private static string Value(EmployeeState e, int level)
+        {
+            switch (e.Def.role)
+            {
+                case EmployeeRole.Cashier: return L.Get("ui.value.per_second", NumberFormatter.Decimal(e.WorkRateAt(level), 2));
+                case EmployeeRole.Loader:
+                case EmployeeRole.RobotHelper:
+                case EmployeeRole.Teleporter: return L.Get("ui.value.units", e.CarryAt(level));
+                case EmployeeRole.Courier:
+                case EmployeeRole.Drone:
+                case EmployeeRole.Engineer:
+                case EmployeeRole.StoreAdmin:
+                case EmployeeRole.Scientist: return "+" + NumberFormatter.Percent(e.BonusAt(level));
+                default: return "×" + NumberFormatter.Decimal(e.WorkRateAt(level) / e.WorkRateAt(1), 2);
+            }
+        }
     }
 }

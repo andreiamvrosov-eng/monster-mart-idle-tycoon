@@ -66,7 +66,7 @@ ui.shelf.no_stock = Tohle zboží ve skladu není
 ui.shelf.choose = Co prodávat v tomto regálu
 
 # Сотрудники
-ui.staff.title = Tým a hosté
+ui.staff.title = Zaměstnanci
 ui.staff.hire = Najmout
 ui.staff.hired = Je v týmu! Pokladna teď pracuje sama.
 ui.staff.speed = Rychlost práce
@@ -84,7 +84,7 @@ ui.build.now = Teď: úroveň {0} — {1}
 ui.build.next = Úroveň {0} — {1}
 ui.build.opens = Odemkne se:
 ui.build.expand = Rozšířit
-ui.build.full = Celá čtvrť ti závidí!\nDalší patra přijdou v příštích aktualizacích.
+ui.build.full = Říše monster je hotová!\nVýš už jsou jen hvězdy.
 ui.build.shelves = Místa pro regály
 ui.build.shelf = Regál {0}
 ui.build.sells = Prodává: {0}
@@ -222,7 +222,7 @@ byte.idle.3 = Myslím, že někdo snědl výlohu. Žertuju. Asi.
 byte.idle.4 = Spokojení hosté nechávají spropitné. Nenech je čekat!
 byte.idle.5 = Sliz zase nechal lepkavou minci. Je tvoje, když ji stihneš!
 byte.idle.6 = Sto klepnutí a naskočí TURBO. Počítal jsem to!
-byte.idle.7 = V noci je obchod nejhezčí. Proto je u nás pořád noc.
+byte.idle.7 = Mince spí jen v peněžence. Zbytečně je nebuď!
 byte.idle.8 = Kameru posuneš prstem, přiblížíš dvěma. Detaily miluju!
 
 # Товары
@@ -653,7 +653,7 @@ event.crystal_rain.desc = Sbírej krystaly, než zmizí
 event.dragon_day.name = Den draků
 event.dragon_day.desc = Dnes chodí jen draci. A štědří!
 event.reverse_reality.name = Obrácená realita
-event.reverse_reality.desc = Všichni chodí pozpátku, zkušenosti jsou dvojnásobné
+event.reverse_reality.desc = Všichni chodí pozpátku a platí o polovinu víc
 event.black_hole.name = Černá díra
 event.black_hole.desc = Zvláštní host bere zbytky z regálů a dobře platí
 event.giants_shop.name = Obchod obrů
@@ -967,3 +967,507 @@ pack.season_dragon = Ohnivý balíček
 pack.season_cyber = Kyberpunkový balíček
 pack.season_galaxy = Vesmírný balíček
 pack.season_glitch = Glitchový balíček
+
+# Общее
+ui.tab.store = Obchod
+ui.tab.worlds = Světy
+ui.close = Zavřít
+ui.open = Otevřít
+ui.buy = Koupit
+ui.claim = Vzít
+ui.claim_all = Vzít vše ({0})
+ui.contents = Co je uvnitř
+ui.need_crystals = Nedostatek krystalů
+ui.reward.duplicate = Tohle už máš – dostáváš krystaly!
+ui.time.days = {0} d {1} h
+ui.time.hours = {0} h {1} min
+ui.time.minutes = {0} min
+ui.grade.low = nízká
+ui.grade.normal = střední
+ui.grade.high = vysoká
+ui.grade.top = obrovská
+
+# Редкость
+rarity.common = Běžný
+rarity.uncommon = Neobvyklý
+rarity.rare = Vzácný
+rarity.epic = Epický
+rarity.legendary = Legendární
+rarity.mythic = Mýtický
+rarity.secret = Tajný
+
+# Награды
+reward.coins = Mince
+reward.crystals = Krystaly
+reward.reputation = Reputace
+reward.experience = Zkušenosti
+reward.cores = Jádra
+reward.moneyboost = Dvojitý příjem
+reward.moneyboost.about = Všechny prodeje vynesou dvakrát tolik mincí
+reward.experienceboost = Dvojité zkušenosti
+reward.experienceboost.about = Úrovně rostou dvakrát rychleji
+reward.staffboost = Rychlý tým
+reward.staffboost.about = Všichni zaměstnanci pracují jedenapůlkrát rychleji
+reward.freedelivery = Doprava zdarma
+reward.freedelivery.about = Bez dopravy stojí objednávky polovinu
+
+# Ежедневный подарок
+ui.daily.title = Denní dárek
+ui.daily.about = Nový dárek přesně 24 hodin po předchozím. Když den vynecháš, o nic nepřijdeš.
+ui.daily.final = Hlavní cena měsíce
+ui.daily.day = Den {0}
+ui.daily.thing = Dárek
+ui.daily.speech = Šéfe, dárek pro tebe!
+ui.daily.offline_title = Bez připojení
+ui.daily.next = Další dárek
+ui.daily.claim = Vzít dárek: den {0}
+ui.daily.offline = Připojte se k internetu a vyzvedněte si dárek
+ui.daily.wait = Za {0}
+byte.gift = Šéfe, dárek pro tebe!
+
+# Дорога уровней
+ui.road.title = Cesta úrovní
+
+# Сезон
+ui.season.title = Sezóna
+ui.season.guests = Hosté sezóny
+ui.season.guest_points = Trojnásobek bodů
+ui.season.road = Cesta odměn zdarma
+ui.season.step = Stupeň {0}
+ui.season.about = Body získáš za hosty, události a úkoly. Co získáš, zůstane navždy a sezóna se za rok vrátí.
+ui.season.left = Zbývá dní: {0}
+ui.season.points = Body: {0} / {1}
+ui.season.new = Začala nová sezóna!
+
+# Задания
+ui.quests.title = Úkoly
+ui.quests.daily = Denní
+ui.quests.weekly = Týdenní
+ui.quests.world = Tohoto světa
+ui.quests.world_about = „{0}“: splň všechny úkoly a dorazí obr: {1}!
+ui.quests.none = Úkoly se objeví po výuce
+ui.quests.chest_daily = Denní truhla
+ui.quests.chest_weekly = Týdenní truhla
+ui.quests.chest_text = Všechny úkoly splněny!
+ui.quests.finale = Obr: {0}
+ui.quests.finale_done = Svět dokončen! Odměna získána: {0}, zisk +{1} navždy
+ui.quests.finale_ready = Už je u dveří! Odměna: {0}, zisk +{1} navždy
+ui.quests.finale_wait = Přijde, až splníš všechny úkoly. Odměna: {0}, zisk +{1} navždy
+ui.quests.finale_locked = Nejdřív splň úkoly tohoto světa
+ui.quests.call = Zavolat obra
+ui.quests.refresh = Nové za {0}
+ui.quests.done = Úkol splněn!
+
+# Достижения
+ui.achievements.title = Úspěchy
+ui.achievements.count = Získáno {0} z {1}
+ui.achievements.unlocked = Nový úspěch!
+
+# Коллекция
+ui.collection.title = Sbírka
+ui.collection.guests = Hosté
+ui.collection.sets = Sady
+ui.collection.secrets = Tajemství
+ui.collection.count = Nasbíráno {0} z {1}
+ui.collection.soon = Brzy dorazí
+ui.collection.sets_about = Poznej všechny hosty jedné vzácnosti. Každá sada navždy zvýší zisk o {0}.
+ui.collection.set_bonus = Zisk +{0} navždy
+ui.collection.set_done = Sada kompletní!
+ui.collection.star = Nová hvězda hosta!
+ui.collection.secrets_about = V obchodě je ukryto dvacet tajemství. Za každé je odměna.
+ui.collection.secret = Tajemství č. {0}
+ui.collection.card = Karta hosta
+ui.collection.not_met = Ještě se neznáte. Určitě se zastaví!
+ui.collection.all_stars = Všechny hvězdy získány!
+ui.collection.first_star = První hvězda je za první návštěvu
+ui.collection.next_star = Za další hvězdu: {0}
+ui.collection.ability_hidden = Schopnost se ukáže po seznámení
+ui.guest.speed = Rychlost:
+ui.guest.patience = Trpělivost:
+ui.guest.budget = Štědrost:
+ui.guest.basket = Kupuje, ks:
+ui.guest.loves = Oblíbené zboží
+ui.guest.loves_all = Má rád všechno
+
+# Возвращение
+ui.offline.title = WELCOME BACK, BOSS!
+ui.offline.absent = Byl jsi pryč
+ui.offline.paid = Placený čas
+ui.offline.customers = Hostů
+ui.offline.goods = Prodáno zboží
+ui.offline.about = Bez tebe tým pracuje na {0}, nejvýše {1} h
+ui.offline.claim = VZÍT ZISK
+ui.offline.double = X2 ZA REKLAMU
+byte.offline = Šéfe, zatímco jsi byl pryč, trochu jsme vydělali!
+bonus.vip = VIP
+bonus.double_money = Double Money
+bonus.double_xp = Double XP
+bonus.prestige = Znovuzrození
+bonus.worlds = Dokončené světy
+bonus.collection = Sady hostů
+bonus.boost = Dočasný bonus
+ui.ads.not_watched = Reklama nebyla dokončena, bez odměny
+
+# Перерождение
+ui.prestige.title = Znovuzrození
+ui.prestige.about = Předej obchod do dobrých tlapek a otevři nový. Za vše vydělané dostaneš jádra, která navždy posílí každý další obchod.
+ui.prestige.go = Znovu se zrodit
+ui.prestige.earned = Vyděláno v tomto obchodě: {0}
+ui.prestige.more = Vydělej ještě trochu a získáš první jádro
+ui.prestige.locked = Otevře se na {0}. úrovni obchodu
+ui.prestige.lost = Začne znovu
+ui.prestige.lost_list = Mince\nÚroveň obchodu\nRegály, pokladny a vylepšení\nZaměstnanci\nZboží ve skladu
+ui.prestige.kept = Zůstane ti
+ui.prestige.kept_list = Úroveň profilu\nKrystaly a nákupy\nSbírka hostů\nVzhledy a dekorace\nÚspěchy a bonusy
+ui.prestige.upgrades = Trvalá vylepšení
+ui.prestige.cores = Jádra: {0}
+ui.prestige.count = Znovuzrození: {0}
+ui.prestige.need_cores = Nedostatek jader
+ui.prestige.confirm = Obchod začne znovu v garáži a ty získáš jádra: {0}. Nelze to vrátit.
+ui.prestige.done = Nový začátek!
+ui.prestige.done_text = Utrať jádra za trvalá vylepšení
+
+# Бонусы
+ui.bonus.title = Násobitele
+ui.bonus.permanent = Natrvalo
+ui.bonus.none = Zatím žádné. Dokončuj světy, sbírej hosty, znovu se zroď!
+ui.bonus.temporary = Dočasné
+ui.bonus.off = vypnuto
+ui.bonus.game = Během hry
+ui.bonus.combo_about = Série rychlých klepnutí na pokladnu: až x5
+ui.bonus.turbo_about = Sto rychlých klepnutí za sebou spustí TURBO
+ui.bonus.rule = Všechny násobitele se násobí, ale každý se počítá jen jednou.
+ui.bonus.free = Bonusy zdarma
+
+# Карточка товара
+ui.product.title = Zboží
+ui.product.buy = Nákup
+ui.product.sell = Prodej
+ui.product.capacity = Na regálu
+ui.product.delivery = Doprava
+ui.product.popularity = Oblíbenost
+ui.product.stored = Ve skladu
+ui.product.sold = Prodáno
+ui.product.revenue = Tržby
+ui.product.fans = Mají ho rádi
+ui.product.return = Vrátit {0} ks za {1}
+ui.goods.selling = Na regálech
+ui.goods.other = Lze prodávat
+ui.goods.soon = Brzy se otevře
+
+# События
+ui.events.title = Události
+ui.events.now = Právě teď
+ui.events.none = Zatím je klid. Podezřelý klid.
+ui.events.all = Všechny události
+ui.events.repair = Opravit
+ui.events.unseen = Ještě se nestalo. Kdo ví, kdy přijde…
+ui.events.over = Událost skončila
+ui.events.won = Skvělá práce!
+ui.events.cargo = Zboží z hvězd: +{0} ks
+ui.wires.title = Vzpoura robotů
+ui.wires.text = Otáčej dráty, aby proud došel od baterie k žárovce
+ui.wires.done = Roboti zase pracují!
+
+# Коды
+ui.codes.title = KÓDY
+ui.codes.hint = Máš kód od NOVA Games?
+ui.codes.enter = ZADEJTE KÓD
+ui.codes.activate = AKTIVOVAT
+ui.codes.ok = Kód byl úspěšně aktivován!
+ui.codes.used = Tento kód už byl použit
+ui.codes.not_found = Kód nebyl nalezen
+ui.codes.offline = Tento kód vyžaduje internet
+
+# Облики
+ui.look.bytelook = Vzhled Bytea
+ui.look.floor = Podlaha
+ui.look.wall = Stěny
+ui.look.lighting = Osvětlení
+ui.look.sign = Vývěska
+ui.look.checkout = Pokladna
+ui.look.furniture = Regály
+ui.look.saleeffect = Efekt prodeje
+ui.look.title = Titul
+ui.look.frame = Rámeček profilu
+ui.look.cart = Košíky
+ui.look.sticker = Samolepka
+ui.look.selected = Právě používáš
+ui.look.owned = Už je tvůj
+ui.look.new = Novinka
+ui.look.cosmetic_only = Mění jen vzhled
+ui.look.try = Vyzkoušet
+ui.look.on = Vybráno
+ui.look.wear = Použít
+ui.look.prize = Odměna
+ui.look.trying = Zkoušení
+ui.look.back = Zpět
+ui.source.road = Odměna za {0}. úroveň profilu
+ui.source.daily = Denní dárek, den {0}
+ui.source.pack = Součást sady „{0}“
+ui.source.store = Součást „{0}“
+ui.source.season = Odměna sezóny „{0}“
+ui.source.secret = Odměna za jedno z tajemství
+ui.source.special = Zvláštní odměna
+
+# Украшения и мебель
+ui.decor.title = Dekorace
+ui.decor.comfort = Nálada hostů +{0} %
+ui.decor.count = Koupeno: {0} z {1}, vystaveno: {2}
+ui.decor.stored = Čeká ve skladu: {0}
+ui.decor.place = Umístit
+ui.decor.move = Přesunout
+ui.decor.no_room = Není volné místo. Rozšiř obchod nebo přestav nábytek
+ui.furniture.title = Rozmístění nábytku
+ui.furniture.about = Posouvej a otáčej regály, pokladny a dekorace
+ui.furniture.hint = Vyber předmět a táhni ho prstem
+ui.furniture.move = Přetáhni na nové místo
+ui.furniture.turn = Otočit
+ui.furniture.store = Do skladu
+ui.furniture.reset = Obnovit
+ui.furniture.reset_text = Regály a pokladny se vrátí na obvyklá místa, dekorace půjdou do skladu.
+ui.furniture.done = Hotovo
+ui.furniture.outside = Tady je zeď nebo ulice
+ui.furniture.overlap = Místo je obsazené
+ui.furniture.blocks = Hosté by neprošli
+ui.build.stage = {0} z {1} – {2}
+ui.build.checkouts = Pokladny
+ui.build.decor = Dekorace
+ui.build.decor_about = Čím útulnější obchod, tím víc pětihvězdičkových hodnocení.
+ui.build.road = Co bude dál
+
+# Разделы улучшений
+ui.upgrades.shelves = Regály
+ui.upgrades.checkout = Pokladny
+ui.upgrades.speed = Rychlost obsluhy
+ui.upgrades.storage = Sklad
+ui.upgrades.delivery = Doprava
+ui.upgrades.basket = Velikost košíků
+ui.upgrades.staff = Zaměstnanci
+ui.upgrades.automation = Automatizace
+ui.upgrades.turbo = Režim TURBO
+ui.upgrades.reputation = Reputace
+ui.upgrades.decor = Dekorace
+ui.upgrades.lighting = Osvětlení
+ui.upgrades.technology = Technologie
+ui.upgrades.parking = Parkoviště
+ui.upgrades.teleport = Teleporty
+ui.upgrades.shop = Obchod
+
+# Сотрудники
+ui.staff.team = Tým: {0} z {1}
+ui.staff.auto = Bez tebe: {0}
+ui.staff.joined = Je v týmu!
+ui.role.loader = Skladník
+ui.role.cleaner = Uklízeč
+ui.role.manager = Manažer
+ui.role.courier = Kurýr
+ui.role.mechanic = Mechanik
+ui.role.robothelper = Robotický pomocník
+ui.role.drone = Automatický dron
+ui.role.engineer = Inženýr
+ui.role.storeadmin = Vedoucí prodejny
+ui.role.scientist = Vědec
+ui.role.teleporter = Teleportér
+ui.work.effect.cashier = Markuje:
+ui.work.effect.loader = Unese najednou:
+ui.work.effect.robothelper = Unese najednou:
+ui.work.effect.teleporter = Pošle najednou:
+ui.work.effect.cleaner = Rychlost úklidu:
+ui.work.effect.manager = Rychlost objednávek:
+ui.work.effect.mechanic = Rychlost oprav:
+ui.work.effect.courier = Rychlejší doprava:
+ui.work.effect.drone = Rychlejší doprava:
+ui.work.effect.engineer = Rychlejší pokladny:
+ui.work.effect.storeadmin = Nálada a spropitné:
+ui.work.effect.scientist = Vyšší ceny:
+ui.work.title = Pracoviště
+ui.work.none = Bez pokladny
+ui.work.checkout = Pokladna {0}
+ui.work.auto = Všechny regály
+ui.work.auto_text = Sám najde, kde dochází zboží
+ui.work.free = Volné
+ui.work.assign = Přidělit
+ui.work.broken = Rozbitá
+ui.work.about_cashier = U které pokladny bude {0}? Je-li obsazená, pokladní se vymění.
+ui.work.about_shelf = O který regál se bude {0} starat?
+
+# Кассы в зале
+ui.checkout.broken = Pokladna se rozbila!
+ui.checkout.broken_text = Klepáním ji oprav
+ui.checkout.repaired = Pokladna zase funguje!
+
+# Миры
+ui.worlds.title = Mapa světů
+ui.worlds.goods = Zvláštní zboží a hosté
+ui.worlds.here = Jsme tady
+ui.worlds.done = Svět dokončen
+ui.worlds.open = Otevřený
+ui.worlds.new = Nový svět!
+ui.worlds.go = Vydat se
+ui.worlds.busy = Teď ne: v obchodě je důležitý host
+ui.worlds.tasks = Úkoly: {0} z {1}
+ui.worlds.to_tasks = K úkolům
+ui.worlds.bonus.tappower = Klepnutí na pokladnu silnější o {0}
+ui.worlds.bonus.customerflow = O {0} víc hostů
+ui.worlds.bonus.patience = Hosté trpělivější o {0}
+ui.worlds.bonus.storagecapacity = Sklad větší o {0}
+ui.worlds.bonus.checkoutspeed = Pokladny rychlejší o {0}
+ui.worlds.bonus.staffspeed = Zaměstnanci rychlejší o {0}
+ui.worlds.bonus.walkspeed = Hosté chodí rychleji o {0}
+ui.worlds.bonus.deliveryspeed = Doprava rychlejší o {0}
+ui.worlds.bonus.rareguests = Vzácní hosté častěji o {0}
+ui.worlds.bonus.productprice = Všechno zboží dražší o {0}
+ui.worlds.finished = Svět dokončen!
+ui.worlds.finished_text = Zisk navždy vzrostl o {0}
+
+# Витрина магазина
+ui.store.title = Obchod
+ui.store.page.news = Novinky
+ui.store.page.vip = VIP
+ui.store.page.multipliers = Trvalé násobitele
+ui.store.page.bundles = Prémiové balíčky
+ui.store.page.crystals = Krystaly
+ui.store.page.bytelooks = Vzhledy Bytea
+ui.store.page.decoration = Design obchodu
+ui.store.page.checkouts = Exkluzivní pokladny
+ui.store.page.limited = Limitované sady
+ui.store.page.free = Odměny zdarma
+ui.store.page.ads = Odměny za reklamy
+ui.store.page.codes = KÓDY
+ui.store.kind.floor = Podlahy
+ui.store.kind.wall = Stěny
+ui.store.kind.lighting = Osvětlení
+ui.store.kind.sign = Vývěsky
+ui.store.kind.furniture = Regály
+ui.store.kind.saleeffect = Efekty prodeje
+ui.store.kind.frame = Rámečky profilu
+ui.store.kind.title = Tituly
+ui.store.kind.cart = Košíky
+ui.store.kind.sticker = Samolepky
+ui.store.all_owned = To nejlepší už je tvoje!
+ui.store.once = Jednou a navždy, bez předplatného
+ui.store.perk1 = Mince x1,5
+ui.store.perk2 = Zkušenosti x1,5
+ui.store.perk3 = Koruna u jména
+ui.store.perk4 = Zlatý rámeček
+ui.store.perk5 = Vývěska VIP
+ui.store.perk6 = Vzhled Bytea
+ui.store.perk7 = Zlatý efekt mincí
+ui.store.perk8 = VIP místnost
+ui.store.multiply = VIP x1,5 a Double Money x2 dají dohromady x3. S bonusem za reklamu až x6.
+ui.store.total = Teď: mince {0}, zkušenosti {1}
+ui.store.crystals_free = Krystaly dostaneš i zdarma: za úrovně, úkoly, dárky a tajemství.
+ui.store.limited_about = Sezónní sady se prodávají ve své sezóně a vracejí se každý rok. Ostatní jsou k mání vždy.
+ui.store.gift_ready = Dárek čeká!
+ui.store.rewards = K vyzvednutí: {0}
+ui.store.tomorrow = Pro dnešek vše. Přijď zítra!
+ui.store.next_in = Znovu za {0}
+ui.store.left = Dnes zbývá: {0}
+ui.store.watch = Sledovat
+ui.store.house_about = Karty NOVA Games fungují offline a vždy je lze zavřít.
+ui.store.ads_about = Jen když chceš: odměnu vidíš předem a dostaneš ji po zhlédnutí.
+ui.store.ads_soon = Reklamy se zapnou, až je majitel hry připojí
+ui.store.ads_offline = Reklama vyžaduje internet
+ui.store.set = Sada
+ui.store.purchase = Nákup
+ui.store.season_set = Sada sezóny „{0}“
+ui.store.set_about = Kompletní design obchodu v jednom stylu
+ui.store.owned = Koupeno
+ui.store.not_now = Teď není v prodeji
+ui.store.returns = Sada se vrátí příští rok
+ui.store.soon = Brzy
+ui.store.soon_text = Nákupy budou fungovat, až hra vyjde na Google Play
+ui.store.test = Zkušební režim: peníze se nestrhávají
+ui.store.partly = Část už máš. Chybí: {0}
+ui.store.partly_pack = Některé věci už máš – místo nich dostaneš krystaly
+ui.store.preliminary = Předběžná cena: {0} CZK
+ui.store.season_only = V prodeji v sezóně „{0}“
+ui.purchase.thanks = Děkujeme za nákup!
+ui.purchase.cancelled = Nákup zrušen
+ui.purchase.failed = Nákup nebyl dokončen. Zkus to později
+ui.purchase.no_internet = K nákupu je potřeba připojení k internetu
+ui.purchase.already = Tohle už máš koupené
+ui.purchase.restored = Obnovené nákupy: {0}
+ui.purchase.nothing = Žádné dřívější nákupy
+
+# Показ NOVA Games
+ui.house.title = Karta NOVA Games
+ui.house.mark = Reklama NOVA Games
+ui.house.byte = BYTE
+ui.house.guest = TAJNÝ HOST
+ui.house.line1 = Bydlí v každém obchodě
+ui.house.line2 = Jak daleko to dotáhneš?
+ui.house.line3 = Už máš všechna monstra?
+ui.house.line4 = Nasbírej všechny designy!
+ui.house.speech = Šéfe, internet nejde, ale mám dárek!
+ui.house.wait = Ještě {0} s
+ui.house.thanks = Díky za sledování!
+
+# Секреты
+ui.egg.title = Tajemství odhaleno!
+
+# Связь
+ui.net.online = Připojeno
+ui.net.offline = Bez internetu
+ui.net.connecting = Kontroluji připojení…
+ui.net.limited = Slabé připojení
+ui.net.server = Server odpočívá, hra pokračuje
+byte.net_offline = Šéfe, jsme teď bez internetu. Ale obchod jede dál!
+
+# Настройки
+ui.set.notifications = Oznámení
+ui.set.restore = Obnovit nákupy
+ui.set.support = Podpora
+ui.set.cloud = Cloudové ukládání
+ui.support.text = Napište nám na stránce hry v Google Play v části „Kontakt na vývojáře“. Uveďte verzi hry: {0}.
+
+# Байт: события
+byte.broken = Pokladna se rozbila! Poklepej na ni. Něžně.
+byte.repaired = Zlaté ručičky, šéfe!
+byte.dirty = Někdo tu dělá nepořádek! Ťukni na odpadky, nebo najmi uklízeče.
+byte.quest_ready = Šéfe, čeká na tebe odměna za úkol!
+byte.gift_ready = Na Cestě úrovní leží dárek!
+byte.new_checkout = Nová pokladna! Fronta pláče štěstím.
+byte.team.1 = Tým roste! Budeme potřebovat víc kávy.
+byte.team.2 = Další pomocník! Naučím ho všechno. Kromě výbuchů.
+byte.team.3 = Nováček! Snad se nebojí tmy.
+byte.event.zombie_invasion = Dav zombie! Prý chtějí mozky. Zboží, samozřejmě.
+byte.event.golden_minute = Zlatá minuta! Do toho, šéfe, všechno vynáší dvojnásob!
+byte.event.giant_customer = Kdo zhasl nebe? Aha. To je host!
+byte.event.gravity_glitch = Kdo vypnul gravitaci? Já ne. Skoro.
+byte.event.portal = Asi jsme otevřeli špatný portál!
+byte.event.night_sale = Noční výprodej! Drž se pokladny!
+byte.event.robot_riot = Roboti se bouří! Není to nakažlivé, ověřoval jsem to.
+byte.event.space_delivery = Létající talíř na parkovišti! A bez pokuty.
+byte.event.golden_customer = Páni! Legendární host! Ani nedýchej!
+byte.event.crystal_rain = Z nebe padají krystaly! Chytej, šéfe!
+byte.event.dragon_day = Drak na nebi! Schovej hasičák, urazil by se.
+byte.event.reverse_reality = Proč všichni chodí pozpátku? Nebo je to mnou?
+byte.event.black_hole = Černá díra! Drž si klobouk, šéfe!
+byte.event.giants_shop = Všichni vyrostli! Nebo jsem se zmenšil?
+byte.event.monster_festival = Festival monster! Kostým už mám. Sebe.
+byte.giant_paid = To je tržba! Kde mám lopatu na mince?
+byte.world.2 = Noční město! Tady chodí nakupovat i stíny.
+byte.world.3 = Les monster. Nekrm stromy, koušou.
+byte.world.4 = Podzemí! Vzal jsem helmu. Jednu.
+byte.world.5 = Ledová planeta! Zboží se mrazí samo.
+byte.world.6 = Sopečné město! Topí se tu navždy.
+byte.world.7 = Jsme pod vodou! Ještě že nerezavím. Snad.
+byte.world.8 = Vesmír! Všechno tu odplouvá. Hlavně drobné.
+byte.world.9 = Tolik třpytu! Na jedno oko nevidím. Odpočine si.
+byte.world.10 = Dimenze nekonečna. Dál už jsi jen ty, šéfe.
+
+# Байт: болтовня
+byte.poke.7 = Jsem Byte, ne Bit. Jsem osmkrát větší!
+byte.poke.8 = Netřes mnou, mám to tam ve složkách!
+byte.poke.9 = To bylo tlačítko smíchu. Cha. Cha. Cha.
+byte.poke.10 = Ještě! Je mi smutno jen v sudé dny.
+byte.idle.9 = Regály můžeš přestavět, jak chceš. Mrkni do „Stavby“.
+byte.idle.10 = Každý svět má své hosty. Sbírám jejich karty!
+byte.idle.11 = Každý host má oblíbené zboží. Mrkni na karty!
+byte.idle.12 = Dekorace zvedají náladu. I zombie se usmívají.
+byte.idle.13 = Někde tu je červené tlačítko. Nesahal jsem na něj.
+byte.idle.14 = Host se ptal na východ. Řekl jsem: jen přes pokladnu.
+byte.idle.15 = Spočítal jsem všechny mince. Dvakrát. Byla to zábava.
+byte.idle.16 = Najmi mechanika a pokladny se budou opravovat samy.

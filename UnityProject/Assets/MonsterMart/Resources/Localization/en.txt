@@ -66,7 +66,7 @@ ui.shelf.no_stock = None of these in storage
 ui.shelf.choose = What to sell on this shelf
 
 # Сотрудники
-ui.staff.title = Team & guests
+ui.staff.title = Staff
 ui.staff.hire = Hire
 ui.staff.hired = Joined the team! The register now runs itself.
 ui.staff.speed = Work speed
@@ -84,7 +84,7 @@ ui.build.now = Now: level {0} — {1}
 ui.build.next = Level {0} — {1}
 ui.build.opens = Unlocks:
 ui.build.expand = Expand
-ui.build.full = The whole block is jealous!\nMore floors are coming in future updates.
+ui.build.full = The monster empire is complete!\nOnly the stars are higher.
 ui.build.shelves = Shelf spots
 ui.build.shelf = Shelf {0}
 ui.build.sells = Sells: {0}
@@ -222,7 +222,7 @@ byte.idle.3 = I think somebody ate the display. Just kidding. Probably.
 byte.idle.4 = Happy guests leave tips. Don't keep them waiting!
 byte.idle.5 = The slime dropped a sticky coin again. It's yours if you're quick!
 byte.idle.6 = A hundred taps and TURBO kicks in. I counted!
-byte.idle.7 = The shop looks best at night. That's why it's always night.
+byte.idle.7 = Coins only sleep in a wallet. Don't wake them for nothing!
 byte.idle.8 = Drag to move the camera, pinch to zoom. I love close-ups!
 
 # Товары
@@ -653,7 +653,7 @@ event.crystal_rain.desc = Collect the crystals before they vanish
 event.dragon_day.name = Dragon Day
 event.dragon_day.desc = Only dragons visit today. Generous ones!
 event.reverse_reality.name = Reverse Reality
-event.reverse_reality.desc = Everyone walks backwards, experience is doubled
+event.reverse_reality.desc = Everyone walks backwards and pays half as much again
 event.black_hole.name = Black Hole
 event.black_hole.desc = A strange guest takes what is left on shelves and pays well
 event.giants_shop.name = Giants' Shop
@@ -967,3 +967,507 @@ pack.season_dragon = Fire Pack
 pack.season_cyber = Cyberpunk Pack
 pack.season_galaxy = Space Pack
 pack.season_glitch = Glitch Pack
+
+# Общее
+ui.tab.store = Shop
+ui.tab.worlds = Worlds
+ui.close = Close
+ui.open = Open
+ui.buy = Buy
+ui.claim = Claim
+ui.claim_all = Claim all ({0})
+ui.contents = What's inside
+ui.need_crystals = Not enough crystals
+ui.reward.duplicate = You already own this, so here are crystals!
+ui.time.days = {0} d {1} h
+ui.time.hours = {0} h {1} min
+ui.time.minutes = {0} min
+ui.grade.low = low
+ui.grade.normal = medium
+ui.grade.high = high
+ui.grade.top = huge
+
+# Редкость
+rarity.common = Common
+rarity.uncommon = Uncommon
+rarity.rare = Rare
+rarity.epic = Epic
+rarity.legendary = Legendary
+rarity.mythic = Mythic
+rarity.secret = Secret
+
+# Награды
+reward.coins = Coins
+reward.crystals = Crystals
+reward.reputation = Reputation
+reward.experience = Experience
+reward.cores = Cores
+reward.moneyboost = Double income
+reward.moneyboost.about = All sales earn twice the coins
+reward.experienceboost = Double experience
+reward.experienceboost.about = Levels grow twice as fast
+reward.staffboost = Speedy team
+reward.staffboost.about = All staff work one and a half times faster
+reward.freedelivery = Free delivery
+reward.freedelivery.about = Without the delivery fee, orders cost half as much
+
+# Ежедневный подарок
+ui.daily.title = Daily gift
+ui.daily.about = A new gift exactly 24 hours after the last one. Miss a day and nothing is lost.
+ui.daily.final = Grand prize of the month
+ui.daily.day = Day {0}
+ui.daily.thing = Gift
+ui.daily.speech = Boss, a gift for you!
+ui.daily.offline_title = No connection
+ui.daily.next = Next gift
+ui.daily.claim = Claim gift: day {0}
+ui.daily.offline = Connect to the internet to claim your gift
+ui.daily.wait = In {0}
+byte.gift = Boss, a gift for you!
+
+# Дорога уровней
+ui.road.title = Level Road
+
+# Сезон
+ui.season.title = Season
+ui.season.guests = Season guests
+ui.season.guest_points = Triple points
+ui.season.road = Free reward road
+ui.season.step = Step {0}
+ui.season.about = Earn points from guests, events and quests. Everything you get is yours forever, and the season returns next year.
+ui.season.left = Days left: {0}
+ui.season.points = Points: {0} / {1}
+ui.season.new = A new season has begun!
+
+# Задания
+ui.quests.title = Quests
+ui.quests.daily = Daily
+ui.quests.weekly = Weekly
+ui.quests.world = This world
+ui.quests.world_about = “{0}”: finish all quests and a giant will come: {1}!
+ui.quests.none = Quests will appear after the tutorial
+ui.quests.chest_daily = Daily chest
+ui.quests.chest_weekly = Weekly chest
+ui.quests.chest_text = All quests complete!
+ui.quests.finale = Giant: {0}
+ui.quests.finale_done = World complete! Reward claimed: {0}, profit +{1} forever
+ui.quests.finale_ready = He is at the door! Reward: {0}, profit +{1} forever
+ui.quests.finale_wait = Comes when all quests are done. Reward: {0}, profit +{1} forever
+ui.quests.finale_locked = Finish this world's quests first
+ui.quests.call = Call the giant
+ui.quests.refresh = New ones in {0}
+ui.quests.done = Quest complete!
+
+# Достижения
+ui.achievements.title = Achievements
+ui.achievements.count = {0} of {1} earned
+ui.achievements.unlocked = New achievement!
+
+# Коллекция
+ui.collection.title = Collection
+ui.collection.guests = Guests
+ui.collection.sets = Sets
+ui.collection.secrets = Secrets
+ui.collection.count = {0} of {1} collected
+ui.collection.soon = Coming soon
+ui.collection.sets_about = Meet every guest of one rarity. Each set raises profit by {0} forever.
+ui.collection.set_bonus = Profit +{0} forever
+ui.collection.set_done = Set complete!
+ui.collection.star = New guest star!
+ui.collection.secrets_about = Twenty secrets are hidden in the shop, each with its own reward.
+ui.collection.secret = Secret no. {0}
+ui.collection.card = Guest card
+ui.collection.not_met = You haven't met yet. He will drop by for sure!
+ui.collection.all_stars = All stars collected!
+ui.collection.first_star = The first star is for the first visit
+ui.collection.next_star = For the next star: {0}
+ui.collection.ability_hidden = The ability is revealed once you meet
+ui.guest.speed = Speed:
+ui.guest.patience = Patience:
+ui.guest.budget = Generosity:
+ui.guest.basket = Buys, pcs:
+ui.guest.loves = Favourite goods
+ui.guest.loves_all = Loves everything
+
+# Возвращение
+ui.offline.title = WELCOME BACK, BOSS!
+ui.offline.absent = You were away
+ui.offline.paid = Paid time
+ui.offline.customers = Guests
+ui.offline.goods = Goods sold
+ui.offline.about = Without you, the team works at {0} for up to {1} h
+ui.offline.claim = CLAIM PROFIT
+ui.offline.double = X2 FOR AN AD
+byte.offline = Boss, we made a little money while you were away!
+bonus.vip = VIP
+bonus.double_money = Double Money
+bonus.double_xp = Double XP
+bonus.prestige = Rebirth
+bonus.worlds = Finished worlds
+bonus.collection = Guest sets
+bonus.boost = Temporary bonus
+ui.ads.not_watched = The ad wasn't finished, so no reward
+
+# Перерождение
+ui.prestige.title = Rebirth
+ui.prestige.about = Leave the shop in good paws and open a new one. Everything you earned turns into cores that boost every next shop forever.
+ui.prestige.go = Be reborn
+ui.prestige.earned = Earned in this shop: {0}
+ui.prestige.more = Earn a little more to get your first core
+ui.prestige.locked = Opens at shop level {0}
+ui.prestige.lost = Starts over
+ui.prestige.lost_list = Coins\nShop level\nShelves, checkouts and upgrades\nStaff\nGoods in storage
+ui.prestige.kept = Stays with you
+ui.prestige.kept_list = Profile level\nCrystals and purchases\nGuest collection\nLooks and decorations\nAchievements and bonuses
+ui.prestige.upgrades = Permanent upgrades
+ui.prestige.cores = Cores: {0}
+ui.prestige.count = Rebirths: {0}
+ui.prestige.need_cores = Not enough cores
+ui.prestige.confirm = The shop starts over from the garage, and you get cores: {0}. This cannot be undone.
+ui.prestige.done = A new beginning!
+ui.prestige.done_text = Spend your cores on permanent upgrades
+
+# Бонусы
+ui.bonus.title = Multipliers
+ui.bonus.permanent = Permanent
+ui.bonus.none = None yet. Finish worlds, collect guests, be reborn!
+ui.bonus.temporary = Temporary
+ui.bonus.off = off
+ui.bonus.game = While you play
+ui.bonus.combo_about = A streak of quick taps on the register: up to x5
+ui.bonus.turbo_about = A hundred quick taps in a row start TURBO
+ui.bonus.rule = All multipliers stack, but each one counts only once.
+ui.bonus.free = Free bonuses
+
+# Карточка товара
+ui.product.title = Product
+ui.product.buy = Buying price
+ui.product.sell = Selling price
+ui.product.capacity = Per shelf
+ui.product.delivery = Delivery
+ui.product.popularity = Popularity
+ui.product.stored = In storage
+ui.product.sold = Sold
+ui.product.revenue = Revenue
+ui.product.fans = Loved by
+ui.product.return = Return {0} pcs for {1}
+ui.goods.selling = On shelves
+ui.goods.other = Ready to sell
+ui.goods.soon = Opening soon
+
+# События
+ui.events.title = Events
+ui.events.now = Happening now
+ui.events.none = Quiet for now. Suspiciously quiet.
+ui.events.all = All events
+ui.events.repair = Repair
+ui.events.unseen = Hasn't happened yet. Who knows when it will…
+ui.events.over = The event is over
+ui.events.won = Great job!
+ui.events.cargo = Goods from the stars: +{0} pcs
+ui.wires.title = Robot riot
+ui.wires.text = Turn the wires so the power flows from the battery to the bulb
+ui.wires.done = The robots are back to work!
+
+# Коды
+ui.codes.title = CODES
+ui.codes.hint = Got a code from NOVA Games?
+ui.codes.enter = ENTER CODE
+ui.codes.activate = ACTIVATE
+ui.codes.ok = Code activated!
+ui.codes.used = This code has already been used
+ui.codes.not_found = Code not found
+ui.codes.offline = This code needs the internet
+
+# Облики
+ui.look.bytelook = Byte's look
+ui.look.floor = Floor
+ui.look.wall = Walls
+ui.look.lighting = Lighting
+ui.look.sign = Sign
+ui.look.checkout = Checkout
+ui.look.furniture = Shelves
+ui.look.saleeffect = Sale effect
+ui.look.title = Title
+ui.look.frame = Profile frame
+ui.look.cart = Baskets
+ui.look.sticker = Sticker
+ui.look.selected = In use now
+ui.look.owned = You own it
+ui.look.new = New
+ui.look.cosmetic_only = Changes looks only
+ui.look.try = Try on
+ui.look.on = Selected
+ui.look.wear = Use
+ui.look.prize = Prize
+ui.look.trying = Trying on
+ui.look.back = Back
+ui.source.road = Reward for profile level {0}
+ui.source.daily = Daily gift, day {0}
+ui.source.pack = Part of the “{0}” set
+ui.source.store = Part of “{0}”
+ui.source.season = Reward of the “{0}” season
+ui.source.secret = Reward for one of the secrets
+ui.source.special = Special reward
+
+# Украшения и мебель
+ui.decor.title = Decoration
+ui.decor.comfort = Guest mood +{0}%
+ui.decor.count = Owned: {0} of {1}, on display: {2}
+ui.decor.stored = Waiting in storage: {0}
+ui.decor.place = Place
+ui.decor.move = Move
+ui.decor.no_room = No free space. Expand the shop or move the furniture
+ui.furniture.title = Arrange furniture
+ui.furniture.about = Move and turn shelves, checkouts and decorations
+ui.furniture.hint = Pick an item and drag it with your finger
+ui.furniture.move = Drag it to a new spot
+ui.furniture.turn = Turn
+ui.furniture.store = Store
+ui.furniture.reset = Reset
+ui.furniture.reset_text = Shelves and checkouts return to their usual places, decorations go to storage.
+ui.furniture.done = Done
+ui.furniture.outside = There's a wall or the street here
+ui.furniture.overlap = This spot is taken
+ui.furniture.blocks = Guests couldn't get through
+ui.build.stage = {0} of {1} — {2}
+ui.build.checkouts = Checkouts
+ui.build.decor = Decorations
+ui.build.decor_about = The cosier the shop, the more five-star reviews.
+ui.build.road = What's next
+
+# Разделы улучшений
+ui.upgrades.shelves = Shelves
+ui.upgrades.checkout = Checkouts
+ui.upgrades.speed = Service speed
+ui.upgrades.storage = Storage
+ui.upgrades.delivery = Delivery
+ui.upgrades.basket = Basket size
+ui.upgrades.staff = Staff
+ui.upgrades.automation = Automation
+ui.upgrades.turbo = TURBO mode
+ui.upgrades.reputation = Reputation
+ui.upgrades.decor = Decorations
+ui.upgrades.lighting = Lighting
+ui.upgrades.technology = Technology
+ui.upgrades.parking = Parking
+ui.upgrades.teleport = Teleports
+ui.upgrades.shop = Shop
+
+# Сотрудники
+ui.staff.team = Team: {0} of {1}
+ui.staff.auto = On their own: {0}
+ui.staff.joined = Joined the team!
+ui.role.loader = Loader
+ui.role.cleaner = Cleaner
+ui.role.manager = Manager
+ui.role.courier = Courier
+ui.role.mechanic = Mechanic
+ui.role.robothelper = Helper robot
+ui.role.drone = Automatic drone
+ui.role.engineer = Engineer
+ui.role.storeadmin = Store host
+ui.role.scientist = Scientist
+ui.role.teleporter = Teleporter
+ui.work.effect.cashier = Scans:
+ui.work.effect.loader = Carries at once:
+ui.work.effect.robothelper = Carries at once:
+ui.work.effect.teleporter = Sends at once:
+ui.work.effect.cleaner = Cleaning speed:
+ui.work.effect.manager = Ordering speed:
+ui.work.effect.mechanic = Repair speed:
+ui.work.effect.courier = Faster delivery:
+ui.work.effect.drone = Faster delivery:
+ui.work.effect.engineer = Faster checkouts:
+ui.work.effect.storeadmin = Mood and tips:
+ui.work.effect.scientist = Higher prices:
+ui.work.title = Workplace
+ui.work.none = No checkout
+ui.work.checkout = Checkout {0}
+ui.work.auto = All shelves
+ui.work.auto_text = Finds the emptiest shelf by himself
+ui.work.free = Free
+ui.work.assign = Assign
+ui.work.broken = Broken
+ui.work.about_cashier = Which checkout should {0} work at? If it's taken, the cashiers swap.
+ui.work.about_shelf = Which shelf should {0} take care of?
+
+# Кассы в зале
+ui.checkout.broken = A checkout broke down!
+ui.checkout.broken_text = Tap it to repair it
+ui.checkout.repaired = The checkout works again!
+
+# Миры
+ui.worlds.title = World map
+ui.worlds.goods = Special goods and guests
+ui.worlds.here = We are here
+ui.worlds.done = World complete
+ui.worlds.open = Open
+ui.worlds.new = New world!
+ui.worlds.go = Travel
+ui.worlds.busy = Not now: an important guest is here
+ui.worlds.tasks = Quests: {0} of {1}
+ui.worlds.to_tasks = To the quests
+ui.worlds.bonus.tappower = Register taps are {0} stronger
+ui.worlds.bonus.customerflow = {0} more guests
+ui.worlds.bonus.patience = Guests are {0} more patient
+ui.worlds.bonus.storagecapacity = Storage holds {0} more
+ui.worlds.bonus.checkoutspeed = Checkouts are {0} faster
+ui.worlds.bonus.staffspeed = Staff are {0} faster
+ui.worlds.bonus.walkspeed = Guests walk {0} faster
+ui.worlds.bonus.deliveryspeed = Delivery is {0} faster
+ui.worlds.bonus.rareguests = Rare guests visit {0} more often
+ui.worlds.bonus.productprice = All goods are worth {0} more
+ui.worlds.finished = World complete!
+ui.worlds.finished_text = Profit is up by {0} forever
+
+# Витрина магазина
+ui.store.title = Shop
+ui.store.page.news = New
+ui.store.page.vip = VIP
+ui.store.page.multipliers = Permanent multipliers
+ui.store.page.bundles = Premium bundles
+ui.store.page.crystals = Crystals
+ui.store.page.bytelooks = Byte's looks
+ui.store.page.decoration = Shop design
+ui.store.page.checkouts = Exclusive checkouts
+ui.store.page.limited = Limited sets
+ui.store.page.free = Free rewards
+ui.store.page.ads = Rewards for ads
+ui.store.page.codes = CODES
+ui.store.kind.floor = Floors
+ui.store.kind.wall = Walls
+ui.store.kind.lighting = Lighting
+ui.store.kind.sign = Signs
+ui.store.kind.furniture = Shelves
+ui.store.kind.saleeffect = Sale effects
+ui.store.kind.frame = Profile frames
+ui.store.kind.title = Titles
+ui.store.kind.cart = Baskets
+ui.store.kind.sticker = Stickers
+ui.store.all_owned = All the best things are already yours!
+ui.store.once = One purchase, forever, no subscriptions
+ui.store.perk1 = Coins x1.5
+ui.store.perk2 = Experience x1.5
+ui.store.perk3 = Crown by your name
+ui.store.perk4 = Golden frame
+ui.store.perk5 = VIP sign
+ui.store.perk6 = Byte's look
+ui.store.perk7 = Golden coin effect
+ui.store.perk8 = VIP room
+ui.store.multiply = VIP x1.5 and Double Money x2 make x3 together. With an ad bonus, up to x6.
+ui.store.total = Now: coins {0}, experience {1}
+ui.store.crystals_free = You also get crystals for free: levels, quests, gifts and secrets.
+ui.store.limited_about = Seasonal sets are sold in their season and return every year. The rest are always available.
+ui.store.gift_ready = The gift is waiting!
+ui.store.rewards = Ready to claim: {0}
+ui.store.tomorrow = That's all for today. Come back tomorrow!
+ui.store.next_in = Again in {0}
+ui.store.left = Left today: {0}
+ui.store.watch = Watch
+ui.store.house_about = NOVA Games cards work offline and can always be closed.
+ui.store.ads_about = Only if you want to: you see the reward first and get it after watching.
+ui.store.ads_soon = Ads will start once the game's owner connects them
+ui.store.ads_offline = An ad needs the internet
+ui.store.set = Set
+ui.store.purchase = Purchase
+ui.store.season_set = “{0}” season set
+ui.store.set_about = A full shop design in one style
+ui.store.owned = Owned
+ui.store.not_now = Not on sale now
+ui.store.returns = The set returns next year
+ui.store.soon = Soon
+ui.store.soon_text = Purchases will work once the game is out on Google Play
+ui.store.test = Test mode: no money is charged
+ui.store.partly = You already own part of it. Missing: {0}
+ui.store.partly_pack = You own some of these; you'll get crystals instead
+ui.store.preliminary = Preliminary price: {0} CZK
+ui.store.season_only = On sale during the “{0}” season
+ui.purchase.thanks = Thank you for your purchase!
+ui.purchase.cancelled = Purchase cancelled
+ui.purchase.failed = The purchase wasn't completed. Try again later
+ui.purchase.no_internet = An internet connection is required to buy this
+ui.purchase.already = You already own this
+ui.purchase.restored = Purchases restored: {0}
+ui.purchase.nothing = No earlier purchases found
+
+# Показ NOVA Games
+ui.house.title = NOVA Games card
+ui.house.mark = NOVA Games ad
+ui.house.byte = BYTE
+ui.house.guest = SECRET GUEST
+ui.house.line1 = He lives in every shop
+ui.house.line2 = How far can you go?
+ui.house.line3 = Have you found all the monsters?
+ui.house.line4 = Collect every design!
+ui.house.speech = Boss, there's no internet, but I have a gift!
+ui.house.wait = {0} s more
+ui.house.thanks = Thanks for watching!
+
+# Секреты
+ui.egg.title = Secret found!
+
+# Связь
+ui.net.online = Online
+ui.net.offline = No internet
+ui.net.connecting = Checking connection…
+ui.net.limited = Weak connection
+ui.net.server = The server is resting, the game goes on
+byte.net_offline = Boss, we have no internet right now. But the shop keeps running!
+
+# Настройки
+ui.set.notifications = Notifications
+ui.set.restore = Restore purchases
+ui.set.support = Support
+ui.set.cloud = Cloud saves
+ui.support.text = Write to us on the game's Google Play page, in the “Developer contact” section. Please mention the game version: {0}.
+
+# Байт: события
+byte.broken = A checkout broke! Tap on it. Gently.
+byte.repaired = Golden hands, boss!
+byte.dirty = Someone's littering! Tap the litter or hire a cleaner.
+byte.quest_ready = Boss, a quest reward is waiting!
+byte.gift_ready = There's a gift on the Level Road!
+byte.new_checkout = A new checkout! The queue is crying with joy.
+byte.team.1 = The team is growing! We'll need more coffee.
+byte.team.2 = Another helper! I'll teach him everything. Except explosions.
+byte.team.3 = A new one! I hope he isn't afraid of the dark.
+byte.event.zombie_invasion = A crowd of zombies! They want brains. The product, of course.
+byte.event.golden_minute = Golden minute! Go, boss, everything pays double!
+byte.event.giant_customer = Who turned off the sky? Oh. It's a guest!
+byte.event.gravity_glitch = Who switched off gravity? Not me. Almost.
+byte.event.portal = I think we opened the wrong portal!
+byte.event.night_sale = Night sale! Hold on to the register!
+byte.event.robot_riot = The robots are rioting! It isn't contagious, I checked.
+byte.event.space_delivery = A flying saucer in the car park! And no parking ticket.
+byte.event.golden_customer = Wow! A legendary guest! Don't breathe!
+byte.event.crystal_rain = Crystals are falling from the sky! Catch them, boss!
+byte.event.dragon_day = A dragon in the sky! Hide the fire extinguisher, he'll be offended.
+byte.event.reverse_reality = Why is everyone walking backwards? Or is it me?
+byte.event.black_hole = A black hole! Hold on to your hat, boss!
+byte.event.giants_shop = Everyone has grown! Or did I shrink?
+byte.event.monster_festival = Monster festival! I've picked my costume. Myself.
+byte.giant_paid = What a haul! Where's my coin shovel?
+byte.world.2 = Night City! Even the shadows go shopping here.
+byte.world.3 = Monster Forest. Don't feed the trees, they bite back.
+byte.world.4 = Underground! I brought a helmet. One.
+byte.world.5 = Ice planet! The goods freeze themselves.
+byte.world.6 = Volcano City! The heating is on forever.
+byte.world.7 = We're underwater! Good thing I don't rust. Probably.
+byte.world.8 = Space! Everything floats away. Especially the change.
+byte.world.9 = So much sparkle! I'm blind in one eye. It needed a rest.
+byte.world.10 = The infinity dimension. Beyond it there's only you, boss.
+
+# Байт: болтовня
+byte.poke.7 = I'm Byte, not Bit. I'm eight times bigger!
+byte.poke.8 = Don't shake me, it's all sorted into folders!
+byte.poke.9 = That was the laugh button. Ha. Ha. Ha.
+byte.poke.10 = Again! I'm only lonely on even days.
+byte.idle.9 = You can move the shelves any way you like. See “Build”.
+byte.idle.10 = Every world has its own guests. I collect their cards!
+byte.idle.11 = Every guest has a favourite product. Check the cards!
+byte.idle.12 = Decorations lift the mood. Even zombies smile.
+byte.idle.13 = There's a red button somewhere near. I didn't touch it.
+byte.idle.14 = A guest asked for the exit. I said: only via the checkout.
+byte.idle.15 = I counted all the coins. Twice. It was fun.
+byte.idle.16 = Hire a mechanic and the checkouts will fix themselves.
