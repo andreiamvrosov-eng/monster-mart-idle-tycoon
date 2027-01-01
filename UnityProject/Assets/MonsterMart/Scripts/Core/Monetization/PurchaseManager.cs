@@ -135,8 +135,7 @@ namespace MonsterMart.Core
         /// </summary>
         private void ApplyRights()
         {
-            _game.Multipliers.Set(BonusKind.Money, "vip", Has("vip") ? 1.5d : 1d);
-            _game.Multipliers.Set(BonusKind.Experience, "vip", Has("vip") ? 1.5d : 1d);
+            _game.Vip.Apply();
             _game.Multipliers.Set(BonusKind.Money, "double_money", Has("double_money") ? 2d : 1d);
             _game.Multipliers.Set(BonusKind.Experience, "double_xp", Has("double_xp") ? 2d : 1d);
         }
@@ -168,9 +167,12 @@ namespace MonsterMart.Core
             _game = game;
         }
 
-        /// <summary>Сезонный набор продаётся только в свой сезон, но через год возвращается.</summary>
-        public bool IsAvailable(PackDefinition p) { return p.season.Length == 0 || (_game.Seasons.Current != null && _game.Seasons.Current.id == p.season); }
-
+        /// <summary>Сезонный набор продаётся только в свой сезон, но через год возвращается. Юбилейный появляется в день юбилея и остаётся.</summary>
+        public bool IsAvailable(PackDefinition p)
+        {
+            if (_game.ShopDays < p.shopDays) return false;
+            return p.season.Length == 0 || (_game.Seasons.Current != null && _game.Seasons.Current.id == p.season);
+        }
         public bool Owns(PackDefinition p)
         {
             foreach (RewardItem r in p.rewards) if (r.kind == RewardKind.Cosmetic && !_game.Cosmetics.Owns(r.id)) return false;

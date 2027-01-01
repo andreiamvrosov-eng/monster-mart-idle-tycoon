@@ -40,6 +40,7 @@ look.floor_checker | Шахматный пол | Checkered Floor | Šachovnicov�
 look.floor_candy | Конфетный пол | Candy Floor | Bonbonová podlaha | 糖果地板
 look.floor_marble | Мраморный пол | Marble Floor | Mramorová podlaha | 大理石地板
 look.floor_neon | Неоновый пол | Neon Floor | Neonová podlaha | 霓虹地板
+look.floor_ice | Ледяной пол | Icy Floor | Ledová podlaha | 冰面地板
 look.floor_stars | Звёздный пол | Starry Floor | Hvězdná podlaha | 星空地板
 look.floor_gold | Золотой пол | Golden Floor | Zlatá podlaha | 黄金地板
 look.floor_void | Пол пустоты | Void Floor | Podlaha prázdnoty | 虚空地板
@@ -48,6 +49,7 @@ look.wall_brick | Кирпичные стены | Brick Walls | Cihlové stěny 
 look.wall_mint | Мятные стены | Mint Walls | Mátové stěny | 薄荷墙
 look.wall_night | Стены «Ночное небо» | Night Sky Walls | Stěny Noční obloha | 夜空墙
 look.wall_candy | Конфетные стены | Candy Walls | Bonbonové stěny | 糖果墙
+look.wall_frost | Морозные стены | Frosty Walls | Mrazivé stěny | 霜雪墙
 look.wall_cyber | Стены «Киберпанк» | Cyberpunk Walls | Kyberpunkové stěny | 赛博朋克墙
 look.wall_gold | Позолоченные стены | Gilded Walls | Pozlacené stěny | 镀金墙
 look.wall_dragon | Драконьи стены | Dragon Walls | Dračí stěny | 龙鳞墙
@@ -69,6 +71,7 @@ look.sign_legend | Вывеска NOVA LEGEND | NOVA LEGEND Sign | Štít NOVA L
 look.checkout_standard | Обычная касса | Standard Checkout | Obyčejná pokladna | 普通收银台
 look.checkout_special | Особая касса | Special Checkout | Speciální pokladna | 特别收银台
 look.checkout_violet | Фиолетовая касса | Violet Checkout | Fialová pokladna | 紫色收银台
+look.checkout_party | Праздничная касса | Party Checkout | Slavnostní pokladna | 派对收银台
 look.checkout_golden | Золотая касса | Golden Checkout | Zlatá pokladna | 黄金收银台
 look.checkout_legend | Касса NOVA LEGEND | NOVA LEGEND Checkout | Pokladna NOVA LEGEND | NOVA LEGEND 收银台
 look.shelves_standard | Обычные полки | Standard Shelves | Obyčejné regály | 普通货架
@@ -82,6 +85,8 @@ look.shelves_void | Мебель пустоты | Void Furniture | Nábytek prá
 look.sale_standard | Обычные монетки | Standard Coins | Obyčejné mince | 普通金币
 look.sale_hearts | Продажа с сердечками | Hearts on Sale | Srdíčka při prodeji | 爱心特效
 look.sale_stars | Звёздная продажа | Starry Sale | Hvězdný prodej | 星星特效
+look.sale_snow | Снежная продажа | Snowy Sale | Sněhový prodej | 飘雪特效
+look.sale_confetti | Продажа с конфетти | Confetti Sale | Konfety při prodeji | 彩纸特效
 look.sale_gold | Золотой дождь | Golden Rain | Zlatý déšť | 黄金雨特效
 look.sale_galaxy | Анимация галактики | Galaxy Animation | Animace galaxie | 银河动画
 look.sale_fire | Огненная продажа | Fire Sale Effect | Ohnivý prodej | 火焰特效

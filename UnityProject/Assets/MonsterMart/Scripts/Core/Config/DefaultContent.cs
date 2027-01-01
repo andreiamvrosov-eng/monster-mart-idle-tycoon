@@ -405,7 +405,7 @@ namespace MonsterMart.Core
             V(l, 8, "space_delivery", 45, 5, 0.9f, 8, "#25D9DE");
             V(l, 9, "golden_customer", 60, 3, 0.8f, 0, "#FBBF24");
             V(l, 10, "crystal_rain", 25, 3, 0.7f, 9, "#22D3EE");
-            V(l, 11, "dragon_day", 60, 20, 0.8f, 6, "#DC2626");
+            V(l, 11, "dragon_day", 60, 28, 0.8f, 6, "#DC2626");
             V(l, 12, "reverse_reality", 45, 12, 0.8f, 7, "#EC4899");
             V(l, 13, "black_hole", 50, 15, 0.7f, 10, "#4C1D95");
             V(l, 14, "giants_shop", 50, 10, 0.8f, 0, "#F97316");
@@ -575,6 +575,7 @@ namespace MonsterMart.Core
             S(l, CosmeticKind.Floor, "floor_candy", Rarity.Uncommon, 60, 0, "#FBCFE8", "#F472B6", "checker");
             S(l, CosmeticKind.Floor, "floor_marble", Rarity.Rare, 120, 0, "#F1F5F9", "#CBD5E1", "tiles");
             S(l, CosmeticKind.Floor, "floor_neon", Rarity.Rare, 150, 0, "#1E1B4B", "#A855F7", "grid");
+            S(l, CosmeticKind.Floor, "floor_ice", Rarity.Rare, 0, 0, "#CDEBFF", "#8CCBF5", "tiles");
             S(l, CosmeticKind.Floor, "floor_stars", Rarity.Epic, 0, 0, "#0B1026", "#C4B5FD", "stars");
             S(l, CosmeticKind.Floor, "floor_gold", Rarity.Legendary, 0, 0, "#F6C343", "#B77F12", "tiles");
             S(l, CosmeticKind.Floor, "floor_void", Rarity.Mythic, 0, 0, "#0B0618", "#7C3AED", "grid");
@@ -584,6 +585,7 @@ namespace MonsterMart.Core
             S(l, CosmeticKind.Wall, "wall_mint", Rarity.Common, 0, 80, "#A7F3D0", "#34D399", "panels");
             S(l, CosmeticKind.Wall, "wall_night", Rarity.Uncommon, 60, 0, "#1E1B4B", "#6366F1", "stars");
             S(l, CosmeticKind.Wall, "wall_candy", Rarity.Uncommon, 60, 0, "#FDE2EF", "#F472B6", "stripes");
+            S(l, CosmeticKind.Wall, "wall_frost", Rarity.Rare, 0, 0, "#E0F2FE", "#7DD3FC", "panels");
             S(l, CosmeticKind.Wall, "wall_cyber", Rarity.Epic, 0, 0, "#0F172A", "#22D3EE", "circuit");
             S(l, CosmeticKind.Wall, "wall_gold", Rarity.Legendary, 0, 0, "#F6C343", "#FFF1C2", "panels");
             S(l, CosmeticKind.Wall, "wall_dragon", Rarity.Epic, 0, 0, "#7F1D1D", "#F97316", "scales");
@@ -608,6 +610,7 @@ namespace MonsterMart.Core
             S(l, CosmeticKind.Checkout, "checkout_standard", Rarity.Common, 0, 0, "", "", "");
             S(l, CosmeticKind.Checkout, "checkout_special", Rarity.Rare, 0, 0, "#25D9DE", "#F8FAFC", "");
             S(l, CosmeticKind.Checkout, "checkout_violet", Rarity.Rare, 0, 0, "#8B5CF6", "#F0ABFC", "");
+            S(l, CosmeticKind.Checkout, "checkout_party", Rarity.Epic, 0, 0, "#F43F5E", "#FDE047", "");
             S(l, CosmeticKind.Checkout, "checkout_golden", Rarity.Legendary, 0, 0, "#FBBF24", "#FFF7D6", "");
             S(l, CosmeticKind.Checkout, "checkout_legend", Rarity.Legendary, 0, 0, "#0EA5E9", "#FFD447", "");
 
@@ -623,6 +626,8 @@ namespace MonsterMart.Core
             S(l, CosmeticKind.SaleEffect, "sale_standard", Rarity.Common, 0, 0, "#FFD447", "", "coins");
             S(l, CosmeticKind.SaleEffect, "sale_hearts", Rarity.Uncommon, 60, 0, "#FF4267", "", "hearts");
             S(l, CosmeticKind.SaleEffect, "sale_stars", Rarity.Rare, 0, 0, "#C4B5FD", "", "stars");
+            S(l, CosmeticKind.SaleEffect, "sale_snow", Rarity.Rare, 0, 0, "#BAE6FD", "", "snow");
+            S(l, CosmeticKind.SaleEffect, "sale_confetti", Rarity.Epic, 0, 0, "#F43F5E", "", "confetti");
             S(l, CosmeticKind.SaleEffect, "sale_gold", Rarity.Legendary, 0, 0, "#FFD447", "", "gold");
             S(l, CosmeticKind.SaleEffect, "sale_galaxy", Rarity.Epic, 0, 0, "#A855F7", "", "galaxy");
             S(l, CosmeticKind.SaleEffect, "sale_fire", Rarity.Epic, 0, 0, "#F97316", "", "fire");
@@ -914,12 +919,15 @@ namespace MonsterMart.Core
             Pack(l, "void", 1000, "#7C3AED", "#C026D3", "", RewardItem.Look("shelves_void"), RewardItem.Look("floor_void"), RewardItem.Look("wall_void"),
                 RewardItem.Look("light_void"), RewardItem.Look("sale_void"), RewardItem.Look("byte_void"), RewardItem.Decor("crystals"));
             Pack(l, "season_winter", 200, "#7DD3FC", "#FFFFFF", "winter", RewardItem.Look("byte_winter"), RewardItem.Look("light_moon"), RewardItem.Look("wall_night"));
+            Pack(l, "season_ice", 200, "#BAE6FD", "#38BDF8", "winter", RewardItem.Look("sale_snow"), RewardItem.Look("byte_ice"), RewardItem.Look("floor_ice"), RewardItem.Look("wall_frost"));
             Pack(l, "season_festival", 200, "#F97316", "#A3E635", "monster_festival", RewardItem.Look("byte_pumpkin"), RewardItem.Look("light_disco"), RewardItem.Decor("balloons"));
             Pack(l, "season_ocean", 200, "#14B8A6", "#38BDF8", "ocean", RewardItem.Look("byte_pirate"), RewardItem.Look("floor_marble"), RewardItem.Decor("aquarium"));
             Pack(l, "season_dragon", 200, "#DC2626", "#FF9F43", "dragon", RewardItem.Look("byte_lava"), RewardItem.Look("light_fire"));
             Pack(l, "season_cyber", 200, "#22D3EE", "#A855F7", "cyber", RewardItem.Look("byte_ninja"), RewardItem.Look("floor_neon"));
             Pack(l, "season_galaxy", 200, "#8B5CF6", "#F0ABFC", "galaxy", RewardItem.Look("byte_galaxy"), RewardItem.Decor("rocket"));
             Pack(l, "season_glitch", 200, "#F0ABFC", "#22D3EE", "glitch", RewardItem.Look("byte_wizard"), RewardItem.Look("light_neon"), RewardItem.Look("sign_holo"));
+            Pack(l, "jubilee", 200, "#F43F5E", "#FDE047", "", RewardItem.Look("sale_confetti"), RewardItem.Look("byte_party"), RewardItem.Look("checkout_party"));
+            l[l.Count - 1].shopDays = 7;
         }
 
         private static void Pack(List<PackDefinition> l, string id, int crystals, string color, string color2, string season, params RewardItem[] rewards)

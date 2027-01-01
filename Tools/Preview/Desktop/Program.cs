@@ -148,6 +148,8 @@ namespace MonsterMart.Preview
             foreach (GameObject g in default(UnityEngine.SceneManagement.Scene).GetRootGameObjects()) Walk(g.transform); return best;
         }
         internal static bool Visible(string path) => FindObject(path) != null;
+        /// <summary>Виден и помещается на экране: до остального живой игрок дотянется, только сдвинув камеру.</summary>
+        internal static bool Reachable(string path) { try { return Visible(path) && Find(path).x >= 0; } catch (Exception) { return false; } }
         internal static void Click(string path) { Vector2 p = Find(path); Tap(p.x, p.y); }
         private static Vector2 Find(string path)
         {

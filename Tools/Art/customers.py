@@ -1603,14 +1603,35 @@ def invisible_millionaire():
     g.save(1.62, left=True)
 
 
+def checker(size, r, cell, one, two):
+    """Коробка в клетку. У каждой клетки свои вершины одного цвета, поэтому модель остаётся лёгкой."""
+    h, V, N, T, C = np.asarray(size, float) / 2, [], [], [], []
+    for ax, (u, w) in enumerate(((1, 2), (2, 0), (0, 1))):
+        nu, nw = (max(1, round(2 * h[k] / cell)) for k in (u, w))
+        for side in (-1, 1):
+            for i in range(nu):
+                for j in range(nw):
+                    p = np.zeros((9, 3))
+                    p[:, ax] = side * h[ax]
+                    p[:, u] = np.repeat(np.linspace(-h[u] + 2 * h[u] * i / nu, -h[u] + 2 * h[u] * (i + 1) / nu, 3), 3)
+                    p[:, w] = np.tile(np.linspace(-h[w] + 2 * h[w] * j / nw, -h[w] + 2 * h[w] * (j + 1) / nw, 3), 3)
+                    q = np.clip(p, -h + r, h - r)
+                    n = (p - q) / np.linalg.norm(p - q, axis=1, keepdims=True)
+                    o = 9 * len(V)
+                    V.append(q + n * r)
+                    N.append(n)
+                    C.append(np.tile(hexc(one if (i + j + (side > 0)) % 2 else two), (9, 1)))
+                    T += [(o + k, o + k + 1, o + k + 4) for k in (0, 1, 3, 4)] + [(o + k, o + k + 4, o + k + 3) for k in (0, 1, 3, 4)]
+    c = np.vstack(C)
+    return fix_winding(Mesh(np.vstack(V), np.vstack(N), T)).color(lambda v, n: c)
+
+
 def unknown_404():
     from mm.text3d import text
     g = Guy('unknown_404', hip=.20, neck=.60, legs=False, arm=(.360, .72), reach=(.10, .08), fore=.17, body=.30)
-    s = .098
-    tex = lambda v, n: np.where(((np.floor(v[:, 0] / s + .5) + np.floor(v[:, 1] / s) + np.floor(v[:, 2] / s + .5)) % 2 == 0)[:, None], hexc('#E11DE8'), hexc('#120A1E'))
     f = lambda p: s_box(p, (0, .78, -.01), (.345, .285, .235), .075)
     # Корпус «без текстуры»: клетка, которую видно, когда игра чего-то не нашла.
-    m = rbox(.69, .57, .47, .075, 3, sub=.033).move(0, .78, -.01).color(tex).gloss(.45)
+    m = checker((.69, .57, .47), .075, .098, '#E11DE8', '#120A1E').move(0, .78, -.01).gloss(.45)
     g.tf = g.hf = f
     g.add(m.bone('body'), rbox(.62, .46, .060, .040, 2, sub=.16).move(0, .80, .215).color('#33264F').gloss(.7).bone('body'))
     # Выпуклый экран.

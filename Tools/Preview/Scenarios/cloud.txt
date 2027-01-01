@@ -1,0 +1,33 @@
+# Облачная копия: пустое облако, спор двух копий, выбор облачной и перезапуск с ней.
+run 2.4
+skip
+run 2
+coins 900000
+shop 6
+calm
+cloud
+cloudis Synced
+win Cloud
+run 0.8
+shot c0_state
+close
+run 1
+state
+cloud 12
+cloudis Conflict
+run 5
+shot c1_choice
+click There/Take
+run 0.8
+shot c2_sure
+click Yes
+run 8
+calm
+shot c3_after
+shopis 12
+cloudis Synced
+win Cloud
+run 0.8
+shot c4_synced
+save
+state

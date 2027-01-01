@@ -50,6 +50,7 @@ namespace MonsterMart.Core
         public readonly SeasonManager Seasons;
 
         public readonly PurchaseManager Purchases;
+        public readonly VIPManager Vip;
         public readonly LimitedShopManager LimitedShop;
         public readonly PromoCodeManager PromoCodes;
         public readonly RewardedAdsManager Ads;
@@ -100,6 +101,7 @@ namespace MonsterMart.Core
             Prestige = new PrestigeManager(this);
             Seasons = new SeasonManager(this);
             Purchases = new PurchaseManager(this);
+            Vip = new VIPManager(Purchases, Multipliers);
             LimitedShop = new LimitedShopManager(this);
             PromoCodes = new PromoCodeManager(this);
             Ads = new RewardedAdsManager(this);
@@ -120,6 +122,9 @@ namespace MonsterMart.Core
         public CheckoutStation Checkout { get { return Checkouts.All[0]; } }
 
         /// <summary>Новая игра. С обучением — как у нового игрока, без него — сразу свободная игра.</summary>
+        /// <summary>Сколько полных дней прошло с открытия магазина. Перерождение счёт не сбрасывает.</summary>
+        public int ShopDays { get { return (int)Math.Max(0d, Math.Floor((Clock.Now - Stats.OpenedAt) / GameClock.SecondsPerDay)); } }
+
         public void StartNew(bool withTutorial)
         {
             Building.StartNew();
@@ -127,6 +132,7 @@ namespace MonsterMart.Core
             Building.FinishLoad();
             Wallet.SetStartingCoins(Config.start.coins);
             Inventory.Put(Inventory.Products[0], Config.start.freeFirstBatch);
+            Stats.OpenedAt = Math.Floor(Clock.Now);
             Seasons.Tick();
             if (withTutorial) Tutorial.Begin();
         }
@@ -246,6 +252,7 @@ namespace MonsterMart.Core
             Wallet.Load(data["wallet"]);
             Rewards.Load(data["rewards"]);
             Stats.Load(data["stats"]);
+            if (Stats.OpenedAt <= 0d || Stats.OpenedAt > Clock.Now) Stats.OpenedAt = Math.Floor(Clock.Now - Stats.PlaySeconds);
             Purchases.Load(data["purchases"]);
             Prestige.Load(data["prestige"]);
             Boosts.Load(data["boosts"]);

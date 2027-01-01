@@ -55,6 +55,12 @@ namespace MonsterMart.Game
             return string.IsNullOrEmpty(real) ? s.priceCzk + " Kč" : real;
         }
 
+        /// <summary>Когда набор можно купить: только настоящие условия.</summary>
+        public static string When(GameSimulation sim, PackDefinition p)
+        {
+            int left = p.shopDays - sim.ShopDays;
+            return left > 0 ? L.Get("ui.store.jubilee_only", left) : L.Get("ui.store.season_only", L.Get("season." + p.season));
+        }
         /// <summary>Попробовать купить вещь. false — не вышло, причина уже показана.</summary>
         public static bool Buy(GameManager game, CosmeticDefinition c)
         {
@@ -197,7 +203,7 @@ namespace MonsterMart.Game
         private readonly UiRays _rays;
         private readonly UiIcon _icon;
         private readonly GameText _name, _text, _note;
-        private readonly UiShape[] _slots = new UiShape[Max];
+        private readonly UiShape[] _slots = new UiShape[Max], _samples = new UiShape[Max];
         private readonly UiIcon[] _icons = new UiIcon[Max], _checks = new UiIcon[Max];
         private readonly GameText[] _labels = new GameText[Max];
         private readonly UiButton _try, _buy;
@@ -222,6 +228,7 @@ namespace MonsterMart.Game
                 b.Place(Ui.Top, 0f, 0f, 196f, 196f);
                 b.Content.Stretch();
                 _slots[i] = b.Shape;
+                _samples[i] = Ui.Panel("Sample", b.Content, UiTheme.Slot(24f)).Place(Ui.Top, 0f, -12f, 152f, 110f);
                 _icons[i] = Ui.Icon("Icon", b.Content, "").Place(Ui.Top, 0f, -6f, 120f, 120f);
                 _labels[i] = Ui.Label("Text", b.Content, "", 24f, UiTheme.White, TextAnchor.MiddleCenter).Place(Ui.Bottom, 0f, 6f, 184f, 62f);
                 _labels[i].Wrap = true;
@@ -289,7 +296,12 @@ namespace MonsterMart.Game
                 _icons[i].Icon = Art.Reward(sim.Database, r.kind, r.id);
                 _labels[i].Text = Art.Amount(sim, r);
                 CosmeticDefinition c = r.kind == RewardKind.Cosmetic ? sim.Database.Cosmetic(r.id) : null;
-                ShapeStyle s = c != null && Art.IsSwatch(c) && c.color.Length > 0 && c.kind != CosmeticKind.Frame && c.kind != CosmeticKind.Title ? Art.Swatch(c, 32f) : UiTheme.Slot(32f);
+                // Образец цвета — отдельной плашкой: подпись остаётся на тёмном и читается на любом полу и стенах.
+                bool sample = c != null && Art.IsSwatch(c) && c.color.Length > 0 && c.kind != CosmeticKind.Frame && c.kind != CosmeticKind.Title;
+                Ui.Show(_samples[i], sample);
+                if (sample) _samples[i].Style = Art.Swatch(c, 24f);
+                _icons[i].Place(Ui.Top, 0f, sample ? -20f : -6f, sample ? 92f : 120f, sample ? 92f : 120f);
+                ShapeStyle s = UiTheme.Slot(32f);
                 if (c != null) s.line = Art.Of(c.rarity);
                 _slots[i].Style = s;
                 Ui.Show(_checks[i], Shopping.Owned(sim, r));
@@ -334,6 +346,7 @@ namespace MonsterMart.Game
             if (_pack != null)
             {
                 int parts = sim.LimitedShop.OwnedParts(_pack);
+                if (!sim.LimitedShop.IsAvailable(_pack)) return Shopping.When(sim, _pack);
                 if (parts > 0) return L.Get("ui.store.partly_pack");
                 return _pack.season.Length > 0 ? L.Get("ui.store.returns") : "";
             }
@@ -397,7 +410,7 @@ namespace MonsterMart.Game
             }
             _buy.Refuse();
             if (result == BuyResult.NoMoney) Shopping.Explain(Game, result, true, 0);
-            else if (result == BuyResult.NeedShopLevel) Game.Ui.Toasts.Hint("clock", L.Get("ui.store.season_only", L.Get("season." + _pack.season)));
+            else if (result == BuyResult.NeedShopLevel) Game.Ui.Toasts.Hint("clock", Shopping.When(sim, _pack));
         }
 
         private void TryOn()

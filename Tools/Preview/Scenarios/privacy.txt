@@ -5,10 +5,14 @@ run 1
 calm
 click Settings
 run 0.8
-drag 0.5 0.75 0.5 0.1 0.3
-run 1
+drag 0.5 0.75 0.5 0.2 0.1
+run 0.9
+drag 0.5 0.75 0.5 0.2 0.1
+run 0.9
+drag 0.5 0.75 0.5 0.2 0.1
+run 0.9
 shot v1_settings
-click Privacy
+click Row_ui.set.privacy/Button
 run 0.8
 shot v2_top
 drag 0.5 0.75 0.5 0.15 0.3

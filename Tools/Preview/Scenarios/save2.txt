@@ -2,15 +2,19 @@ run 2.4
 ready
 state
 tutorial Finished
-shopis 3
+shopis 10
 coinsover 1
 served 1
 run 1
 shot v2_loaded
 click Settings
 run 0.6
-drag 0.5 0.75 0.5 0.15 0.3
-run 1
+drag 0.5 0.75 0.5 0.2 0.1
+run 0.9
+drag 0.5 0.75 0.5 0.2 0.1
+run 0.9
+drag 0.5 0.75 0.5 0.2 0.1
+run 0.9
 click Reset
 run 5
 click Yes

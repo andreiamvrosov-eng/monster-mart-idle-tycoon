@@ -92,6 +92,20 @@ namespace MonsterMart.Preview
                 case "netis": Expect(Sim.Network.State.ToString() == c[1], "связь " + Sim.Network.State + ", ожидалась " + c[1]); break;
                 // away 7200 — игру свернули и открыли через два часа.
                 case "away": { UnityEngine.PreviewEngine.Pause(true); Func<double> before = Sim.Clock.LocalSource; double more = N(c[1]); Sim.Clock.LocalSource = () => before() + more; UnityEngine.PreviewEngine.Pause(false); break; }
+                case "cloud":
+                    {
+                        // cloud — пустое облако; cloud 12 — в облаке лежит чужая игра с магазином 12 уровня.
+                        var cloud = new TestCloud();
+                        if (c.Length > 1)
+                        {
+                            var other = new GameSimulation(Sim.Database, 7); other.StartNew(false);
+                            while (other.Building.ShopLevel < (int)N(c[1])) { other.Wallet.AddCoins(other.Building.NextShopLevel.cost * 3); other.Building.UpgradeShop(); }
+                            other.Wallet.AddCrystals(640); other.Stats.PlaySeconds = 20000;
+                            cloud.Text = new SaveManager(null, "release", () => DateTime.UtcNow).Encode(other.Save());
+                        }
+                        Game.Cloud.Backend = cloud; Game.Cloud.Sync(); break;
+                    }
+                case "cloudis": Expect(Game.Cloud.State.ToString() == c[1], "облако " + Game.Cloud.State + " " + Game.Cloud.LastError + ", ожидалось " + c[1]); break;
                 case "testshop": Sim.Purchases.Backend = new TestStore(); Sim.Ads.Backend = new TestAds(); break;
                 case "own": typeof(PurchaseManager).GetMethod("Deliver", Hidden).Invoke(Sim.Purchases, new object[] { Sim.Database.StoreItem(c[1]), "стенд:" + c[1] }); break;
                 case "furnish": Game.Ui.Furniture.Begin(c.Length > 1 ? Sim.Decor.Placed.First(p => p.Def.id == c[1]) : null); break;
@@ -184,7 +198,6 @@ namespace MonsterMart.Preview
             s.Apply();
         }
 
-        /// <summary>Сколько памяти и времени уходит на каждую часть кадра.</summary>
         /// <summary>Открыть окно по имени; для карточек второе слово — что показать.</summary>
         private static void Window(string[] c)
         {
@@ -232,12 +245,21 @@ namespace MonsterMart.Preview
             public void Restore(Action<string, string> owned, Action<PurchaseResult> done) => done(PurchaseResult.Success);
         }
 
+        private sealed class TestCloud : ICloudBackend
+        {
+            public string Text;
+            public bool Ready => true;
+            public void Read(Action<bool, string> done) => done(true, Text);
+            public void Write(string text, Action<bool> done) { Text = text; done(true); }
+        }
+
         private sealed class TestAds : IAdsBackend
         {
             public bool Ready => true;
             public void Show(Action<bool> done) => done(true);
         }
 
+        /// <summary>Сколько памяти и времени уходит на каждую часть кадра.</summary>
         private static void Parts(int frames)
         {
             const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
@@ -280,13 +302,13 @@ namespace MonsterMart.Preview
                 if (Sim.Tutorial.Step == TutorialStep.Finished)
                     foreach (ShelfState s in Sim.Building.Shelves)
                         if (!s.Built && Sim.Building.BuyShelf(s) == BuyResult.Ok) { ProductStock spare = Sim.Inventory.Products.LastOrDefault(p => Sim.Inventory.IsUnlocked(p) && Sim.Building.Shelves.All(x => x.Product != p)); if (spare != null && s.Product != spare) Sim.Building.AssignProduct(s, spare); }
-                if (Sim.Tutorial.Step == TutorialStep.HireCashier && Sim.Wallet.CanAfford(Sim.Employees.All[0].Def.hireCost)) { Program.Click("TabStaff"); Program.Step(0.8f); if (Program.Visible("Employee/Buy")) Program.Click("Employee/Buy"); Program.Step(0.5f); Game.Ui.CloseSheet(); }
+                if (Sim.Tutorial.Step == TutorialStep.HireCashier && Sim.Wallet.CanAfford(Sim.Employees.All[0].Def.hireCost)) { Program.Click("TabStaff"); Program.Step(0.8f); if (Program.Visible("Employee_octavia/Buy")) Program.Click("Employee_octavia/Buy"); Program.Step(0.5f); Game.Ui.CloseSheet(); }
                 if (Sim.Checkout.Queue.Count > 0 && Program.Visible("Scan")) for (int i = 0; i < 4; i++) Program.Click("Scan");
                 else Program.Step(0.3f);
                 if ((think -= 0.5f) > 0f) continue;
                 think = 2f;
                 for (int i = 0; i < Sim.Building.Shelves.Count; i++)
-                    if (Program.Visible("Shelf" + i + "/Action")) { Program.Click("Shelf" + i + "/Action"); if (Game.Ui.Opened != SheetKind.None) Game.Ui.CloseSheet(); }
+                    if (Program.Reachable("Shelf" + i + "/Action")) { Program.Click("Shelf" + i + "/Action"); if (Game.Ui.Opened != SheetKind.None) Game.Ui.CloseSheet(); }
                 foreach (ShelfState s in Sim.Building.Shelves)
                     if (s.Built && s.Product != null && s.Product.Stored < 15 && Sim.Inventory.IncomingOf(s.Product) == 0) Sim.Inventory.TryOrder(s.Product, 10);
                 foreach (EmployeeState e in Sim.Employees.All) if (!e.Hired) Sim.Employees.Hire(e); else if (Sim.Wallet.CanAfford(Sim.Employees.Quote(e, BuyMode.One).Cost * 8d)) Sim.Employees.Upgrade(e, BuyMode.One);

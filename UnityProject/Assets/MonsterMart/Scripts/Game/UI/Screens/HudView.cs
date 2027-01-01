@@ -579,7 +579,7 @@ namespace MonsterMart.Game
             BigNumber rate = _sim.Economy.ProfitPerSecond;
             _rate.Text = rate.IsPositive ? "+" + NumberFormatter.PerSecond(rate) + L.Get("ui.per_second") : "";
             Ui.Show(_home, _game.Camera.IsAway && _game.Ui.Opened == SheetKind.None && _sim.Events.Giant == null);
-            Ui.Show(_crown, _sim.Purchases.Has("vip"));
+            Ui.Show(_crown, _sim.Vip.IsActive);
             Ui.Show(_double, _sim.Purchases.Has("double_money"));
             PaintFrame();
             PaintNetwork();

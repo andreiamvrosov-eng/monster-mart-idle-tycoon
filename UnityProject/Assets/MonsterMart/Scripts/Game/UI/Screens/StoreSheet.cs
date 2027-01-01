@@ -432,7 +432,7 @@ namespace MonsterMart.Game
                     return () =>
                     {
                         bool owned = Sim.LimitedShop.Owns(p), open = Sim.LimitedShop.IsAvailable(p);
-                        card.Text.Text = owned || open ? inside : L.Get("ui.store.season_only", L.Get("season." + p.season));
+                        card.Text.Text = owned || open ? inside : Shopping.When(Sim, p);
                         if (owned) card.SetButton(ButtonLook.Done, "", "");
                         else card.SetButton(open ? ButtonLook.Blue : ButtonLook.Grey, "", PackPrice(p));
                     };

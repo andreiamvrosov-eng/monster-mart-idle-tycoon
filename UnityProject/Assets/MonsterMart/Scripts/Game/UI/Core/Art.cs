@@ -180,7 +180,7 @@ namespace MonsterMart.Game
                 case CosmeticKind.Furniture: return "look_" + c.id;
                 case CosmeticKind.Cart: return c.id == "cart_golden" ? "look_cart_golden" : "basket";
                 case CosmeticKind.Lighting: return "lamp";
-                case CosmeticKind.SaleEffect: return c.style == "hearts" ? "heart" : c.style == "stars" ? "star" : c.style == "gold" ? "coins" : c.style == "galaxy" ? "planet" : c.style == "fire" ? "flame" : c.style == "void" ? "portal" : "coin";
+                case CosmeticKind.SaleEffect: return c.style == "hearts" ? "heart" : c.style == "stars" ? "star" : c.style == "gold" ? "coins" : c.style == "galaxy" ? "planet" : c.style == "fire" ? "flame" : c.style == "void" ? "portal" : c.style == "snow" ? "world_5" : c.style == "confetti" ? "party" : "coin";
                 case CosmeticKind.Title: return "medal";
                 case CosmeticKind.Frame: return "logo";
                 case CosmeticKind.Sticker: return "nova";

@@ -270,5 +270,45 @@ namespace MonsterMart.Tests
             n.ReportFailure();
             Assert.AreEqual(ConnectionState.ServerUnavailable, n.State, "Сервер ответил ошибкой");
         }
+
+        [Test]
+        public void JubileePack_AppearsAfterAWeek_AndStays()
+        {
+            GameSimulation g = TestKit.BigShop(26, false);
+            PackDefinition pack = g.Database.packs.First(p => p.id == "jubilee");
+            double start = g.Clock.Now, now = start;
+            g.Clock.LocalSource = () => now;
+            g.Wallet.AddCrystals(1000, false);
+            Assert.IsFalse(g.LimitedShop.IsAvailable(pack));
+            Assert.AreNotEqual(BuyResult.Ok, g.LimitedShop.Buy(pack));
+            now = start + 7.1d * GameClock.SecondsPerDay;
+            Assert.AreEqual(7, g.ShopDays);
+            Assert.IsTrue(g.LimitedShop.IsAvailable(pack));
+            g.Economy.Earn(new BigNumber(1, 40), BigNumber.Zero, false);
+            Assert.IsTrue(g.Prestige.Perform());
+            Assert.AreEqual(7, g.ShopDays, "перерождение не отменяет день рождения магазина");
+            GameSimulation again = SaveTests.Reload(g);
+            again.Clock.LocalSource = () => now;
+            Assert.AreEqual(7, again.ShopDays);
+            Assert.AreEqual(BuyResult.Ok, again.LimitedShop.Buy(pack));
+            Assert.IsTrue(again.Cosmetics.Owns("sale_confetti"));
+        }
+
+        [Test]
+        public void Vip_IsOneStatus_WithOneBonus()
+        {
+            GameSimulation g = TestKit.NewGame();
+            int times = 0;
+            g.Vip.Activated += () => times++;
+            Assert.IsFalse(g.Vip.IsActive);
+            double money = g.Multipliers.Total(BonusKind.Money), xp = g.Multipliers.Total(BonusKind.Experience);
+            g.Purchases.Deliver(g.Database.StoreItem("vip_permanent"), "a");
+            g.Purchases.Deliver(g.Database.StoreItem("nova_ultimate_bundle"), "b");
+            Assert.IsTrue(g.Vip.IsActive);
+            Assert.AreEqual(1, times);
+            Assert.AreEqual(money * 1.5d * 2d, g.Multipliers.Total(BonusKind.Money), 1e-9, "VIP и Double Money вместе — x3");
+            Assert.AreEqual(xp * 1.5d * 2d, g.Multipliers.Total(BonusKind.Experience), 1e-9);
+            Assert.IsTrue(SaveTests.Reload(g).Vip.IsActive);
+        }
     }
 }

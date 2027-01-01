@@ -394,6 +394,7 @@ ui.store.partly | Часть уже куплена. Не хватает: {0} | Y
 ui.store.partly_pack | Часть вещей уже твоя — вместо них будут кристаллы | You own some of these; you'll get crystals instead | Některé věci už máš – místo nich dostaneš krystaly | 已拥有的部分将换成水晶
 ui.store.preliminary | Предварительная цена: {0} CZK | Preliminary price: {0} CZK | Předběžná cena: {0} CZK | 预定价格：{0} CZK
 ui.store.season_only | Продаётся в сезон «{0}» | On sale during the “{0}” season | V prodeji v sezóně „{0}“ | 在“{0}”赛季出售
+ui.store.jubilee_only | Откроется в день рождения магазина. Осталось дней: {0} | Opens on your shop’s birthday. Days left: {0} | Otevře se na narozeniny obchodu. Zbývá dní: {0} | 商店生日时开放，还剩{0}天
 ui.purchase.thanks | Спасибо за покупку! | Thank you for your purchase! | Děkujeme za nákup! | 感谢购买！
 ui.purchase.cancelled | Покупка отменена | Purchase cancelled | Nákup zrušen | 购买已取消
 ui.purchase.failed | Покупка не завершена. Попробуй ещё раз позже | The purchase wasn't completed. Try again later | Nákup nebyl dokončen. Zkus to později | 购买未完成，请稍后再试
@@ -427,6 +428,20 @@ ui.set.notifications | Уведомления | Notifications | Oznámení | 通
 ui.set.find | Найти | Find | Najít | 查找
 ui.cloud.phone | Телефон сам хранит копию прогресса в твоём аккаунте Google, если в настройках Android включено резервное копирование. После новой установки игры на этот же аккаунт прогресс вернётся. | Your phone keeps a copy of your progress in your Google account if backup is turned on in Android settings. After you reinstall the game with the same account, your progress comes back. | Telefon si sám ukládá kopii postupu do tvého účtu Google, pokud je v nastavení Androidu zapnuté zálohování. Po nové instalaci hry se stejným účtem se postup vrátí. | 如果在安卓设置中开启了备份，手机会自动在你的谷歌账号中保存进度副本。用同一账号重新安装游戏后，进度会恢复。
 ui.cloud.browser | Прогресс хранится в этом браузере. Он пропадёт, если очистить данные сайта. В приложении для Android копию хранит аккаунт Google. | Your progress is stored in this browser. It will be lost if you clear the site data. In the Android app, a copy is kept in your Google account. | Postup je uložený v tomto prohlížeči. Ztratí se, když smažeš data webu. V aplikaci pro Android se kopie ukládá do účtu Google. | 进度保存在此浏览器中。清除网站数据后会丢失。安卓应用会在谷歌账号中保存副本。
+ui.cloud.choice | Какой прогресс оставить? | Which progress to keep? | Který postup nechat? | 保留哪个进度？
+ui.cloud.conflict | На этом устройстве и в облаке разный прогресс. Выбери, с каким играть дальше. Второй не пропадёт: он останется запасной копией. | This device and the cloud have different progress. Choose which one to continue with. The other won’t be lost: it stays as a spare copy. | V tomto zařízení a v cloudu je jiný postup. Vyber, se kterým budeš hrát dál. Druhý se neztratí: zůstane jako záložní kopie. | 本设备和云端的进度不同。请选择继续使用哪一个。另一个不会丢失，会作为备份保留。
+ui.cloud.here | На этом устройстве | On this device | V tomto zařízení | 本设备
+ui.cloud.there | В облаке | In the cloud | V cloudu | 云端
+ui.cloud.take | Выбрать | Choose | Vybrat | 选择
+ui.cloud.shop | Магазин: {0} ур. | Shop: level {0} | Obchod: {0}. úr. | 商店：{0}级
+ui.cloud.owner | Профиль: {0} ур. | Profile: level {0} | Profil: {0}. úr. | 档案：{0}级
+ui.cloud.sure | Играть дальше с этим прогрессом? Второй останется запасной копией. | Continue with this progress? The other will stay as a spare copy. | Hrát dál s tímto postupem? Druhý zůstane jako záložní kopie. | 用这个进度继续吗？另一个会作为备份保留。
+ui.cloud.enabled | Хранить копию в облаке | Keep a copy in the cloud | Ukládat kopii do cloudu | 在云端保存备份
+ui.cloud.off | Копия в облаке выключена. Прогресс хранится только на этом устройстве. | The cloud copy is off. Your progress is stored only on this device. | Kopie v cloudu je vypnutá. Postup je uložený jen v tomto zařízení. | 云端备份已关闭，进度只保存在本设备上。
+ui.cloud.idle | Копия в облаке обновляется сама, когда есть интернет. | The cloud copy updates by itself when there is internet. | Kopie v cloudu se aktualizuje sama, když je internet. | 有网络时，云端备份会自动更新。
+ui.cloud.working | Сверяю прогресс с облаком… | Checking your progress with the cloud… | Porovnávám postup s cloudem… | 正在与云端核对进度……
+ui.cloud.synced | Копия в облаке свежая. Прогресс не пропадёт, даже если сменить телефон. | The cloud copy is up to date. Your progress is safe even if you change phones. | Kopie v cloudu je aktuální. Postup se neztratí, ani když změníš telefon. | 云端备份是最新的，换手机也不会丢失进度。
+ui.cloud.failed | Облако не ответило. Прогресс сохранён на устройстве, позже попробую ещё раз. | The cloud did not respond. Your progress is saved on this device; I’ll try again later. | Cloud neodpověděl. Postup je uložený v zařízení, později to zkusím znovu. | 云端没有响应。进度已保存在设备上，稍后会再试。
 ui.notice.title | Босс, для тебя подарок! | Boss, a gift for you! | Šéfe, mám pro tebe dárek! | 老板，有礼物给你！
 ui.notice.text | Ежедневный подарок готов. Загляни в магазин! | Your daily gift is ready. Drop by the shop! | Denní dárek je připravený. Zaskoč do obchodu! | 每日礼物准备好了，来店里看看吧！
 ui.profile.owner | Владелец магазина | Shop owner | Majitel obchodu | 店主

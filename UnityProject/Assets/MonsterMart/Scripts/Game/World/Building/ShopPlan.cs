@@ -75,7 +75,8 @@ namespace MonsterMart.Game
             ClampMin = new Vector2(-2.5f, Mathf.Min(-2.5f, Front + 2f));
             ClampMax = new Vector2(Right + 1.5f, Back + 1.5f);
             CityShift = new Vector3(Right - 7f, 0f, Back - 7f);
-            Lounge = new Vector3(Mathf.Clamp(Width * 0.62f, 3.9f, Width - 1.9f), -0.02f, Front - 2.1f);
+            // Перед магазином; за спуском в подвал — ближе к улице, чтобы зона была видна и без движения камеры.
+            Lounge = new Vector3(Front < -1f ? 2.3f : Mathf.Clamp(Width * 0.62f, 3.9f, Width - 1.9f), -0.02f, Front - 2.1f);
             float span = Mathf.Max(0f, Right - 7f + Back - 7f + Mathf.Max(0f, -Front) * 0.6f);
             FogStart = 9f + span * 0.62f;
             FogEnd = 19f + span * 0.72f;

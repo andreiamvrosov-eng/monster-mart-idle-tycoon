@@ -2,10 +2,16 @@
 run 2.4
 ready
 state
+# Во вступлении верхняя панель скрыта.
+run 6
 click Settings
 run 0.6
-drag 0.5 0.75 0.5 0.15 0.3
-run 1
+drag 0.5 0.75 0.5 0.2 0.1
+run 0.9
+drag 0.5 0.75 0.5 0.2 0.1
+run 0.9
+drag 0.5 0.75 0.5 0.2 0.1
+run 0.9
 click Reset
 run 5
 click Yes

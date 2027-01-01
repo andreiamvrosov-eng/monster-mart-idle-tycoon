@@ -1,6 +1,7 @@
 """Атлас эффектов мира: Textures/World/fx.png, 8x8 ячеек по 128 px. Порядок повторён в Scripts/Game/Fx/FxSprite.cs."""
 import os
 import subprocess
+import sys
 import numpy as np
 from PIL import Image
 import icons
@@ -17,7 +18,8 @@ def white(alpha):
 
 
 def main():
-    icons.models()
+    if '--fast' not in sys.argv:
+        icons.models()
     y, x = np.mgrid[0:C, 0:C].astype(np.float32)
     u, v = (x + .5) / C * 2 - 1, 1 - (y + .5) / C * 2
     r, a = np.hypot(u, v), np.arctan2(v, u)
@@ -37,22 +39,30 @@ def main():
     box = np.hypot(np.maximum(q[..., 0], 0), np.maximum(q[..., 1], 0)) + np.minimum(q.max(-1), 0) - .42
     tail = np.maximum(np.abs(u) * 1.9 + (v + .95) * -.62 + .0, np.maximum(v + .45, -.95 - v))
     bubble = s(.016, -.016, np.minimum(box, tail * .5))
+    # Снежинка: один луч с веточками, повторённый шесть раз.
+    f = np.abs((a + np.pi / 6) % (np.pi / 3) - np.pi / 6)
+    fx, fy = r * np.cos(f), r * np.sin(f)
+
+    def seg(x0, y0, x1, y1, w):
+        t = np.clip(((fx - x0) * (x1 - x0) + (fy - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
+        return np.hypot(fx - x0 - t * (x1 - x0), fy - y0 - t * (y1 - y0)) - w
+    flake = s(.018, -.018, np.minimum(np.minimum(seg(0, 0, .86, 0, .062), seg(.40, 0, .58, .22, .050)), seg(.62, 0, .76, .18, .045)))
     streak = np.exp(-(v / .10) ** 2) * s(-1, .6, u) * s(1, .85, u)
     cells = {}
     for k in range(8):
         cells[k] = ('coin', 270 + k * 22.5)
     for k in range(4):
         cells[16 + k] = ('crystal', k * 15)
-    spec = ','.join(f'{m}:{yaw}:8:1:0:_{k}' for k, (m, yaw) in cells.items())
+    spec = ','.join(f'{m}_{k}={m}:{yaw}:8:1:0' for k, (m, yaw) in cells.items())
     out = os.path.join(TMP, 'fx')
-    subprocess.run(['dotnet', 'run', '--no-build', '--', spec, '--icon', '--out', out, '--cell', '256', '--res', os.path.join(TMP, 'res')], cwd=VIEWER, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(['dotnet', 'run', '--no-build', '--', spec, '--out', out, '--cell', '256', '--res', RES + ';' + os.path.join(TMP, 'res')], cwd=VIEWER, check=True, stdout=subprocess.DEVNULL)
     img = {}
     for k, (m, yaw) in cells.items():
         im = Image.open(os.path.join(out, f'{m}_{k}.png')).convert('RGBA')
         if m == 'coin':   # монета сплющивается при повороте: масштаб единый по высоте
             im = im
         img[k] = fit(im, C - 8)
-    for k, al in {8: glow, 9: spark, 10: None, 11: ring, 12: puff, 13: None, 14: conf.astype(np.float32), 15: None, 24: bubble, 25: beam, 26: blob, 27: dash, 28: streak}.items():
+    for k, al in {8: glow, 9: spark, 10: None, 11: ring, 12: puff, 13: None, 14: conf.astype(np.float32), 15: None, 24: bubble, 25: beam, 26: blob, 27: dash, 28: streak, 42: flake}.items():
         if al is not None:
             img[k] = white(al)
     g = icons.glyphs()

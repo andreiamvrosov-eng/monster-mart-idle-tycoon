@@ -27,7 +27,7 @@ namespace MonsterMart.Game
         private Transform _session;
         private int _loading;
         private float _autosave, _saveSoon = -1f;
-        private bool _reset, _begun;
+        private bool _reset, _reload, _begun;
         private DateTime _savedAt;
         private LoadOutcome _outcome;
 
@@ -40,6 +40,7 @@ namespace MonsterMart.Game
         public CameraController Camera { get; private set; }
         public ShopView World { get; private set; }
         public UIManager Ui { get; private set; }
+        public CloudSyncManager Cloud { get; private set; }
 
         /// <summary>Игра загружена и показана.</summary>
         public bool Ready { get { return _loading > 4; } }
@@ -69,7 +70,11 @@ namespace MonsterMart.Game
             L.Load(Settings.Language);
             Audio = new AudioManager(transform, Settings);
             Settings.Changed += OnSettings;
-            _saves = new SaveManager(new FileSaveStorage(System.IO.Path.Combine(Application.persistentDataPath, "saves", Edition)), Edition, () => DateTime.UtcNow);
+            var files = new FileSaveStorage(System.IO.Path.Combine(Application.persistentDataPath, "saves", Edition));
+            _saves = new SaveManager(files, Edition, () => DateTime.UtcNow);
+            Cloud = new CloudSyncManager(files, _saves, () => Sim);
+            Cloud.Replaced += () => _reset = _reload = true;
+            Cloud.Changed += OnCloud;
             _splash = new SplashScreen(transform);
         }
 
@@ -77,6 +82,12 @@ namespace MonsterMart.Game
         {
             if (_link != null) _link.Dispose();
             if (Instance == this) Instance = null;
+        }
+
+        /// <summary>Играли на двух устройствах: спросить, с каким прогрессом продолжать, когда игрок освободится.</summary>
+        private void OnCloud()
+        {
+            if (Cloud.State == CloudState.Conflict && _events != null) _events.Later(() => Ui.Cloud.OpenChoice());
         }
 
         private void OnSettings()
@@ -179,6 +190,7 @@ namespace MonsterMart.Game
                 if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) OnBack();
                 Sim.Tick(Mathf.Min(real, 0.5f));
                 _link.Tick(real);
+                Cloud.Tick(real, Sim.Network.IsOnline);
             }
             _director.Tick(dt);
             _lens.Tick();
@@ -313,7 +325,8 @@ namespace MonsterMart.Game
         {
             _autosave = 0f;
             _saveSoon = -1f;
-            if (Sim == null || !Ready) return false;
+            // Прогресс уже взят из облака: прежняя игра не должна записаться поверх него.
+            if (Sim == null || !Ready || _reload) return false;
             if (!_saves.TrySave(Sim))
             {
                 Debug.LogError("Сохранение не удалось: " + _saves.LastError);
@@ -344,9 +357,11 @@ namespace MonsterMart.Game
 
         private void RestartSession()
         {
+            if (!_reload) _saves.DeleteAll();
             _reset = false;
+            _reload = false;
             _begun = false;
-            _saves.DeleteAll();
+            Ui.Cloud.Dispose();
             _savedAt = default(DateTime);
             _saveSoon = -1f;
             _autosave = 0f;

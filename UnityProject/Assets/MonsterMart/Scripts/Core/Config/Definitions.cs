@@ -503,6 +503,8 @@ namespace MonsterMart.Core
         public string color2 = "#25D9DE";
         /// <summary>Сезон, в котором набор продаётся; пусто — всегда.</summary>
         public string season = "";
+        /// <summary>Сколько дней должно исполниться магазину, чтобы набор появился; 0 — сразу.</summary>
+        public int shopDays;
         public List<RewardItem> rewards = new List<RewardItem>();
 
         public string NameKey { get { return "pack." + id; } }

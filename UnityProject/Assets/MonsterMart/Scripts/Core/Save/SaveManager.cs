@@ -142,6 +142,14 @@ namespace MonsterMart.Core
             _storage.Delete(TempFile);
         }
 
+        /// <summary>Файл испорчен. Сохранение другой сборки или более новой версии игры испорченным не считается.</summary>
+        public static bool IsBroken(string text)
+        {
+            JsonNode root;
+            if (!JsonNode.TryParse(text, out root) || root["format"].AsString() != Format) return true;
+            return root["data"].Kind != JsonKind.Object || Checksum(root["data"].ToString()) != root["checksum"].AsString();
+        }
+
         public string Encode(JsonNode data)
         {
             return JsonNode.Object()

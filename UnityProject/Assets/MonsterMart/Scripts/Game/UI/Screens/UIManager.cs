@@ -107,6 +107,7 @@ namespace MonsterMart.Game
         public readonly HouseAdModal HouseAd;
         public readonly WorkplaceModal Workplace;
         public readonly DecorModal DecorCard;
+        public readonly CloudModal Cloud;
         public readonly TryOnBar TryOn;
         public readonly FurnitureEditor Furniture;
         public readonly PortalCurtain Portal;
@@ -150,6 +151,7 @@ namespace MonsterMart.Game
             _modals.Add(Profile = new ProfileModal(game, ModalLayer));
             _modals.Add(Settings = new SettingsModal(game, ModalLayer));
             _modals.Add(Privacy = new PrivacyModal(game, ModalLayer));
+            _modals.Add(Cloud = new CloudModal(game, ModalLayer));
             _modals.Add(Quests = new QuestsModal(game, ModalLayer));
             _modals.Add(Achievements = new AchievementsModal(game, ModalLayer));
             _modals.Add(Collection = new CollectionModal(game, ModalLayer));

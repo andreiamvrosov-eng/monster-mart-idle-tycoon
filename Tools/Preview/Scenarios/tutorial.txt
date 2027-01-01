@@ -44,7 +44,7 @@ coins 200
 click TabStaff
 run 0.9
 shot t13_hire
-click Employee/Buy
+click Employee_octavia/Buy
 run 1.2
 shot t14_hired
 run 4

@@ -399,7 +399,7 @@ namespace MonsterMart.Game
             for (int i = 0; i < Keys.Length; i++) _names[i].Text = L.Get(Keys[i]);
             _look.Icon = "look_" + Game.Sim.Cosmetics.Selected(CosmeticKind.ByteLook).id;
             _face.Style = Art.Frame(Game.Sim, 220f);
-            Ui.Show(_crown, Game.Sim.Purchases.Has("vip"));
+            Ui.Show(_crown, Game.Sim.Vip.IsActive);
             CosmeticDefinition honour = Game.Sim.Cosmetics.Selected(CosmeticKind.Title);
             bool standard = Game.Sim.Cosmetics.IsStandard(CosmeticKind.Title);
             _honour.Text = standard ? L.Get("ui.profile.owner") : "«" + L.Get(honour.NameKey) + "»";
@@ -496,7 +496,11 @@ namespace MonsterMart.Game
                 Refresh();
             }).Place(Ui.Right, -14f, 0f, 300f, 78f);
             Bind(_save.Label, "ui.set.save");
-            Entry("cloud", "ui.set.cloud", UiTheme.ButtonViolet(), "ui.set.open", () => Game.Ui.Confirm.Tell("bag", L.Get("ui.set.cloud"), L.Get(Reminders.Supported ? "ui.cloud.phone" : "ui.cloud.browser")));
+            Entry("cloud", "ui.set.cloud", UiTheme.ButtonViolet(), "ui.set.open", () =>
+            {
+                if (Game.Cloud.Backend.Ready) Game.Ui.Cloud.Open();
+                else Game.Ui.Confirm.Tell("bag", L.Get("ui.set.cloud"), L.Get(Reminders.Supported ? "ui.cloud.phone" : "ui.cloud.browser"));
+            });
             Entry("cart", "ui.set.restore", UiTheme.ButtonViolet(), "ui.set.find", Restore);
             row = Row("trash", "ui.set.reset_note");
             _reset = Ui.TextButton("Reset", row, UiTheme.ButtonRed(), "", 32f, AskReset).Place(Ui.Right, -14f, 0f, 300f, 78f);

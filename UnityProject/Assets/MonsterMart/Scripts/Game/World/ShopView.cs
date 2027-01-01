@@ -325,7 +325,7 @@ namespace MonsterMart.Game
         private void RefreshExtras(bool animate)
         {
             _lounge.Place(Plan.Lounge, 0);
-            string lounge = _previewLounge || _game.Purchases.Has("vip") ? "vip_lounge" : null;
+            string lounge = _previewLounge || _game.Vip.IsActive ? "vip_lounge" : null;
             if (animate && lounge != null && _lounge.Name == null)
             {
                 _lounge.Swap(lounge, 2f);

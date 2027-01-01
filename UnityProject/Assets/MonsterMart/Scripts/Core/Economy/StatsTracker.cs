@@ -20,6 +20,8 @@ namespace MonsterMart.Core
     public sealed class StatsTracker
     {
         public double PlaySeconds;
+        /// <summary>Когда магазин открылся, секунды от 1970 года. От этого дня считается его юбилей.</summary>
+        public double OpenedAt;
         public long CustomersServed;
         public long CustomersLost;
         public long ItemsSold;
@@ -104,6 +106,7 @@ namespace MonsterMart.Core
             foreach (KeyValuePair<string, long> p in _products) products.Set(p.Key, p.Value);
             return JsonNode.Object()
                 .Set("playSeconds", PlaySeconds)
+                .Set("openedAt", OpenedAt)
                 .Set("served", CustomersServed)
                 .Set("lost", CustomersLost)
                 .Set("sold", ItemsSold)
@@ -122,6 +125,7 @@ namespace MonsterMart.Core
         public void Load(JsonNode n)
         {
             PlaySeconds = Math.Max(0d, n["playSeconds"].AsDouble());
+            OpenedAt = Math.Max(0d, n["openedAt"].AsDouble());
             CustomersServed = Math.Max(0L, n["served"].AsLong());
             CustomersLost = Math.Max(0L, n["lost"].AsLong());
             ItemsSold = Math.Max(0L, n["sold"].AsLong());

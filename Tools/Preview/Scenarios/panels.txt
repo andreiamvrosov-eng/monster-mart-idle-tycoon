@@ -13,7 +13,7 @@ run 4
 shot p00_shop
 calm
 shot p00_home
-click TabGoods
+click Goods
 run 0.8
 shot p01_goods
 click TabUpgrades
@@ -45,8 +45,12 @@ click Close
 run 0.6
 click Settings
 run 0.8
-drag 0.5 0.75 0.5 0.2 0.4
-run 0.8
+drag 0.5 0.75 0.5 0.2 0.1
+run 0.9
+drag 0.5 0.75 0.5 0.2 0.1
+run 0.9
+drag 0.5 0.75 0.5 0.2 0.1
+run 0.9
 shot p09_settings_end
 click Reset
 run 0.8

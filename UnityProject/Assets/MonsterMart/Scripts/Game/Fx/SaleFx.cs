@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MonsterMart.Game
 {
     /// <summary>
-    /// Эффекты продажи на выбор игрока: сердечки, звёзды, золото, галактика, огонь и портал пустоты.
+    /// Эффекты продажи на выбор игрока: сердечки, звёзды, золото, галактика, огонь, портал пустоты, снег и конфетти.
     /// Меняют только вид, на доход не влияют.
     /// </summary>
     public static class SaleFx
@@ -46,6 +46,14 @@ namespace MonsterMart.Game
                     FxSystem.Coins(at, half);
                     Void(at + Vector3.up * 0.3f, count + 2, 0.5f);
                     break;
+                case "snow":
+                    FxSystem.Coins(at, half);
+                    Snow(at, count + 1, 1f);
+                    break;
+                case "confetti":
+                    FxSystem.Coins(at, half);
+                    FxSystem.Confetti(at, 5 + count);
+                    break;
                 default:
                     FxSystem.Coins(at, count);
                     break;
@@ -83,6 +91,14 @@ namespace MonsterMart.Game
                     Void(at, 26, 1.15f);
                     FxSystem.Wave(at, new Color32(192, 38, 211, 255), 2.1f);
                     break;
+                case "snow":
+                    Snow(at, 14, 1.5f);
+                    FxSystem.Wave(at, new Color32(186, 230, 253, 255), 1.9f);
+                    break;
+                case "confetti":
+                    FxSystem.Confetti(at, 32);
+                    FxSystem.Wave(at, Gold, 1.7f);
+                    break;
             }
         }
 
@@ -95,6 +111,13 @@ namespace MonsterMart.Game
         {
             FxSystem.Emit(at, new Burst { sprite = FxSprite.Star, count = count, speed = 1.1f * k, up = 2.1f * k, spread = 0.6f, gravity = 4.5f, life = 0.95f, size = 0.27f * k, sizeEnd = 0.08f, spin = 300f, color = Gold, colorEnd = Gold });
             FxSystem.Emit(at, new Burst { sprite = FxSprite.Star, count = count, speed = 1.2f * k, up = 1.7f * k, spread = 0.7f, gravity = 4f, life = 0.95f, size = 0.23f * k, sizeEnd = 0.07f, spin = 300f, color = new Color32(214, 200, 255, 255), colorEnd = Violet });
+        }
+
+        /// <summary>Снежинки взлетают и медленно кружатся.</summary>
+        private static void Snow(Vector3 at, int count, float k)
+        {
+            FxSystem.Emit(at, new Burst { sprite = FxSprite.Snow, count = count, speed = 0.9f * k, up = 1.5f * k, spread = 0.6f, gravity = 1.5f, drag = 1.5f, life = 1.5f, size = 0.24f * k, sizeEnd = 0.14f * k, spin = 90f, color = White, colorEnd = new Color32(125, 211, 252, 0), important = count > 8 });
+            FxSystem.Emit(at, new Burst { sprite = FxSprite.Glow, count = count, speed = 0.7f * k, up = 1.1f * k, spread = 0.5f, gravity = 1.2f, drag = 1.4f, life = 1.2f, size = 0.16f, sizeEnd = 0.04f, color = new Color32(224, 242, 254, 255), colorEnd = new Color32(125, 211, 252, 0), glow = true });
         }
 
         /// <summary>Спиральный рукав из искр вокруг яркой точки.</summary>
