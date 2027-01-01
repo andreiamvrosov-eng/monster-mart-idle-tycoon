@@ -15,7 +15,7 @@ namespace MonsterMart.Game
     {
         private readonly GameSimulation _game;
         private readonly Transform _root, _actors, _shell;
-        private readonly Prop _room, _sign, _door;
+        private readonly Prop _room, _sign, _door, _lounge;
         private readonly List<Prop> _lamps = new List<Prop>();
         private readonly List<CustomerView> _customers = new List<CustomerView>();
         private readonly Stack<CustomerView> _freeViews = new Stack<CustomerView>();
@@ -26,8 +26,10 @@ namespace MonsterMart.Game
         private float _time, _doorOpen, _doorWant, _lamp = 1f, _flicker, _turbo, _signJump, _flash, _goldDust;
         private float _catAt = 90f, _catShown;
         private ModelInstance _cat;
-        private bool _doorSound;
-
+        private bool _doorSound, _previewLounge;
+        private GameObject _sticker;
+        private string _stickerId;
+        private float _crown;
         public readonly WorldLighting Lighting = new WorldLighting();
         public readonly ObjectPoolManager Pool;
         public readonly Flights Flights;
@@ -62,6 +64,7 @@ namespace MonsterMart.Game
             _room = new Prop("Room", _shell, Vector3.zero, 0);
             _sign = new Prop("Sign", _root, Plan.Sign, 0);
             _door = new Prop("Door", _root, new Vector3(0f, 0f, game.Building.Layout.DoorCenter), 270);
+            _lounge = new Prop("VipLounge", _root, Plan.Lounge, 0);
             foreach (ShelfState shelf in game.Building.Shelves) Shelves.Add(new ShelfController(game, shelf, _root, Flights));
             foreach (CheckoutStation station in game.Checkouts.All) Checkouts.Add(new CheckoutController(game, station, _root, Pool, Flights));
             Storage = new StorageView(game, _root, Pool);
@@ -163,6 +166,7 @@ namespace MonsterMart.Game
                 if (kind == CosmeticKind.Floor || kind == CosmeticKind.Wall) RefreshRoom(false);
                 else RefreshEquipment(true);
             };
+            _game.Purchases.Bought += (item, rewards) => RefreshExtras(true);
             _game.Worlds.Travelled += (world, first) => { RefreshRoom(false); RefreshEquipment(false); };
             _game.Prestige.Performed += cores => { RefreshRoom(false); RefreshEquipment(false); };
         }
@@ -256,6 +260,7 @@ namespace MonsterMart.Game
             _sign.Place(Plan.Sign, 0);
             _sign.Holder.localScale = Vector3.one * Mathf.Clamp(1f + (Plan.Width - 7f) * 0.05f, 1f, 1.4f);
             PlaceLamps();
+            RefreshExtras(false);
             Relocate();
             foreach (ShelfController s in Shelves) s.Refresh(animate);
             foreach (CheckoutController c in Checkouts) c.Refresh(animate);
@@ -305,15 +310,72 @@ namespace MonsterMart.Game
         /// <summary>Вывеска, лампы, кассы, склад, полки — по ступеням улучшений и купленному оформлению.</summary>
         private void RefreshEquipment(bool animate)
         {
-            CosmeticDefinition look = _game.Cosmetics.Selected(CosmeticKind.Sign);
             string sign = "sign_" + _game.Upgrades.VisualTier("signboard");
-            if (!_game.Cosmetics.IsStandard(CosmeticKind.Sign) && ModelLibrary.Exists("sign_look_" + look.id)) sign = "sign_look_" + look.id;
+            if (!_game.Cosmetics.IsStandard(CosmeticKind.Sign)) sign = ByteLooks.Painted("sign_3", _game.Cosmetics.Selected(CosmeticKind.Sign));
             if (animate) _sign.Swap(sign, 1.6f, false); else _sign.Show(sign, false);
             ShowLamps(animate);
             foreach (CheckoutController c in Checkouts) c.Refresh(animate);
             Storage.Refresh(animate);
             foreach (EmployeeView e in Staff) e.SetPerch(Storage.Height);
             foreach (ShelfController s in Shelves) s.Refresh(animate);
+            RefreshExtras(animate);
+        }
+
+        /// <summary>VIP-зона во дворе и наклейка на полу у входа.</summary>
+        private void RefreshExtras(bool animate)
+        {
+            _lounge.Place(Plan.Lounge, 0);
+            string lounge = _previewLounge || _game.Purchases.Has("vip") ? "vip_lounge" : null;
+            if (animate && lounge != null && _lounge.Name == null)
+            {
+                _lounge.Swap(lounge, 2f);
+                FxSystem.Confetti(Plan.Lounge + Vector3.up * 1.6f, 50);
+            }
+            else _lounge.Show(lounge);
+
+            CosmeticDefinition sticker = _game.Cosmetics.Selected(CosmeticKind.Sticker);
+            string id = sticker == null || _game.Cosmetics.IsStandard(CosmeticKind.Sticker) ? null : sticker.id;
+            if (id != _stickerId)
+            {
+                _stickerId = id;
+                if (_sticker != null) Object.Destroy(_sticker);
+                _sticker = id == null ? null : CreateSticker(id);
+                if (_sticker != null && animate) FxSystem.Sparkle(_sticker.transform.position + Vector3.up * 0.2f, new Color32(255, 212, 71, 255), 18, 0.8f);
+            }
+            if (_sticker != null) _sticker.transform.localPosition = new Vector3(1.75f, 0.009f, _game.Building.Layout.DoorCenter);
+        }
+
+        /// <summary>Показать VIP-зону до покупки: примерка.</summary>
+        public void PreviewLounge(bool on)
+        {
+            _previewLounge = on;
+            RefreshExtras(on);
+        }
+
+        /// <summary>Круглая наклейка на полу, повёрнутая надписью к игроку.</summary>
+        private GameObject CreateSticker(string id)
+        {
+            var texture = Resources.Load<Texture2D>("Textures/World/" + id);
+            if (texture == null) return null;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            Material material = Materials.Create("Shaders/MMDecal");
+            material.SetTexture(Materials.MainTex, texture);
+            material.renderQueue = 2899;   // под тенями покупателей
+            var go = new GameObject("Sticker");
+            go.transform.SetParent(_root, false);
+            const float R = 0.62f;
+            Vector3 right = new Vector3(R, 0f, -R), up = new Vector3(R, 0f, R);
+            var mesh = new Mesh { name = id };
+            mesh.SetVertices(new[] { -right - up, up - right, right + up, right - up });
+            var white = new Color32(255, 255, 255, 255);
+            mesh.SetColors(new[] { white, white, white, white });
+            mesh.SetUVs(0, new[] { new Vector4(0f, 0f), new Vector4(0f, 1f), new Vector4(1f, 1f), new Vector4(1f, 0f) });
+            mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0, true);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = material;
+            ModelInstance.Setup(r);
+            return go;
         }
 
         /// <summary>Подпрыгивание букв вывески — праздник.</summary>
@@ -381,6 +443,13 @@ namespace MonsterMart.Game
             // Соринка лежит на полу: до неё дотягиваются, если перед ней ничего не стоит.
             if ((best == WorldTarget.None || best == WorldTarget.Customer || best == WorldTarget.Employee) && act && Litter.Touch(ray)) return WorldTarget.Litter;
             if (best != WorldTarget.None) return best;
+            if (act && _lounge.Model != null && WorldMath.Hit(ray, _lounge.Holder.position + Vector3.up * 0.7f, new Vector3(1.7f, 0.9f, 1.3f)) >= 0f)
+            {
+                _crown = 1f;
+                FxSystem.Sparkle(_lounge.Holder.position + new Vector3(0.1f, 1.9f, 1.1f), new Color32(255, 212, 71, 255), 14, 0.5f);
+                AudioManager.PlayVaried("star", 0.5f, 0.08f);
+                return WorldTarget.Decoration;
+            }
             return act && Street.Touch(ray) ? WorldTarget.Decoration : WorldTarget.None;
         }
 
@@ -410,6 +479,7 @@ namespace MonsterMart.Game
             TickCat(dt);
             TickDoor(dt);
             TickSign(dt);
+            TickLounge(dt);
             TickLight(dt, camera);
             _marks.End();
             _fx.Tick(dt, camera);
@@ -433,6 +503,16 @@ namespace MonsterMart.Game
             _cat.Transform.rotation = Quaternion.Euler(0f, 235f + Mathf.Sin(_time * 1.2f) * 12f, Mathf.Sin(_time * 2f) * 4f);
             if (_catShown < 13f) return;
             HideCat();
+        }
+
+        /// <summary>Корона над VIP-зоной плавает и поворачивается, от касания — подпрыгивает.</summary>
+        private void TickLounge(float dt)
+        {
+            if (_lounge.Model == null) return;
+            _crown = Mathf.Max(0f, _crown - dt * 1.3f);
+            Transform crown = _lounge.Model.Bone("crown");
+            crown.localPosition = _lounge.Model.RestPosition("crown") + Vector3.up * (Mathf.Sin(_time * 1.7f) * 0.03f + Mathf.Sin(_crown * Mathf.PI) * 0.3f);
+            crown.localRotation = Quaternion.Euler(0f, _time * 35f + _crown * _crown * 360f, 0f);
         }
 
         private void HideCat()

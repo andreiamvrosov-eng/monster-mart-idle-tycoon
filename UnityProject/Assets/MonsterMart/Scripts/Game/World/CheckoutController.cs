@@ -83,15 +83,20 @@ namespace MonsterMart.Game
 
         public void Refresh(bool animate)
         {
-            CosmeticDefinition look = _game.Cosmetics.Selected(CosmeticKind.Checkout);
-            string special = "checkout_look_" + look.id;
-            string model = Station.Built ? !_game.Cosmetics.IsStandard(CosmeticKind.Checkout) && ModelLibrary.Exists(special) ? special : "checkout_" + _game.Upgrades.VisualTier("checkout")
-                : Visible ? "build_spot" : null;
+            string model = Station.Built ? Look() : Visible ? "build_spot" : null;
             if (model == _prop.Name) { if (!Station.Built && model != null) Dim(); return; }
             if (animate && model != null) _prop.Swap(model, 1.3f, Station.Built); else _prop.Show(model, Station.Built);
             _screen = (FaceFrame)(-1);
             _prop.Holder.localScale = Station.Built || model == null ? Vector3.one : new Vector3(1.2f, 1f, 1.14f);
             if (!Station.Built && model != null) Dim();
+        }
+
+        /// <summary>Модель кассы: ступень улучшения, а с купленным оформлением — цветная касса, с последней ступенью ещё и с голограммой.</summary>
+        private string Look()
+        {
+            int tier = _game.Upgrades.VisualTier("checkout");
+            if (_game.Cosmetics.IsStandard(CosmeticKind.Checkout)) return "checkout_" + tier;
+            return ByteLooks.Painted(tier >= 3 ? "checkout_4" : "checkout_5", _game.Cosmetics.Selected(CosmeticKind.Checkout));
         }
 
         private void Dim()

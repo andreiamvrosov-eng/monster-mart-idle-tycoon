@@ -289,7 +289,7 @@ namespace MonsterMart.Game
             _rays = RewardModal.Rays(_root, 1700f, 9);
             _rays.Place(Ui.Centre, 0f, 0f, 1700f, 1700f);
             _portal = Ui.Icon("Portal", _root, "portal").Place(Ui.Centre, 0f, 60f, 620f, 620f);
-            _world = Ui.Icon("World", _root, "").Place(Ui.Centre, 0f, 60f, 330f, 330f);
+            _world = Ui.Icon("World", _root, "").Place(Ui.Centre, 0f, 84f, 300f, 300f);
             _world.Shadow = 0.05f;
             _name = Ui.Title("Name", _root, "", 74f, UiTheme.White).Place(Ui.Centre, 0f, -360f, 980f, 110f);
             _name.Shrink = true;
@@ -349,7 +349,7 @@ namespace MonsterMart.Game
             _rays.transform.localRotation = Quaternion.Euler(0f, 0f, spin);
             _back.transform.localRotation = Quaternion.Euler(0f, 0f, -spin * 0.5f);
             _rays.transform.localScale = _back.transform.localScale = Vector3.one * Mathf.Max(0.001f, inside);
-            _portal.transform.localRotation = Quaternion.Euler(0f, 0f, -spin * 1.6f);
+            _portal.transform.localRotation = Quaternion.Euler(0f, 0f, 3.5f * Mathf.Sin(_time * 7f));
             _portal.transform.localScale = Vector3.one * Mathf.Max(0.001f, cover * (1f + 0.05f * Mathf.Sin(_time * 9f)));
             float show = Mathf.Clamp01((_time - In * 0.9f) / 0.35f) * inside;
             _world.transform.localScale = Vector3.one * Mathf.Max(0.001f, Tween.Evaluate(Ease.OutBack, show));

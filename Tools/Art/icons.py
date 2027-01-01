@@ -65,7 +65,7 @@ def content():
         model = 'byte' if i == 'byte_classic' else f'byte@{a}@{b}'
         out['look_' + i] = (model + ('+byte_' + acc if acc else '') + ';' + b + (';-antenna' if acc in NO_ANTENNA else ''), 196, 6, 1, 0, 120)
     for kind, i, a, b in re.findall(r'CosmeticKind\.(Sign|Checkout|Furniture), "(\w+)", Rarity\.\w+, \d+, \d+, "#(\w+)", "#(\w+)"', src):
-        model, yaw, pitch = dict(Sign=('sign_3', 14, 6), Checkout=('checkout_2', 28, 26), Furniture=('shelf_3', 212, 22))[kind]
+        model, yaw, pitch = dict(Sign=('sign_3', 14, 6), Checkout=('checkout_4', 28, 26), Furniture=('shelf_3', 212, 22))[kind]
         out['look_' + i] = (f'{model}@{a}@{b}', yaw, pitch, 1, 0, 112)
     out['look_cart_golden'] = ('basket@FFD447@FFF1A8', 208, 24, 1, 0, 112)
     return out

@@ -704,6 +704,85 @@ def giant_arm(m):
     m.add(tube(np.stack([z * 0, z * 0, z], 1), [.34, .37, .38, .37, .35, .33, .31, .29, .27], 14).color(c).gloss(.45))
 
 
+# ---------------------------------------------------------------- VIP-зона во дворе
+
+def crown_shape(m, at, r, bone='root'):
+    """Золотая корона с камнями."""
+    at = np.asarray(at, F)
+    o = lambda q: q.move(*at).bone(bone)
+    m.add(o(lathe([(r * .92, 0), (r, .02 * r), (r, .30 * r), (r * .94, .32 * r), (r * .90, .30 * r), (r * .90, 0)], 26).color(GOLD).gloss(.95).emit(.10)))
+    for k in range(8):
+        a = TAU * k / 8
+        s = np.array([np.sin(a), 0, np.cos(a)], F)
+        m.add(o(tube([s * r * .95 + [0, .24 * r, 0], s * r * 1.06 + [0, .78 * r, 0]], [r * .20, r * .03], 7).color(GOLD).gloss(.95).emit(.10)),
+              o(ball(r * .10, 10, 7).move(*(s * r * 1.07 + [0, .84 * r, 0])).color('#FFF7D6').gloss(.95).emit(.35)),
+              o(ball(r * .085, 9, 7).move(*(s * r * 1.0 + [0, .16 * r, 0])).color((RED, V2)[k % 2]).gloss(.95).emit(.5)))
+
+
+def vip_lounge(m):
+    """Площадка на улице: ковёр, диваны, столик, канаты и большие буквы. Открыта к дороге, то есть к -Z и -X."""
+    velvet, dark, rope = '#7C3AED', '#5B21B6', '#E11D6A'
+    m.bone('crown', 'root', (.10, 1.98, 1.18))
+    # Ковёр: золотой кант, фиолетовое поле и звезда посередине.
+    m.add(rbox(3.50, .050, 2.70, .020, 1, sub=.5).move(0, .012, 0).color(GOLD).gloss(.85))
+    m.add(rbox(3.34, .020, 2.54, .008, 1, sub=.42).move(0, .038, 0).color(lambda v, n: mix(hexc('#4C1D95'), hexc('#6D28D9'), smooth(1.9, .2, np.hypot(v[:, 0], v[:, 2])))).gloss(.12))
+    m.add(rbox(3.10, .006, .030, .002, 0).move(0, .050, -1.12).color(GOLD).gloss(.8), rbox(3.10, .006, .030, .002, 0).move(0, .050, 1.12).color(GOLD).gloss(.8),
+          rbox(.030, .006, 2.24, .002, 0).move(-1.54, .050, 0).color(GOLD).gloss(.8), rbox(.030, .006, 2.24, .002, 0).move(1.54, .050, 0).color(GOLD).gloss(.8))
+
+    def sofa(w):
+        """Диван шириной w лицом к -Z."""
+        q = [rbox(w, .22, .62, .06, 1, sub=.6).move(0, .24, 0).color(dark).gloss(.35), rbox(w, .52, .20, .09, 2, sub=.6).move(0, .56, .24).color(velvet).shade(1.1, .8).gloss(.35)]
+        n = max(2, int(round(w / .62)))
+        for k in range(n):
+            x = (k + .5) * (w - .30) / n - (w - .30) / 2
+            q += [rbox((w - .30) / n - .02, .15, .46, .060, 2).move(x, .405, -.055).color(velvet).shade(1.12, .85).gloss(.35), ball(1, 9, 7).scale(.024, .024, .012).move(x, .62, .138).color(GOLD).gloss(.95)]
+        for s in (-1, 1):
+            q += [rbox(.17, .42, .60, .075, 2).move(s * (w / 2 - .07), .40, -.01).color('#8B5CF6').shade(1.08, .8).gloss(.35), cyl(.055, .02, .008, 16).rot('x', 90).move(s * (w / 2 - .07), .53, -.318).color(GOLD).gloss(.95)]
+            for z in (-.22, .22):
+                q.append(cyl(.026, .14, .008, 10, r2=.036).move(s * (w / 2 - .12), .09, z).color(GOLD).gloss(.95))
+        q.append(rbox(w - .1, .028, .205, .012, 1).move(0, .822, .24).color(GOLD).gloss(.95))
+        return q
+    for q in sofa(2.10):
+        m.add(q.move(-.20, .03, .78))
+    for q in sofa(1.50):
+        m.add(q.rot('y', 90).move(1.28, .03, -.20))
+    for x, z, c, a in ((-.95, .70, GOLD, 18), (.42, .70, PINK, -14)):   # подушки
+        m.add(rbox(.30, .30, .12, .060, 2).rot('x', 16).rot('y', a).move(x, .66, z).color(c).gloss(.35))
+    # Столик с кристаллом на подушечке и пончиками.
+    m.add(cyl(.20, .03, .012, 22).move(.18, .065, -.22).color(GOLD).gloss(.95), cyl(.035, .36, .01, 12).move(.18, .24, -.22).color(GOLD).gloss(.95),
+          cyl(.37, .045, .018, 30).move(.18, .440, -.22).color(GOLD).gloss(.95), cyl(.335, .02, .006, 30).move(.18, .458, -.22).color('#2B1B52').gloss(.95))
+    m.add(rbox(.17, .05, .17, .025, 2).rot('y', 45).move(.18, .490, -.22).color(RED).gloss(.3))
+    gem = join(lathe([(0, 0), (.070, .085), (.050, .125), (0, .130)], 7), lathe([(.071, .083), (.071, .087)], 7))
+    m.add(facet(gem).move(.18, .515, -.22).color(V2).gloss(.95).emit(.9), ball(.17, 12, 9).move(.18, .59, -.22).color(V2).halo(.45))
+    for k, (a, c) in enumerate(((200, PINK), (20, '#7DD3FC'), (290, GREEN))):
+        x, z = .18 + .225 * np.cos(np.radians(a)), -.22 + .225 * np.sin(np.radians(a))
+        m.add(tube([(x + .034 * np.cos(t), .486, z + .034 * np.sin(t)) for t in np.linspace(0, TAU, 13)[:-1]], .022, 7, closed=True).color(c).gloss(.6))
+    # Буквы VIP на золотых стойках за диваном, сверху парит корона.
+    for x in (-.86, 1.06):
+        m.add(cyl(.032, 1.70, .010, 12).move(x, .88, 1.18).color(GOLD).gloss(.95), ball(.055, 12, 9).move(x, 1.75, 1.18).color(GOLD).gloss(.95))
+    m.add(rbox(1.98, .76, .070, .050, 2, sub=.6).move(.10, 1.34, 1.18).color('#2B1B52').gloss(.7), rbox(2.06, .84, .040, .055, 1).move(.10, 1.34, 1.20).color(GOLD).gloss(.95))
+    for q, _ in text('VIP', .50, .070, .014, 260, .07)[0]:
+        m.add(q.move(.10, 1.335, 1.12).color(GOLD).gloss(.9).emit(.55))
+    m.add(ball(1, 16, 11).scale(.95, .42, .12).move(.10, 1.34, 1.10).color(GOLD).halo(.34))
+    crown_shape(m, (.10, 1.86, 1.18), .155, 'crown')
+    m.add(ball(.32, 14, 10).move(.10, 1.95, 1.18).color(GOLD).halo(.40).bone('crown'))
+    for k in range(9):   # лампочки по краю таблички
+        x = -.80 + k * .225
+        for y in (.975, 1.705):
+            m.add(ball(.021, 8, 6).move(x, y, 1.172).color('#FFF7D6').emit(1.3).noao().thin())
+    # Столбики с бархатными канатами: вход оставлен со стороны дорожки.
+    P = [(-1.58, 1.14), (-1.58, .16), (-1.58, -1.14), (-.62, -1.14), (.46, -1.14), (1.58, -1.14)]
+    for x, z in P:
+        m.add(cyl(.105, .030, .012, 20).move(x, .062, z).color(GOLD).gloss(.95), cyl(.024, .74, .008, 12).move(x, .44, z).color(GOLD).gloss(.95),
+              ball(.048, 12, 9).move(x, .83, z).color(GOLD).gloss(.95).emit(.08), cyl(.040, .028, .008, 14).move(x, .745, z).color(GOLD).gloss(.95))
+    for a, b in ((0, 1), (1, 2), (2, 3), (4, 5)):
+        (x0, z0), (x1, z1) = P[a], P[b]
+        m.add(tube([(x0 + (x1 - x0) * t, .745 - .21 * 4 * t * (1 - t), z0 + (z1 - z0) * t) for t in np.linspace(0, 1, 9)], .027, 6).color(rope).gloss(.35))
+    # Два светильника-шара по углам.
+    for x, z in ((1.56, 1.14),):
+        m.add(cyl(.10, .03, .012, 18).move(x, .062, z).color(GOLD).gloss(.95), cyl(.020, 1.20, .006, 10).move(x, .66, z).color(GOLD).gloss(.95), ball(.125, 18, 13).move(x, 1.36, z).color('#FFF1C2').emit(1.25).noao(), ball(.36, 14, 10).move(x, 1.36, z).color(GOLD).halo(.5))
+
+
 ALL = {}
 
 
@@ -719,6 +798,7 @@ def _add(name, fn, shadow=(), **kw):
 
 for _f in (plant, bench_soft, gumball, balloons, arcade, aquarium, jukebox, neon_flamingo, fountain, byte_statue, robot_dog, rocket, crystals, dragon_egg, golden_cart, nova_star):
     _add('decor_' + _f.__name__, _f, YAWS, ao=.34, ground=True)
+_add('vip_lounge', vip_lounge, (0,), ao=.34, ground=True)
 for _f in (litter_0, litter_1, litter_2, litter_3):
     _add(_f.__name__, _f, ao=.10, ground=True, strength=.8)
 for _f, _kw in ((bubble_big, {}), (portal, dict(ao=.3, ground=True)), (saucer, dict(ao=.4)), (black_hole, {}), (dragon_flying, dict(ao=.4)), (giant_hand, dict(ao=.25)), (giant_arm, dict(ao=.2))):

@@ -13,6 +13,10 @@ namespace MonsterMart.Game
         public bool glow, important;
         /// <summary>Случайный разброс начальной точки.</summary>
         public float radius;
+        /// <summary>Вращение вокруг начальной точки, градусов в секунду, и скорость притяжения к ней.</summary>
+        public float swirl, pull;
+        /// <summary>Насколько сплющен разброс по высоте: 0 — шар, 0.25 — диск.</summary>
+        public float flat;
     }
 
     /// <summary>
@@ -25,8 +29,8 @@ namespace MonsterMart.Game
 
         private struct Particle
         {
-            public Vector3 position, velocity;
-            public float gravity, drag, age, life, size, sizeEnd, angle, spin;
+            public Vector3 position, velocity, centre;
+            public float swirl, pull, gravity, drag, age, life, size, sizeEnd, angle, spin;
             public Color32 color, colorEnd;
             public int sprite, frames;
             public bool glow;
@@ -110,6 +114,7 @@ namespace MonsterMart.Game
                 dir.y = Mathf.Abs(dir.y);
                 float jitter = UnityEngine.Random.Range(0.7f, 1.3f);
                 Vector3 offset = b.radius > 0f ? UnityEngine.Random.insideUnitSphere * b.radius : Vector3.zero;
+                if (b.flat > 0f) offset.y *= b.flat;
                 int frames = b.sprite == FxSprite.Coin ? 8 : b.sprite == FxSprite.Crystal ? 4 : 1;
                 float angle = b.spin == 0f && b.sprite != FxSprite.Puff ? 0f : UnityEngine.Random.Range(0f, 360f);
                 _items[_count++] = new Particle
@@ -117,7 +122,7 @@ namespace MonsterMart.Game
                     position = at + offset, velocity = new Vector3(dir.x * b.spread, 0f, dir.z * b.spread) + dir * (b.speed * jitter) + Vector3.up * (b.up * jitter),
                     gravity = b.gravity, drag = b.drag, life = b.life * UnityEngine.Random.Range(0.8f, 1.2f), size = b.size * UnityEngine.Random.Range(0.85f, 1.15f),
                     sizeEnd = b.sizeEnd, angle = angle, spin = b.spin * UnityEngine.Random.Range(-1f, 1f),
-                    color = b.color, colorEnd = b.colorEnd, sprite = (int)b.sprite, frames = frames, glow = b.glow
+                    color = b.color, colorEnd = b.colorEnd, sprite = (int)b.sprite, frames = frames, glow = b.glow, centre = at, swirl = b.swirl, pull = b.pull
                 };
             }
         }
@@ -138,6 +143,13 @@ namespace MonsterMart.Game
                 p.velocity.y -= p.gravity * dt;
                 if (p.drag > 0f) p.velocity *= Mathf.Max(0f, 1f - p.drag * dt);
                 p.position += p.velocity * dt;
+                if (p.swirl != 0f || p.pull != 0f)
+                {
+                    Vector3 arm = p.position - p.centre;
+                    float turn = p.swirl * Mathf.Deg2Rad * dt, cos = Mathf.Cos(turn), sin = Mathf.Sin(turn), length = arm.magnitude;
+                    float k = length > 0.001f ? Mathf.Max(0f, length - p.pull * dt) / length : 1f;
+                    p.position = p.centre + new Vector3(arm.x * cos + arm.z * sin, arm.y, arm.z * cos - arm.x * sin) * k;
+                }
                 if (p.gravity > 0f && p.position.y < 0.04f && p.velocity.y < 0f)
                 {
                     p.position.y = 0.04f;

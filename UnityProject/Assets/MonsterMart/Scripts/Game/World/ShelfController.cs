@@ -128,9 +128,8 @@ namespace MonsterMart.Game
         /// <summary>Модель полки: ступень улучшения или купленное оформление.</summary>
         private string Look()
         {
-            CosmeticDefinition look = _game.Cosmetics.Selected(CosmeticKind.Furniture);
-            string special = "shelf_look_" + look.id;
-            return !_game.Cosmetics.IsStandard(CosmeticKind.Furniture) && ModelLibrary.Exists(special) ? special : "shelf_" + State.VisualTier;
+            if (_game.Cosmetics.IsStandard(CosmeticKind.Furniture)) return "shelf_" + State.VisualTier;
+            return ByteLooks.Painted("shelf_" + Mathf.Max(1, State.VisualTier), _game.Cosmetics.Selected(CosmeticKind.Furniture));
         }
 
         /// <summary>Коробка прилетает со склада, товары выпрыгивают на полку.</summary>

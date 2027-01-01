@@ -137,7 +137,7 @@ namespace MonsterMart.Game
         {
             using (var r = new BinaryReader(new MemoryStream(data, false), Encoding.UTF8))
             {
-                if (r.ReadByte() != 'M' || r.ReadByte() != 'M' || r.ReadByte() != 'D' || r.ReadByte() != '1')
+                if (r.ReadByte() != 'M' || r.ReadByte() != 'M' || r.ReadByte() != 'D' || r.ReadByte() != '2')
                     throw new InvalidDataException("Файл модели повреждён: " + name);
                 var asset = new ModelAsset { Name = name };
                 asset.Bones = new Bone[r.ReadUInt16()];
@@ -184,21 +184,28 @@ namespace MonsterMart.Game
             part.uv = new Vector4[count];
             part.bones = new byte[count];
             const float U16 = 1f / 65535f, U8 = 1f / 255f, S8 = 1f / 127f;
+            // Данные лежат столбцами, а числа в них записаны как разность с предыдущим: так файл вдвое лучше сжимается.
             byte[] b = r.ReadBytes(count * 20);
-            for (int i = 0, k = 0; i < count; i++, k += 20)
+            int n = count, x = 0, y = 0, z = 0, u = 0, v = 0, red = 0, green = 0, blue = 0;
+            for (int i = 0; i < n; i++)
             {
-                part.vertices[i] = new Vector3(
-                    lo.x + size.x * ((b[k] | b[k + 1] << 8) * U16),
-                    lo.y + size.y * ((b[k + 2] | b[k + 3] << 8) * U16),
-                    lo.z + size.z * ((b[k + 4] | b[k + 5] << 8) * U16));
-                part.normals[i] = new Vector3((sbyte)b[k + 6] * S8, (sbyte)b[k + 7] * S8, (sbyte)b[k + 8] * S8);
-                part.bones[i] = b[k + 9];
-                part.colors[i] = new Color32(b[k + 10], b[k + 11], b[k + 12], b[k + 13]);
-                part.uv[i] = new Vector4((b[k + 16] | b[k + 17] << 8) * U16, (b[k + 18] | b[k + 19] << 8) * U16, b[k + 14] * U8, b[k + 15] * U8);
+                x = x + (b[i] | b[n + i] << 8) & 0xffff;
+                y = y + (b[2 * n + i] | b[3 * n + i] << 8) & 0xffff;
+                z = z + (b[4 * n + i] | b[5 * n + i] << 8) & 0xffff;
+                red = red + b[10 * n + i] & 255;
+                green = green + b[11 * n + i] & 255;
+                blue = blue + b[12 * n + i] & 255;
+                u = u + (b[16 * n + i] | b[17 * n + i] << 8) & 0xffff;
+                v = v + (b[18 * n + i] | b[19 * n + i] << 8) & 0xffff;
+                part.vertices[i] = new Vector3(lo.x + size.x * (x * U16), lo.y + size.y * (y * U16), lo.z + size.z * (z * U16));
+                part.normals[i] = new Vector3((sbyte)b[6 * n + i] * S8, (sbyte)b[7 * n + i] * S8, (sbyte)b[8 * n + i] * S8);
+                part.bones[i] = b[9 * n + i];
+                part.colors[i] = new Color32((byte)red, (byte)green, (byte)blue, b[13 * n + i]);
+                part.uv[i] = new Vector4(u * U16, v * U16, b[14 * n + i] * U8, b[15 * n + i] * U8);
             }
             b = r.ReadBytes(indices * 2);
             part.triangles = new int[indices];
-            for (int i = 0; i < indices; i++) part.triangles[i] = b[i * 2] | b[i * 2 + 1] << 8;
+            for (int i = 0, last = 0; i < indices; i++) part.triangles[i] = last = last + (b[i] | b[indices + i] << 8) & 0xffff;
             var bounds = new Bounds();
             bounds.SetMinMax(lo, hi);
             part.bounds = bounds;

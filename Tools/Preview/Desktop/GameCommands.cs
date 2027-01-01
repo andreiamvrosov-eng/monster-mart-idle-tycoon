@@ -93,7 +93,10 @@ namespace MonsterMart.Preview
                 // away 7200 — игру свернули и открыли через два часа.
                 case "away": { UnityEngine.PreviewEngine.Pause(true); Func<double> before = Sim.Clock.LocalSource; double more = N(c[1]); Sim.Clock.LocalSource = () => before() + more; UnityEngine.PreviewEngine.Pause(false); break; }
                 case "testshop": Sim.Purchases.Backend = new TestStore(); Sim.Ads.Backend = new TestAds(); break;
+                case "own": typeof(PurchaseManager).GetMethod("Deliver", Hidden).Invoke(Sim.Purchases, new object[] { Sim.Database.StoreItem(c[1]), "стенд:" + c[1] }); break;
                 case "furnish": Game.Ui.Furniture.Begin(c.Length > 1 ? Sim.Decor.Placed.First(p => p.Def.id == c[1]) : null); break;
+                // at shelf|checkout N — коснуться предмета мебели.
+                case "at": Program.TapWorld((c[1] == "shelf" ? Game.World.Shelves[(int)N(c[2])].Position : Game.World.Checkouts[(int)N(c[2])].Position) + UnityEngine.Vector3.up * 0.6f); break;
                 case "cores": Sim.Wallet.AddPrestigeCores((int)N(c[1])); break;
                 case "earn": Sim.Stats.Count(Metric.Earned, N(c[1])); break;
                 case "bot": Bot((float)N(c[1])); break;

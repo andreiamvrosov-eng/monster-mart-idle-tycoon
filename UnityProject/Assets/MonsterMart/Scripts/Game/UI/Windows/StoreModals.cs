@@ -407,7 +407,8 @@ namespace MonsterMart.Game
             string name = _name.Text;
             List<CosmeticDefinition> looks = Looks();
             Close();
-            Game.Ui.TryOn.Begin(looks, name, () => { if (pack != null) Open(pack); else Open(item); });
+            bool vip = item != null && Array.IndexOf(item.rights, "vip") >= 0;
+            Game.Ui.TryOn.Begin(looks, name, () => { if (pack != null) Open(pack); else Open(item); }, vip);
         }
 
         public override void Tick(float dt)
@@ -426,6 +427,10 @@ namespace MonsterMart.Game
         private readonly GameText _title, _name;
         private readonly UiButton _done;
         private Action _back;
+        private SheetKind _sheet;
+        private float _place;
+        private CosmeticDefinition _effect;
+        private bool _lounge;
 
         public TryOnBar(GameManager game, UiLayer layer)
         {
@@ -448,11 +453,16 @@ namespace MonsterMart.Game
 
         public bool Active { get; private set; }
 
-        public void Begin(List<CosmeticDefinition> looks, string name, Action back)
+        public void Begin(List<CosmeticDefinition> looks, string name, Action back, bool lounge = false)
         {
             if (looks.Count == 0) return;
             _back = back;
+            _lounge = lounge;
+            _effect = null;
+            foreach (CosmeticDefinition c in looks) if (c.kind == CosmeticKind.SaleEffect) _effect = c;
             Active = true;
+            _sheet = _game.Ui.Opened;
+            _place = _sheet != SheetKind.None ? _game.Ui.Get(_sheet).Place : 0f;
             _game.Ui.CloseSheet();
             _game.Ui.SetHudVisible(false);
             _title.Text = L.Get("ui.look.trying");
@@ -462,9 +472,21 @@ namespace MonsterMart.Game
             Ui.Show(_root, true);
             Tween.Run(_root, 2, 0.3f, Ease.OutCubic, k => Slide(1f - k));
             AudioManager.Play("upgrade");
+            if (lounge) _game.World.PreviewLounge(true);
             Focus(looks);
+            if (_effect != null) Tween.After(_root, 1.1f, Demo);
         }
 
+        /// <summary>Эффект продажи показывается раз за разом, не дожидаясь настоящего покупателя.</summary>
+        private void Demo()
+        {
+            if (!Active || _effect == null) return;
+            CheckoutController checkout = _game.World.Checkout;
+            SaleFx.Sold(checkout.RegisterPoint + Vector3.up * 0.25f, _effect, 5);
+            SaleFx.Served(checkout.RegisterPoint + Vector3.up * 0.75f, _effect);
+            AudioManager.PlayVaried("coin", 0.5f, 0.05f);
+            Tween.After(_root, 1.5f, Demo);
+        }
         private void Slide(float k)
         {
             _root.offsetMin = new Vector2(20f, 26f - 260f * k);
@@ -480,6 +502,7 @@ namespace MonsterMart.Game
                 switch (looks[0].kind)
                 {
                     case CosmeticKind.ByteLook: camera.FlyWidth(Flat(_game.World.Byte.Position), 4.4f, 0.8f); return;
+                    case CosmeticKind.SaleEffect:
                     case CosmeticKind.Checkout: camera.FlyWidth(Flat(_game.World.Checkout.Position), 5.6f, 0.8f); return;
                     case CosmeticKind.Sign: camera.FlyWidth(Flat(_game.World.Plan.Sign), 7.5f, 0.8f); return;
                 }
@@ -494,8 +517,14 @@ namespace MonsterMart.Game
             if (!Active) return;
             Active = false;
             _game.Sim.Cosmetics.StopTrying();
+            if (_lounge) _game.World.PreviewLounge(false);
             _game.Ui.SetHudVisible(true);
             _game.Camera.GoHome();
+            if (_sheet != SheetKind.None)
+            {
+                _game.Ui.Open(_sheet);
+                _game.Ui.Get(_sheet).Place = _place;
+            }
             Tween.Run(_root, 2, 0.2f, Ease.InCubic, Slide).Then(() => Ui.Show(_root, false));
             Action back = _back;
             _back = null;

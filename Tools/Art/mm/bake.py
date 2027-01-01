@@ -9,6 +9,22 @@ F = np.float32
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../UnityProject/Assets/MonsterMart/Resources/Models'))
 
 
+def _steps(a):
+    """Разности соседних чисел: младшие байты подряд, затем старшие."""
+    d = (np.diff(a.astype(np.int64), prepend=0) & 0xffff).astype('<u2')
+    return (d & 255).astype(np.uint8).tobytes() + (d >> 8).astype(np.uint8).tobytes()
+
+
+def streams(rec, index):
+    """Вершины и треугольники, разложенные по столбцам: так файл сжимается вдвое лучше. Читает это ModelAsset.ReadPart."""
+    o = [_steps(rec['p'][:, i]) for i in range(3)]
+    o += [rec['n'][:, i].tobytes() for i in range(3)] + [rec['b'].tobytes()]
+    o += [np.diff(rec['c'][:, i].astype(np.int16), prepend=0).astype(np.uint8).tobytes() for i in range(3)]
+    o += [rec['c'][:, 3].tobytes(), rec['g'].tobytes(), rec['e'].tobytes()]
+    o += [_steps(rec['t'][:, i]) for i in range(2)] + [_steps(index)]
+    return b''.join(o)
+
+
 def _hemisphere(n):
     i = np.arange(n) + .5
     r, a = np.sqrt(i / n), i * np.pi * (1 + 5 ** .5)
@@ -127,7 +143,7 @@ class Model:
         for p in self.parts:
             groups.setdefault(p.kind, []).append(p)
         names = [b[0] for b in self.bones]
-        o = [b'MMD1', struct.pack('<H', len(self.bones))]
+        o = [b'MMD2', struct.pack('<H', len(self.bones))]
         for b in self.bones:
             nb = b[0].encode()
             o.append(struct.pack('<B', len(nb)) + nb + struct.pack('<h3f', b[1], *b[2]))
@@ -174,8 +190,7 @@ class Model:
             rec['e'] = np.round(np.clip(e / 4, 0, 1) * 255)
             rec['t'] = np.round(np.clip(uv, 0, 1) * 65535)
             o.append(struct.pack('<BII6f', kind, len(v), len(f) * 3, *lo, *hi))
-            o.append(rec.tobytes())
-            o.append(f.astype('<u2').tobytes())
+            o.append(streams(rec, f.ravel()))
             info.append(f'{["lit", "glow", "screen"][kind]} {len(v)}в/{len(f)}т')
         os.makedirs(out, exist_ok=True)
         data = b''.join(o)

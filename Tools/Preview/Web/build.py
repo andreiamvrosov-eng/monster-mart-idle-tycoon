@@ -23,11 +23,13 @@ import subprocess
 import sys
 import tempfile
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PROJECT = ROOT / 'UnityProject/Assets/MonsterMart'
 RESOURCES, FONTS, PAGE = PROJECT / 'Resources', ROOT / 'Tools/Art/fonts', HERE / 'wwwroot'
+PART = 24 << 20  # на сайте большой файл игры делится на части такого размера: слишком крупные файлы хранят не везде
 PAD = 0.25  # секунд запаса по краям музыки, чтобы петля была бесшовной в любом браузере
 
 
@@ -58,6 +60,14 @@ def music(source):
                         '-c:a', 'libmp3lame', '-b:a', rate, target], check=True)
         data = target.read_bytes()
     return source.relative_to(RESOURCES).with_suffix('.mp3').as_posix(), data, [PAD / 2, length]
+
+
+def sound(source):
+    """Короткие звуки: IMA ADPCM, вчетверо меньше исходных и без сдвига начала. Браузеры его не читают, распаковывает сама страница."""
+    with tempfile.TemporaryDirectory() as folder:
+        target = pathlib.Path(folder) / 'sound.wav'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', source, '-c:a', 'adpcm_ima_wav', '-trellis', '5', target], check=True)
+        return source.relative_to(RESOURCES).as_posix(), target.read_bytes(), None
 
 
 def fonts(text):
@@ -107,15 +117,14 @@ def main():
     engine = [(f'engine/{f.name}', f.read_bytes()) for f in sorted(framework.glob('*.wasm'))]
     scripts = [(f'engine/{f.name}', f.read_bytes()) for f in sorted(framework.glob('*.js'))]
     game, songs = [], []
-    for file in sorted(RESOURCES.rglob('*')):
-        if not file.is_file() or file.suffix in ('.meta', '.asset'):
-            continue
-        name, data = file.relative_to(RESOURCES).as_posix(), None
-        if file.suffix == '.ogg':
-            name, data, loop = music(file)
-            songs.append([name, loop])
-        game.append((f'game/{name}', data or file.read_bytes()))
-
+    convert = {'.ogg': music, '.wav': sound}
+    with ThreadPoolExecutor() as pool:
+        ready = pool.map(lambda f: convert[f.suffix](f) if f.suffix in convert else (f.relative_to(RESOURCES).as_posix(), f.read_bytes(), None),
+                         [f for f in sorted(RESOURCES.rglob('*')) if f.is_file() and f.suffix not in ('.meta', '.asset')])
+        for name, data, loop in ready:
+            game.append((f'game/{name}', data))
+            if loop:
+                songs.append([name, loop])
     from PIL import Image
     icon = io.BytesIO()
     layers = [Image.open(PROJECT / f'Branding/icon_{"dev_" if developer else ""}{part}.png').convert('RGBA') for part in ('background', 'foreground')]
@@ -133,10 +142,14 @@ def main():
 
     shutil.rmtree(dist, ignore_errors=True)
     raw = pack(engine + game, songs)
-    for folder, name, data in (('site', 'game.txt', text64(deflate(raw)).encode()), ('app', 'game.pack', raw)):
+    text = text64(deflate(raw)).encode()
+    parts = [(f'game{i // PART + 1 if i else ""}.txt', text[i:i + PART]) for i in range(0, len(text), PART)]
+    for folder, files in (('site', parts), ('app', [('game.pack', raw)])):
         (dist / folder / 'engine').mkdir(parents=True)
-        (dist / folder / name).write_bytes(data)
-        (dist / folder / 'index.html').write_text(page.replace('<!--PACK-->', f'<meta name="pack" data-url="{name}" data-size="{len(data)}">'), encoding='utf-8')
+        for name, data in files:
+            (dist / folder / name).write_bytes(data)
+        mark = f'<meta name="pack" data-url="{" ".join(name for name, _ in files)}" data-size="{sum(len(data) for _, data in files)}">'
+        (dist / folder / 'index.html').write_text(page.replace('<!--PACK-->', mark), encoding='utf-8')
         (dist / folder / 'main.js').write_text(script, encoding='utf-8')
         (dist / folder / 'icon.png').write_bytes(icon.getvalue())
         (dist / folder / 'licenses.txt').write_text(notices, encoding='utf-8')

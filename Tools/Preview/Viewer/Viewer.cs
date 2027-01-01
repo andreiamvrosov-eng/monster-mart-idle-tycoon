@@ -33,6 +33,11 @@ namespace MonsterMart.Preview
         public void Haptic(int kind) { }
         public void OpenUrl(string u) { }
         public void Quit() { }
+        public bool Online => false;
+        public void Request(int id, string url) { }
+        public int NoticeState => 0;
+        public void NoticeAsk() { }
+        public void Notice(double seconds, string title, string text) { }
         public int Play(string p, float v, float pi, bool l) => 0;
         public void Stop(int v) { }
         public void SetVolume(int v, float x) { }

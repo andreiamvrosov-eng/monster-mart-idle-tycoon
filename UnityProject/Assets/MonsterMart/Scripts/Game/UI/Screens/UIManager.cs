@@ -322,6 +322,8 @@ namespace MonsterMart.Game
             if (Opened != SheetKind.None) _sheets[Opened].Tick(dt);
             for (int i = 0; i < _modals.Count; i++) if (_modals[i].Visible) _modals[i].Tick(dt);
             Tutorial.Tick(dt);
+            SheetKind sheet = Opened;
+            Toasts.Top = sheet == SheetKind.None ? Toasts.Normal : Mathf.Min(Toasts.Normal, EffectLayer.Safe.rect.height * (1f - Get(sheet).Cover) - 142f);
             Toasts.Tick(dt);
             Flight.Tick(dt);
             Portal.Tick(dt);

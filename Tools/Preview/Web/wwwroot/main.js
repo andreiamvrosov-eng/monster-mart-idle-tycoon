@@ -166,6 +166,34 @@ const audio = (() => {
     source.connect(gain); gain.connect(ctx.destination); source.onended = () => voices.delete(id);
     source.start(0, clip.loop ? clip.loop[0] : 0); voices.set(id, { source, gain, path: loop ? path : null });
   }
+  /** Короткие звуки сжаты вчетверо (IMA ADPCM). Браузеры такой формат не читают, поэтому распаковываем сами. */
+  function unpackSound(bytes) {
+    const v = new DataView(bytes); let rate = 0, block = 0, total = 0;
+    for (let at = 12; at + 8 <= bytes.byteLength;) {
+      const id = v.getUint32(at), size = v.getUint32(at + 4, true), body = at + 8;
+      if (id === 0x666d7420) { rate = v.getUint32(body + 4, true); block = v.getUint16(body + 12, true); }
+      else if (id === 0x66616374) total = v.getUint32(body, true);
+      else if (id === 0x64617461) {
+        const buffer = ctx.createBuffer(1, total, rate), out = buffer.getChannelData(0), end = Math.min(body + size, bytes.byteLength);
+        for (let from = body, n = 0; from + 4 <= end && n < total; from += block) {
+          let value = v.getInt16(from, true), index = v.getUint8(from + 2); out[n++] = value / 32768;
+          for (let i = from + 4, last = Math.min(end, from + block); i < last; i++) {
+            const pair = v.getUint8(i);
+            for (let shift = 0; shift < 8 && n < total; shift += 4) {
+              const code = pair >> shift & 15, step = STEPS[index];
+              const change = (step >> 3) + (code & 1 ? step >> 2 : 0) + (code & 2 ? step >> 1 : 0) + (code & 4 ? step : 0);
+              value = Math.max(-32768, Math.min(32767, code & 8 ? value - change : value + change));
+              index = Math.max(0, Math.min(88, index + (code & 4 ? ((code & 3) + 1) * 2 : -1))); out[n++] = value / 32768;
+            }
+          }
+        }
+        return buffer;
+      }
+      at = body + size + (size & 1);
+    }
+    throw new Error('Звук повреждён');
+  }
+  const STEPS = '7 8 9 10 11 12 13 14 16 17 19 21 23 25 28 31 34 37 41 45 50 55 60 66 73 80 88 97 107 118 130 143 157 173 190 209 230 253 279 307 337 371 408 449 494 544 598 658 724 796 876 963 1060 1166 1282 1411 1552 1707 1878 2066 2272 2499 2749 3024 3327 3660 4026 4428 4871 5358 5894 6484 7132 7845 8630 9493 10442 11487 12635 13899 15289 16818 18500 20350 22385 24623 27086 29794 32767'.split(' ').map(Number);
   /** Мелодии раскодируются, только когда зазвучат: все десять миров сразу заняли бы больше ста мегабайт. */
   async function prepare(path) {
     const song = songs.get(path); if (!song || song.busy || clips.has(path)) return;
@@ -178,7 +206,7 @@ const audio = (() => {
     } catch { } finally { song.busy = false; }
   }
   return {
-    async add(path, bytes) { if (ctx) clips.set(path, { buffer: await ctx.decodeAudioData(bytes) }); },
+    async add(path, bytes) { if (ctx) clips.set(path, { buffer: unpackSound(bytes) }); },
     song(path, bytes, loop) { songs.set(path, { bytes, loop, busy: false }); },
     wake(on) { if (ctx && !(on && (document.hidden || paused))) (on ? ctx.resume() : ctx.suspend()).catch(() => { }); },
     play(path, volume, pitch, loop) {
@@ -310,7 +338,7 @@ async function fromBase64(size, piece) {
   }
   return bytes;
 }
-const inflate = async bytes => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+const inflate = async (...parts) => new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
 const nextPaint = () => new Promise(r => { const t = setTimeout(r, 100); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r, 0); }); });
 const inside = $('pack');
 async function unpack() {
@@ -318,8 +346,12 @@ async function unpack() {
   if (inside) { const text = inside.textContent; progress.total = text.length; bytes = await inflate(await fromBase64(text.length, (a, b) => text.slice(a, b))); inside.remove(); }
   else {
     const { url, size } = document.querySelector('meta[name=pack]').dataset; progress.total = +size;
-    bytes = await download(url);
-    if (url.endsWith('.txt')) { const text = bytes, ascii = new TextDecoder('ascii'); bytes = await inflate(await fromBase64(text.length, (a, b) => ascii.decode(text.subarray(a, b)))); }
+    if (!url.endsWith('.txt')) bytes = await download(url);
+    else {
+      const parts = [], ascii = new TextDecoder('ascii');
+      for (const name of url.split(' ')) { const text = await download(name); parts.push(await fromBase64(text.length, (a, b) => ascii.decode(text.subarray(a, b)))); }
+      bytes = await inflate(...parts);
+    }
   }
   const head = 4 + new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(bytes.subarray(4, head)));
   return { ...info, files: new Map(info.files.map(([name, from, size]) => [name, bytes.subarray(head + from, head + from + size)])) };

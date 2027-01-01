@@ -296,6 +296,9 @@ def register_new(m, x, body, trim, tier):
 
 
 def checkout(m, tier):
+    # 4 и 5 — кассы под покраску: корпус яркий, а не белый, поэтому золотая касса выходит целиком золотой.
+    # 4 — высшая ступень с голограммой, 5 — обычная.
+    paint, tier = tier > 3, {4: 3, 5: 1}.get(tier, tier)
     m.bone('register', 'root', (.60, .85, 0)).bone('drawer', 'register', (.60, .895, 0)).bone('scan', 'root', (.02, .85, 0))
     m.socket('customer', 'root', (-.62, .87, .12)).socket('scan', 'root', (.02, .90, 0)).socket('bag', 'root', (1.0, .86, 0)).socket('register', 'root', (.60, 1.10, 0))
     if tier == 0:
@@ -318,6 +321,9 @@ def checkout(m, tier):
         return
     body, trim, top, belt = [None, ('#F1ECFD', V, WHITE, '#3B2C5C'), (INDIGO, TEAL, '#3A2872', DEEP), ('#FFF7E0', GOLD, WHITE, '#3B2C5C')][tier]
     gl, em = [0, .55, .9, .9][tier], [0, 0, 1.25, .12][tier]
+    panel, mark = [None, '#DDD2F8', '#3A2872', '#F6E3B0'][tier], [None, V, V2, GOLD][tier]
+    if paint:
+        body, trim, top, gl, em, panel, mark = V, GOLD, '#A78BFA', .9, .12, '#7746EA', GOLD
     m.add(rbox(2.36, .74, .70, .07, 2, sub=.32).move(0, .42, 0).color(body).shade(1.03, .8).gloss(gl))
     m.add(rbox(2.26, .08, .62, .03, 1, sub=.4).move(0, .04, 0).color(DEEP).gloss(.3))
     m.add(rbox(2.46, .055, .80, .024, 2, sub=.26).move(0, .815, 0).color(top).gloss(gl))
@@ -327,11 +333,11 @@ def checkout(m, tier):
             for y in (.70, .16):
                 m.add(tube([(-1.15, y, s * .366), (0, y, s * .366), (1.15, y, s * .366)], .075, 8).color(TEAL).halo(.5))
         for k in range(3):
-            m.add(rbox(.62, .38, .014, .006, 1).move(-.74 + k * .74, .43, s * .354).color([None, '#DDD2F8', '#3A2872', '#F6E3B0'][tier]).gloss(gl).thin())
-    m.add(prism(star(5, .15, .5), .026, .008).move(0, .43, -.368).color([None, V, V2, GOLD][tier]).gloss(.7).emit([0, .1, 1.3, .15][tier]).thin())
+            m.add(rbox(.62, .38, .014, .006, 1).move(-.74 + k * .74, .43, s * .354).color(panel).gloss(gl).thin())
+    m.add(prism(star(5, .15, .5), .026, .008).move(0, .43, -.368).color(mark).gloss(.7).emit([0, .1, 1.3, .15][tier]).thin())
     if tier == 2:
         m.add(ball(.26, 14, 10).scale(1, 1, .25).move(0, .43, -.385).color(V2).halo(.5))
-    m.add(prism(star(5, .15, .5), .026, .008).rot('y', 180).move(0, .43, .368).color([None, V, V2, GOLD][tier]).gloss(.7).emit([0, .1, 1.3, .15][tier]).thin())
+    m.add(prism(star(5, .15, .5), .026, .008).rot('y', 180).move(0, .43, .368).color(mark).gloss(.7).emit([0, .1, 1.3, .15][tier]).thin())
     # Лента и сканер.
     m.add(rbox(1.02, .030, .46, .012, 1, sub=.3).move(-.66, .848, 0).color(belt).gloss(.35))
     for k in range(9):
@@ -341,7 +347,7 @@ def checkout(m, tier):
     m.add(rbox(.26, .036, .46, .012, 1).move(.02, .850, 0).color('#C9BEE6').gloss(.85))
     m.add(rbox(.17, .010, .34, .004, 1).move(.02, .870, 0).color('#1B1030').gloss(.95), rbox(.020, .012, .32, .005, 1).move(.02, .876, 0).color(RED if tier < 2 else GREEN).emit(1.4).noao().bone('scan'))
     m.add(tube([(.02, .876, -.16), (.02, .876, .16)], .050, 8).color(RED if tier < 2 else GREEN).halo(.55).bone('scan'))
-    register_new(m, .60, [None, '#E9E1FC', '#33216A', '#FFF3D0'][tier], trim, tier)
+    register_new(m, .60, '#9A73F8' if paint else [None, '#E9E1FC', '#33216A', '#FFF3D0'][tier], trim, tier)
     if tier >= 2:   # голограмма над кассой
         c = TEAL if tier == 2 else GOLD
         m.bone('holo', 'register', (.60, 1.62, 0))
@@ -418,12 +424,12 @@ simple('box', box, ao=.25, ground=True)
 simple('basket', basket, ao=.08)
 simple('build_spot', tray, ao=.1)
 for t in range(4):
-    simple(f'shelf_{t}', lambda m, t=t: shelf(m, t), shadow=(180, 270), ao=.38, ground=True)
-    simple(f'checkout_{t}', lambda m, t=t: checkout(m, t), shadow=True, ao=.38, ground=True)
+    # Полки и кассы игрок может повернуть, поэтому тень нужна для каждой из четырёх сторон.
+    simple(f'shelf_{t}', lambda m, t=t: shelf(m, t), shadow=(0, 90, 180, 270), ao=.38, ground=True)
+    simple(f'checkout_{t}', lambda m, t=t: checkout(m, t), shadow=(0, 90, 180, 270), ao=.38, ground=True)
     simple(f'storage_{t}', lambda m, t=t: storage(m, t), shadow=True, ao=.38, ground=True)
-
-
-
+for t in (4, 5):
+    simple(f'checkout_{t}', lambda m, t=t: checkout(m, t), shadow=(0, 90, 180, 270), ao=.38, ground=True)
 def build(name):
     ALL[name]()
 

@@ -17,7 +17,9 @@ namespace MonsterMart.Game
 
         private readonly GameSimulation _game;
         private readonly GameSettings _settings;
-        private readonly CharacterRig _rig;
+        private readonly Transform _root;
+        private CharacterRig _rig;
+        private CosmeticDefinition _look;
         private Vector3 _position = Home, _goal = Home, _velocity, _lookAt;
         private bool _hasGoal, _visible;
         private float _sinceSpoke = 100f, _idle, _chatter = 22f, _bubbleLeft, _waveLeft, _cheerLeft, _emote;
@@ -33,9 +35,28 @@ namespace MonsterMart.Game
         {
             _game = game;
             _settings = settings;
-            _rig = new CharacterRig("byte", root);
+            _root = root;
+            Dress();
+            game.Cosmetics.Changed += kind => { if (kind == CosmeticKind.ByteLook) Dress(); };
+        }
+
+        /// <summary>Надеть выбранный или примеряемый облик.</summary>
+        private void Dress()
+        {
+            CosmeticDefinition look = _game.Cosmetics.Selected(CosmeticKind.ByteLook);
+            if (_rig != null && _look == look) return;
+            CharacterRig old = _rig;
+            _look = look;
+            _rig = ByteLooks.Create(look, _root);
             _rig.FaceDirection(-0.4f, -1f, true);
             Place();
+            if (old == null) return;
+            UnityEngine.Object.Destroy(old.Model.Root);
+            _rig.Model.Root.SetActive(_visible);
+            if (!_visible) return;
+            _rig.Bump(5f);
+            FxSystem.Sparkle(_position + Vector3.up * 0.35f, UiTheme.Parse(look.color), 16, 0.5f);
+            Feel(ByteMood.Joy, 1.6f);
         }
 
         public Vector3 Head { get { return _rig.Top + Vector3.up * 0.05f; } }

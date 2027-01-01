@@ -83,7 +83,7 @@ namespace MonsterMart.Game
             _ui.Floats.Money(at, sale.Income, sale.Multiplier);
             AudioManager.PlayVaried("scan", sale.Manual ? 0.5f : 0.3f, 0.03f);
             AudioManager.Play("coin", sale.Manual ? 0.6f : 0.35f, _coinPitch);
-            FxSystem.Coins(at, sale.Manual ? Mathf.Min(9, 3 + (int)sale.Multiplier) : 2);
+            SaleFx.Sold(at, _sim.Cosmetics.Selected(CosmeticKind.SaleEffect), sale.Manual ? Mathf.Min(9, 3 + (int)sale.Multiplier) : 2);
             // Быстрая касса не должна засыпать экран монетами.
             if (_sinceFlight < 0.12f || _ui.PhotoMode) return;
             _sinceFlight = 0f;
@@ -96,6 +96,7 @@ namespace MonsterMart.Game
             AudioManager.PlayVaried("register", 0.55f, 0.04f);
             Vector3 at = _world.ControllerOf(receipt.Station).RegisterPoint + Vector3.up * 0.75f;
             if (receipt.Tip.IsPositive) _ui.Floats.Show(at + Vector3.down * 0.5f, L.Get("ui.tip", L.Num(receipt.Tip)), UiTheme.Hex(0xFFF7D6), UiTheme.GoldDark, 40f, 1.2f, false);
+            SaleFx.Served(at, _sim.Cosmetics.Selected(CosmeticKind.SaleEffect));
             if (receipt.BonusCrystals > 0) GiveCrystals(at, receipt.BonusCrystals);
             CustomerView view = _world.ViewOf(receipt.Customer);
             if (view != null && receipt.Stars >= 5)

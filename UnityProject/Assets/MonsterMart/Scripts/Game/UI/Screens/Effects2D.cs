@@ -196,9 +196,13 @@ namespace MonsterMart.Game
         private float _left, _show;
         private string _current = "";
 
+        /// <summary>Отступ сверху: над открытой панелью сообщение поднимается, чтобы не закрыть её заголовок.</summary>
+        public float Top = Normal;
+        public const float Normal = 290f;
+
         public Toasts(UiLayer layer)
         {
-            _root = Ui.Node("Toast", layer.Safe).Place(Ui.Top, 0f, -290f, 700f, 132f);
+            _root = Ui.Node("Toast", layer.Safe).Place(Ui.Top, 0f, -Normal, 700f, 132f);
             _group = Ui.Group(_root);
             _group.blocksRaycasts = false;
             _group.alpha = 0f;
@@ -268,7 +272,7 @@ namespace MonsterMart.Game
             _group.alpha = _show;
             if (_show <= 0f) return;
             float k = _left > 0f ? Tween.Evaluate(Ease.OutBack, _show) : _show;
-            _root.anchoredPosition = new Vector2(0f, -290f + (1f - k) * 90f);
+            _root.anchoredPosition = new Vector2(0f, -Top + (1f - k) * 90f);
             _root.localScale = Vector3.one * (0.85f + 0.15f * k);
         }
     }

@@ -54,6 +54,12 @@ namespace MonsterMart.Game
 
         protected bool Visible { get { return _root.gameObject.activeSelf; } }
 
+        /// <summary>Место в списке: после примерки игрок возвращается туда, где был.</summary>
+        public float Place
+        {
+            get { return Scroll.Position; }
+            set { Scroll.JumpTo(value); }
+        }
         protected string Title { set { _title.Text = value; } }
 
         public void Show(bool instant)
@@ -68,13 +74,13 @@ namespace MonsterMart.Game
             if (instant)
             {
                 Tween.Kill(_root, 2);
-                Place(rest, 1f);
+                Slide(rest, 1f);
                 return;
             }
-            Tween.Run(_root, 2, 0.30f, Ease.OutCubic, k => Place(rest, k));
+            Tween.Run(_root, 2, 0.30f, Ease.OutCubic, k => Slide(rest, k));
         }
 
-        private void Place(Vector2 rest, float k)
+        private void Slide(Vector2 rest, float k)
         {
             float shift = (k - 1f) * 700f;
             _root.offsetMin = new Vector2(rest.x, rest.y + shift);
@@ -92,7 +98,7 @@ namespace MonsterMart.Game
                 Ui.Show(_root, false);
                 return;
             }
-            Tween.Run(_root, 2, 0.20f, Ease.InCubic, k => Place(rest, 1f - k)).Then(() => Ui.Show(_root, false));
+            Tween.Run(_root, 2, 0.20f, Ease.InCubic, k => Slide(rest, 1f - k)).Then(() => Ui.Show(_root, false));
         }
 
         public virtual void Relocalize() { _title.Text = L.Get(_titleKey); }

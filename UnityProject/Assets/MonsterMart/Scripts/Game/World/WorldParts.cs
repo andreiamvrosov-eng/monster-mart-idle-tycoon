@@ -98,7 +98,9 @@ namespace MonsterMart.Game
 
         private GameObject CreateShadow(string model)
         {
-            string name = "shadow_" + model + (_yaw != 0 ? "_" + _yaw : "");
+            // У перекрашенной модели та же форма, значит, и тень та же.
+            int mark = model.IndexOfAny(ModelLibrary.Marks);
+            string name = "shadow_" + (mark > 0 ? model.Substring(0, mark) : model) + (_yaw != 0 ? "_" + _yaw : "");
             Material material;
             if (!ShadowMaterials.TryGetValue(name, out material))
             {
