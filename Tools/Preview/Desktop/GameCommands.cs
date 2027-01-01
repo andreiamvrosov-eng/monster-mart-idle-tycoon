@@ -18,6 +18,7 @@ namespace MonsterMart.Preview
             switch (c[0])
             {
                 case "coins": Sim.Wallet.AddCoins(N(c[1])); break;
+                case "purse": Sim.Wallet.TrySpendCoins(Sim.Wallet.Coins); Sim.Wallet.AddCoins(N(c[1])); break;
                 case "crystals": Sim.Wallet.AddCrystals((int)N(c[1])); break;
                 case "xp": Sim.Experience.Add(N(c[1]), "стенд"); break;
                 case "skip": if (Sim.Tutorial.Step == TutorialStep.Intro) Sim.Tutorial.CompleteIntro(); Sim.Tutorial.Skip(); break;
@@ -69,6 +70,9 @@ namespace MonsterMart.Preview
                 case "litter": for (int i = 0; i < (int)N(c[1]); i++) Dirt(); break;
                 case "break": typeof(CheckoutStation).GetMethod("Break", Hidden).Invoke(Sim.Checkouts.All[(int)N(c[1])], null); break;
                 case "profile": while (Sim.Experience.Level < (int)N(c[1])) Sim.Experience.Add(Sim.Experience.Required * 1.01, "стенд"); break;
+                case "met": foreach (CustomerDefinition d in Sim.Database.customers) if (c[1] == "all" ? !c.Skip(2).Contains(d.id) : c.Skip(1).Contains(d.id)) Sim.Stats.AddVisit(d.id); break;
+                // Без всплывающих сообщений: для снимков страницы игры.
+                case "hush": Hush = c[1] == "on"; break;
                 case "guests": foreach (string id in c.Skip(1)) Sim.Customers.Spawn(Sim.Database.Customer(id), false); break;
                 case "gallery": Gallery((int)N(c[1]), (float)N(c[2]), (float)N(c[3]), c.Skip(4).ToArray()); break;
                 case "pose": foreach (CharacterRig r in s_Models) { r.Pose = (Pose)Enum.Parse(typeof(Pose), c[1]); r.Speed = c.Length > 2 ? (float)N(c[2]) : 0f; r.Tool = r.Pose == Pose.Sweep || r.Pose == Pose.Fix || r.Pose == Pose.Think ? 1f : 0f; } break;
@@ -128,6 +132,7 @@ namespace MonsterMart.Preview
 
         private const System.Reflection.BindingFlags Hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
         private static int _gifts;
+        private static bool Hush;
 
         private static void Give(RewardItem item) { Sim.RewardBox.TryGrant("stand_" + _gifts++, new[] { item }); }
 
@@ -177,7 +182,8 @@ namespace MonsterMart.Preview
             for (int i = 0; i < 10; i++) TickGallery(0.05f);
         }
 
-        internal static void TickGallery(float dt) { foreach (CharacterRig r in s_Models) r.Tick(dt); }
+        internal static void TickGallery(float dt) {
+            if (Hush && Game != null && Game.Ready) Game.Ui.Toasts.Clear(); foreach (CharacterRig r in s_Models) r.Tick(dt); }
 
         private static void Expect(bool ok, string message) { if (!ok) Program.Fail(message); }
 

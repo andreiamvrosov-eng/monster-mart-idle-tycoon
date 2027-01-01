@@ -274,12 +274,11 @@ namespace UnityEngine
         public static void SetFloat(string k, float v) => s_V[k] = v.ToString("R", CultureInfo.InvariantCulture);
     }
 
-    /// <summary>Устройство, под которое маскируется стенд: браузерный хост подставляет сюда настоящие данные.</summary>
     /// <summary>Что известно об устройстве и о сборке. Заполняет хост.</summary>
     public static class PreviewDevice
     {
         public static int Memory = 6000, Cores = 8;
-        public static string Version = "0.1.0";
+        public static string Version = "0.4.0";
         public static void Haptic(int kind) => PreviewEngine.Host.Haptic(kind);
         /// <summary>Напоминания: 0 — здесь их нет, 1 — телефон пока не разрешает, 2 — можно.</summary>
         public static int NoticeState() => PreviewEngine.Host.NoticeState;

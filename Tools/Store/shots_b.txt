@@ -1,0 +1,59 @@
+# Кадры 3–4: роботы и миллиарды.
+run 2.4
+skip
+noevents
+hush on
+setting hints off
+crystals 2150
+profile 34
+shop 20
+shelves
+checkouts
+assort
+stock 60
+fill
+hire bip
+hire bobo
+hire bubble
+hire vjik
+hire owlbert
+hire zhuzha
+look shelves_robot
+look floor_neon
+look wall_cyber
+look light_neon
+run 8
+calm
+fill
+purse 41.8e6
+home
+sheet Staff
+run 2
+roll 1010
+run .8
+shot robots
+close
+hire all
+look floor_wood
+look wall_gold
+look checkout_golden
+look shelves_golden
+look sale_gold
+look byte_golden
+look light_warm
+decor golden_cart
+calm
+run 2
+event golden_minute
+run 6
+purse 2.47e9
+run 2.6
+at checkout 0
+run .2
+click Scan
+run .2
+click Scan
+run .2
+click Scan
+run .2
+shot billions

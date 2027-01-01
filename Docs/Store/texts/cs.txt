@@ -2,36 +2,47 @@
 Monster Mart: Idle Tycoon
 
 ### КРАТКОЕ ОПИСАНИЕ
-Proměň starou garáž v neonový noční obchod pro zombíky, duchy a roboty!
+Postav obchod pro příšerky: obři, roboti a 10 světů. Hraj bez internetu!
 
 ### ПОЛНОЕ ОПИСАНИЕ
-Máš opuštěnou garáž, jeden regál a robota jménem Byte, který ti říká šéfe. Postav tu obchod, do kterého v noci chodí příšerky!
+Máš starou garáž, jeden regál a robota jménem Byte, který ti říká šéfe. Proměň garáž v nejpodivnější supermarket ve vesmíru!
 
-NEOBVYKLÍ ZÁKAZNÍCI
-Zombík bere dvakrát víc oblíbeného zboží. Kostlivec dává za rychlou obsluhu štědré spropitné. Sliz trousí lepkavé mince, Malý duch občas daruje krystal a Robot pomáhá markovat své zboží.
+STAVĚJ
+100 úrovní obchodu: od garáže s jediným regálem po obrovský supermarket s patry a suterénem. Rozmísťuj nábytek, měň podlahu, stěny, ceduli, světla i pokladny. 18 druhů vylepšení: rychlost pokladen, doručení, parkoviště, teleporty a další.
 
-PODIVNÉ ZBOŽÍ
-Želé mozečky, vesmírná limonáda, přízračná zmrzlina, měsíční sušenky a baterky. Objednávej je do skladu, doplňuj regály a vol cenu: závisí na ní poptávka.
+50 BLÁZNIVÝCH ZÁKAZNÍKŮ
+Zombík bere dvakrát víc oblíbeného zboží, drak nabíjí TURBO a obr zvedne střechu a bere zboží rovnou z regálů. Každý host má svou povahu a svou schopnost. Někteří se schovávají: zkus je najít všechny!
 
-KOMBO A TURBO
+50 DIVNÝCH PRODUKTŮ
+Želé mozečky, neviditelný burger, kvantová káva, jednorožčí mléko. Objednávej zboží do skladu, dávej ho do regálů a určuj cenu: závisí na ní poptávka.
+
+VLASTNÍ TÝM
+24 zaměstnanců ve 12 profesích: pokladní s chapadly, nakladač Bobo, robotičtí pomocníci, drony, vědec a mistr teleportů. Najímej je, vylepšuj a rozhoduj, kdo kde pracuje. Když tu nejsi, obchod vydělává dál, až šest hodin.
+
+10 SVĚTŮ
+Noční město, Les monster, Ledová planeta, Sopečné město, Podvodní civilizace, Vesmírná stanice a další. Každý svět má své hosty, zboží a bonus.
+
+15 UDÁLOSTÍ
+Invaze zombie, Zlatá minuta, Porucha gravitace, Černá díra, Portál. Události obrátí obchod vzhůru nohama, ale nikdy ti nevezmou postup.
+
+POKLADNA VE TVÝCH RUKOU
 Markuj zboží jedním prstem. Čím rychleji, tím vyšší kombo, až ×5. Naplň ukazatel a začne TURBO!
 
-OBCHOD SE MĚNÍ PŘED OČIMA
-• 5 úrovní: od garáže po neonový noční obchod
-• 9 vylepšení: pokladna, vývěsní štít, osvětlení, sklad, doručovací drony a další
-• nový vzhled regálů, pokladny, dveří i vývěsního štítu
-• chobotnice Oktávie, pokladní, která pracuje sama
+A JEŠTĚ
+• úkoly, sbírky a víc než 100 úspěchů
+• dárek každý den a 500 úrovní hráče
+• znovuzrození: začni znovu a buď silnější
+• desítky vzhledů pro Bytea i obchod
+• 20 tajemství, o kterých nic neprozradíme
+• fotorežim
 
 POHODLNÉ HRANÍ
 • jednou rukou, na výšku
-• bez internetu
-• bez reklam a nákupů
-• fotorežim
+• bez internetu: je potřeba jen pro denní dárek
+• bez povinné reklamy
 • čeština, angličtina a ruština
-
-Toto je raná verze hry: obchod roste do 5. úrovně.
 
 NOVA Games. Small Studio. Big Worlds.
 
 ### ЧТО НОВОГО
-První verze: obchod s pěti úrovněmi, pět zákazníků, pět druhů zboží, pokladní Oktávie a robot Byte.
+První verze hry: 100 úrovní obchodu, 10 světů, 50 zákazníků, 50 produktů, 24 zaměstnanců, 15 událostí, úkoly, sbírky, znovuzrození a tajemství.

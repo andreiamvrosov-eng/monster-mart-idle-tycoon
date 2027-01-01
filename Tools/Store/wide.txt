@@ -1,24 +1,25 @@
 # Фон большой картинки 1024×500: магазин без интерфейса в широком кадре.
-run 2.2
+run 2.4
 skip
+noevents
+hush on
 setting hints off
-coins 64000
-shop 5
+shop 30
 shelves
-stock 60
-assign 0 moon_cookies
-assign 1 ghost_ice_cream
-assign 2 space_soda
-shelfup 0 60
-shelfup 1 30
-shelfup 2 30
-upgrade checkout 25
-upgrade signboard 25
-upgrade lighting 15
+checkouts
+assort
 stock 60
 fill
-hire
+hire all
+look floor_marble
+look wall_candy
+look shelves_neon
+look checkout_violet
+look light_warm
+decor all
+calm
+run 6
 bare on
-cam 3.4 3.0 13
-run 0.1
+cam 5 4.6 21
+run .1
 shot wide

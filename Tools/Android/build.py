@@ -108,7 +108,12 @@ def resources(work, developer):
     layers['monochrome'] = Image.open(BRANDING / 'icon_monochrome.png').convert('RGBA')
     for part, image in layers.items():
         image.save(res / f'drawable-xxxhdpi/icon_{part}.png', optimize=True)
-    layers['foreground'].crop((72, 72, 360, 360)).save(res / 'drawable-xxxhdpi/start_icon.png', optimize=True)
+    # На заставке герой виден целиком, вместе с тележкой: обрезаем пустые поля и вписываем в квадрат.
+    hero = layers['foreground'].crop(layers['foreground'].getbbox())
+    side = max(hero.size)
+    start = Image.new('RGBA', (side, side))
+    start.paste(hero, ((side - hero.width) // 2, (side - hero.height) // 2))
+    start.resize((288, 288), Image.LANCZOS).save(res / 'drawable-xxxhdpi/start_icon.png', optimize=True)
     if developer:
         names = res / 'values/strings.xml'
         names.write_text(names.read_text(encoding='utf-8').replace('>Monster Mart<', '>Monster Mart DEV<'), encoding='utf-8')

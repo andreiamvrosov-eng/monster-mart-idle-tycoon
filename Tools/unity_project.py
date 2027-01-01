@@ -127,7 +127,7 @@ def player():
   allowFullscreenSwitch: 1
   fullscreenMode: 3
   loadStoreDebugModeEnabled: 0
-  bundleVersion: 0.1.0
+  bundleVersion: 0.4.0
   preloadedAssets: []
   enableFrameTimingStats: 0
   allowHDRDisplaySupport: 0
@@ -144,7 +144,7 @@ def player():
     Standalone: com.novagames.monstermart
   buildNumber: {{}}
   overrideDefaultApplicationIdentifier: 1
-  AndroidBundleVersionCode: 1
+  AndroidBundleVersionCode: 2
   AndroidMinSdkVersion: 26
   AndroidTargetSdkVersion: 36
   AndroidPreferredInstallLocation: 0

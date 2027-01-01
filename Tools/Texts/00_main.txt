@@ -185,7 +185,7 @@ byte.hello | Доброй ночи, босс! Магазин открыт! | Goo
 byte.back | Пока тебя не было, я следил за магазином. | I watched the shop while you were away. | Hlídal jsem obchod, když jsi tu nebyl.
 byte.woke | А? Что? Я не спал! Я проверял подушку. | Huh? What? I wasn't asleep! I was testing the pillow. | Co? Kdo? Já nespal! Zkoušel jsem polštář.
 byte.shelf_empty | Полка «{0}» опустела! На складе ещё есть. | {0}: the shelf is empty! There's more in storage. | {0}: regál je prázdný! Ve skladu ještě něco je.
-byte.no_goods | Босс, у нас закончились {0}! Пора заказать. | Boss, we're out of {0}! Time to order. | Šéfe, došlo nám zboží: {0}! Je čas objednat.
+byte.no_goods | Босс, закончился товар: {0}! Пора заказать. | Boss, we're out of {0}! Time to order. | Šéfe, došlo nám zboží: {0}! Je čas objednat.
 byte.can_expand | Кажется, нам нужен магазин побольше! | I think we need a bigger shop! | Myslím, že potřebujeme větší obchod!
 byte.queue | Ого, какая очередь! Помогай на кассе! | Whoa, what a queue! Help at the register! | Páni, to je fronta! Pomoz u pokladny!
 byte.rich_customer | У этого покупателя больше денег, чем у нас! | That customer has more money than we do! | Tenhle zákazník má víc peněz než my!

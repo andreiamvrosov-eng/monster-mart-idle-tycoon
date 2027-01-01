@@ -1,0 +1,35 @@
+# Кадры 5–6: альбом с секретными гостями и карта миров.
+run 2.4
+skip
+noevents
+hush on
+setting hints off
+crystals 3120
+profile 62
+shop 48
+shelves
+checkouts
+assort
+stock 60
+fill
+hire all
+met all giant_register reality_glitch invisible_millionaire unknown_404 master_of_shops dimension_lord infinity_guardian
+travel 2
+travel 3
+travel 4
+travel 5
+hush on
+calm
+run 3
+purse 5.1e15
+run 2.6
+win Collection
+run 1
+roll 2400
+run 1
+shot secrets
+close
+run .5
+sheet Worlds
+run 1.2
+shot worlds

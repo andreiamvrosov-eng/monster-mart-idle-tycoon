@@ -114,7 +114,7 @@ namespace MonsterMart.Preview
                     if (parts.Count == 0) centre = asset.Bounds.center;
                     m.Transform.localPosition = -centre;
                     string bare = n.Split(ModelLibrary.Marks)[0];
-                    PixelFace.Show(m, bare == "byte" ? FaceFrame.Happy : bare.StartsWith("checkout") || bare == "i_register" ? FaceFrame.RegisterSale : FaceFrame.RobotHappy);
+                    PixelFace.Show(m, bare == "byte" || bare == "i_hero" ? FaceFrame.Happy : bare.StartsWith("checkout") || bare == "i_register" ? FaceFrame.RegisterSale : FaceFrame.RobotHappy);
                     for (int k = 1; k < what.Length; k++)
                     {
                         if (what[k].StartsWith("-")) { Transform b = m.Bone(what[k].Substring(1)); if (b != null) b.localScale = Vector3.one * 0.0001f; }

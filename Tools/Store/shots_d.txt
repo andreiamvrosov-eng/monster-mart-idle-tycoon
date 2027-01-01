@@ -1,0 +1,27 @@
+# Кадр 7: великан.
+run 2.4
+skip
+noevents
+hush on
+setting hints off
+crystals 4480
+profile 75
+shop 34
+shelves
+checkouts
+assort
+stock 60
+fill
+hire all
+look floor_checker
+look wall_candy
+look light_warm
+decor all
+travel 3
+calm
+run 4
+purse 12.6e12
+run 2
+giant ancient_dragon
+run 6
+shot giant

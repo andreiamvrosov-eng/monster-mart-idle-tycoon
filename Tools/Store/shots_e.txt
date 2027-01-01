@@ -1,0 +1,29 @@
+# Кадр 8: магазин сотого уровня.
+run 2.4
+skip
+noevents
+hush on
+setting hints off
+crystals 4480
+profile 75
+shop 100
+shelves
+checkouts
+assort
+stock 90
+fill
+hire all
+look floor_marble
+look wall_gold
+look shelves_space
+look checkout_legend
+look light_warm
+decor all
+travel 9
+calm
+run 5
+purse 8.9e24
+run 3
+cam 5 6 19
+run .3
+shot empire

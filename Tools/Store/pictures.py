@@ -15,14 +15,17 @@ OUT = os.path.abspath(os.path.join(HERE, '../../Docs/Store'))
 FONT = os.path.join(HERE, '../Art/fonts/Nunito-Black.ttf')
 W, H = 1080, 1920
 INK, GOLD = (23, 8, 54), (255, 212, 71)
-# Кадр, подпись; часть в звёздочках — золотом. Только то, что в игре уже есть.
+ART = os.path.join(HERE, '../Art')
+RES = os.path.abspath(os.path.join(HERE, '../../UnityProject/Assets/MonsterMart/Resources'))
+# Кадр, подпись; часть в звёздочках — золотом. Подписи заданы владельцем (раздел 67 задания), кадры — настоящая игра.
 CAPTIONS = {
-    'ru': [('home', 'Построй магазин\n*для монстров!*'), ('guests', 'Обслуживай\n*забавных монстров!*'), ('turbo', 'Разгоняй кассу\n*до TURBO!*'),
-           ('goods', 'Продавай самые\n*странные товары!*'), ('upgrades', 'Улучшай всё:\n*от полок до вывески!*'), ('growth', 'Из гаража —\n*в неоновый магазин!*')],
-    'en': [('home', 'Build your\n*monster store!*'), ('guests', 'Serve\n*crazy customers!*'), ('turbo', 'Tap fast and\n*go TURBO!*'),
-           ('goods', 'Sell the\n*weirdest goods!*'), ('upgrades', 'Upgrade shelves,\n*signs and more!*'), ('growth', 'From an old garage\n*to a neon shop!*')],
-    'cs': [('home', 'Postav obchod\n*pro příšerky!*'), ('guests', 'Obsluhuj\n*bláznivé zákazníky!*'), ('turbo', 'Rozjeď pokladnu\n*na TURBO!*'),
-           ('goods', 'Prodávej\n*nejdivnější zboží!*'), ('upgrades', 'Vylepšuj regály,\n*ceduli i pokladnu!*'), ('growth', 'Ze staré garáže\n*neonový obchod!*')]}
+    'ru': [('build', 'ПОСТРОЙ МАГАЗИН\n*ДЛЯ МОНСТРОВ!*'), ('customers', 'ОБСЛУЖИВАЙ\n*ЧУДНЫХ ПОКУПАТЕЛЕЙ!*'), ('robots', 'НАНИМАЙ\n*РОБОТОВ!*'), ('billions', 'СТАНЬ\n*МИЛЛИАРДЕРОМ!*'),
+           ('secrets', 'НАЙДИ СЕКРЕТНЫХ\n*МОНСТРОВ!*'), ('worlds', 'ОТКРЫВАЙ\n*НОВЫЕ МИРЫ!*'), ('giant', 'ВСТРЕЧАЙ\n*ВЕЛИКАНОВ!*'), ('empire', 'ПОСТРОЙ\n*СВОЮ ИМПЕРИЮ!*')],
+    'en': [('build', 'BUILD YOUR\n*MONSTER STORE!*'), ('customers', 'SERVE CRAZY\n*CUSTOMERS!*'), ('robots', 'HIRE\n*ROBOTS!*'), ('billions', 'BECOME A\n*BILLIONAIRE!*'),
+           ('secrets', 'DISCOVER SECRET\n*MONSTERS!*'), ('worlds', 'UNLOCK\n*NEW WORLDS!*'), ('giant', 'MEET GIANT\n*CUSTOMERS!*'), ('empire', 'BUILD YOUR\n*EMPIRE!*')],
+    'cs': [('build', 'POSTAV OBCHOD\n*PRO PŘÍŠERKY!*'), ('customers', 'OBSLUHUJ BLÁZNIVÉ\n*ZÁKAZNÍKY!*'), ('robots', 'NAJÍMEJ\n*ROBOTY!*'), ('billions', 'STAŇ SE\n*MILIARDÁŘEM!*'),
+           ('secrets', 'OBJEVUJ TAJNÉ\n*PŘÍŠERKY!*'), ('worlds', 'ODEMYKEJ\n*NOVÉ SVĚTY!*'), ('giant', 'POTKEJ OBŘÍ\n*ZÁKAZNÍKY!*'), ('empire', 'VYBUDUJ\n*SVÉ IMPÉRIUM!*')]}
+SCENES = 'abcde'
 
 
 def run(folder, *args):
@@ -80,37 +83,18 @@ def caption(im, text, top, bottom, width):
         im.alpha_composite(layer.filter(ImageFilter.GaussianBlur(5)) if blur else layer)
 
 
-def growth(folder):
-    """Гараж сверху, магазин снизу: один и тот же угол камеры."""
-    out = Image.new('RGB', (W, H))
-    half = H // 2
-    for i, name in enumerate(('garage', 'shop')):
-        shot = Image.open(os.path.join(folder, name + '.png')).convert('RGB')
-        out.paste(shot.crop((0, 330, W, 330 + half)), (0, i * half))
-    d = ImageDraw.Draw(out)
-    d.rectangle((0, half - 5, W, half + 5), fill=(205, 184, 255))
-    # Стрелка между «до» и «после».
-    big = Image.new('L', (720, 720), 0)
-    p = ImageDraw.Draw(big)
-    p.ellipse((60, 60, 660, 660), fill=255)
-    out.paste((205, 184, 255), (W // 2 - 90, half - 90), big.resize((180, 180), Image.LANCZOS))
-    p.rectangle((0, 0, 720, 720), fill=0)
-    p.ellipse((86, 86, 634, 634), fill=255)
-    out.paste((72, 190, 58), (W // 2 - 90, half - 90), big.resize((180, 180), Image.LANCZOS))
-    p.rectangle((0, 0, 720, 720), fill=0)
-    p.polygon([(300, 190), (420, 190), (420, 360), (520, 360), (360, 550), (200, 360), (300, 360)], fill=255)
-    out.paste((255, 255, 255), (W // 2 - 90, half - 90), big.resize((180, 180), Image.LANCZOS))
-    return out
+def photograph(code, raw, scene):
+    run(STAND, '--out', os.path.join(raw, code), '--script', os.path.join(HERE, f'shots_{scene}.txt'), '--size', '2160x3840', '--shrink', '2', '--safe', '52,32', '--lang', code)
 
 
 def screens(code, raw):
-    folder = os.path.join(raw, code)
-    run(STAND, '--out', folder, '--script', os.path.join(HERE, 'shots.txt'), '--size', '2160x3840', '--shrink', '2', '--safe', '52,32', '--lang', code)
-    target = os.path.join(OUT, 'screens', code)
+    folder, target = os.path.join(raw, code), os.path.join(OUT, 'screens', code)
     os.makedirs(target, exist_ok=True)
+    for old in os.listdir(target):
+        os.remove(os.path.join(target, old))
     base = backdrop(W, H, .16)
     for n, (name, text) in enumerate(CAPTIONS[code], 1):
-        shot = growth(folder) if name == 'growth' else Image.open(os.path.join(folder, name + '.png')).convert('RGB')
+        shot = Image.open(os.path.join(folder, name + '.png')).convert('RGB')
         im = base.copy()
         w = 876
         card(im, shot.resize((w, round(w * H / W)), Image.LANCZOS), (W - w) // 2, 330)
@@ -130,40 +114,49 @@ def cut(folder, name, height, flip=False):
     return im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
 
 
+CAST = 'sign_3=sign_3:0:3:1:0,hero=i_hero+i_load:186:10:1:0,zombie=zombie:200:8:1:0,ghost=little_ghost:190:8:1:0,dragon=dragon:206:8:1:0,slime=slime:196:10:1:0,robot=robot:196:8:1:0,cat=night_cat:186:8:1:0'
+
+
 def feature(raw):
-    """Большая картинка: персонажи и вывеска из игры на фоне магазина. Слов, кроме названия, нет."""
+    """Большая картинка: герой значка, гости и вывеска из игры на фоне магазина. Слов, кроме названия, нет."""
     folder = os.path.join(raw, 'feature')
+    subprocess.run([sys.executable, os.path.join(ART, 'hero.py'), os.path.join(folder, 'res/Models'), 'i_hero', 'i_load'], check=True, stdout=subprocess.DEVNULL)
     run(STAND, '--out', folder, '--script', os.path.join(HERE, 'wide.txt'), '--size', '4096x2000', '--shrink', '2', '--safe', '0,0')
-    run(VIEWER, 'sign_3:0:3:1:0:,zombie:158:8:1:0:,skeleton:166:8:1:0:,slime:186:10:1:0:,little_ghost:198:8:1:0:,robot:205:8:1:0:,byte:180:4:1:0:', '--icon', '--out', folder, '--cell', '700')
-    im = Image.open(os.path.join(folder, 'wide.png')).convert('RGBA').filter(ImageFilter.GaussianBlur(7))
+    run(VIEWER, CAST, '--out', folder, '--cell', '700', '--res', RES + ';' + os.path.join(folder, 'res'))
+    im = Image.open(os.path.join(folder, 'wide.png')).convert('RGBA').filter(ImageFilter.GaussianBlur(6))
     w, h = im.size
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
     k = np.clip(np.hypot((x - w / 2) / w * 1.5, (y - h * .42) / h * 1.2), 0, 1)
-    shade = Image.fromarray(np.dstack([np.full((h, w), 26, np.uint8), np.full((h, w), 8, np.uint8), np.full((h, w), 74, np.uint8), (90 + 120 * k).astype(np.uint8)]), 'RGBA')
-    im.alpha_composite(shade)
-    glow = Image.fromarray(np.dstack([np.full((h, w), 168, np.uint8), np.full((h, w), 96, np.uint8), np.full((h, w), 255, np.uint8),
-                                      (np.exp(-(((x - w / 2) / 760) ** 2 + ((y - 330) / 330) ** 2)) * 165).astype(np.uint8)]), 'RGBA')
-    im.alpha_composite(glow)
+    tint = lambda c, a: Image.fromarray(np.dstack([np.full((h, w), v, np.uint8) for v in c] + [np.clip(a, 0, 255).astype(np.uint8)]), 'RGBA')
+    im.alpha_composite(tint((26, 8, 74), 70 + 130 * k))
+    im.alpha_composite(tint((168, 96, 255), np.exp(-(((x - w * .70) / 620) ** 2 + ((y - 420) / 430) ** 2)) * 190))
+    im.alpha_composite(tint((120, 70, 240), np.exp(-(((x - w * .30) / 640) ** 2 + ((y - 300) / 300) ** 2)) * 150))
     # Имя, высота, центр по горизонтали, нижний край.
-    for name, height, cx, base in (('skeleton', 690, 520, 985), ('little_ghost', 610, 1535, 965), ('zombie', 790, 235, 1030), ('robot', 830, 1815, 1040),
-                                   ('sign_3', 560, 1024, 590), ('slime', 420, 872, 992), ('byte', 330, 1230, 960)):
+    for name, height, cx, base in (('dragon', 560, 1085, 930), ('sign_3', 520, 600, 540), ('ghost', 380, 165, 900), ('cat', 360, 655, 870), ('zombie', 450, 390, 985), ('robot', 455, 905, 1000), ('slime', 270, 660, 985),
+                                   ('hero', 1000, 1560, 1030)):
         m = cut(folder, name, height)
+        at = (int(cx - m.width / 2), base - height)
         full = Image.new('L', im.size, 0)
-        full.paste(m.getchannel('A'), (int(cx - m.width / 2), base - height))
-        im.paste(Image.new('RGBA', im.size, (18, 5, 50, 255)), (0, 0), Image.fromarray(np.roll(np.asarray(full.filter(ImageFilter.GaussianBlur(18))), 14, 0)).point(lambda v: int(v * .6)))
-        im.alpha_composite(m, (int(cx - m.width / 2), base - height)) if cx - m.width / 2 >= 0 and base <= h else im.paste(m, (int(cx - m.width / 2), base - height), m)
+        full.paste(m.getchannel('A'), at)
+        im.paste(Image.new('RGBA', im.size, (18, 5, 50, 255)), (0, 0), Image.fromarray(np.roll(np.asarray(full.filter(ImageFilter.GaussianBlur(18))), 14, 0)).point(lambda v: int(v * .65)))
+        im.paste(m, at, m)
     os.makedirs(OUT, exist_ok=True)
     im.convert('RGB').resize((1024, 500), Image.LANCZOS).save(os.path.join(OUT, 'feature_1024x500.png'), optimize=True)
 
 
 def main():
+    """Запуск: python3 pictures.py [папка черновиков] [feature|ru|en|cs …] — можно переснять только часть."""
     raw = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix='store-')
+    what = sys.argv[2:] or ['feature', *CAPTIONS]
     for folder in (STAND, VIEWER):
         subprocess.run(['dotnet', 'build', '--nologo', '-v', 'q'], cwd=folder, check=True, stdout=subprocess.DEVNULL)
-    # Отрисовка занимает все ядра, поэтому языки идут по два.
-    with ThreadPoolExecutor(2) as pool:
-        jobs = [pool.submit(feature, raw)] + [pool.submit(screens, code, raw) for code in CAPTIONS]
+    # Отрисовка занимает все ядра, поэтому съёмки идут по три.
+    codes = [c for c in what if c in CAPTIONS]
+    with ThreadPoolExecutor(3) as pool:
+        jobs = [pool.submit(photograph, c, raw, s) for c in codes for s in SCENES] + ([pool.submit(feature, raw)] if 'feature' in what else [])
         for j in jobs:
+            j.result()
+        for j in [pool.submit(screens, c, raw) for c in codes]:
             j.result()
     print('Готово:', OUT)
 

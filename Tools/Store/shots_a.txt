@@ -1,0 +1,53 @@
+# Кадры 1–2 для страницы игры в Google Play. Запускает Tools/Store/pictures.py отдельно для каждого языка.
+run 2.4
+skip
+noevents
+hush on
+setting hints off
+crystals 1480
+profile 30
+shop 22
+shelves
+checkouts
+assort
+stock 60
+fill
+hire all
+look floor_marble
+look wall_mint
+look shelves_neon
+look checkout_violet
+look light_warm
+decor all
+calm
+guests zombie slime night_cat mushroom_man robot little_alien goblin electric_slime dragon witch
+run 9
+fill
+calm
+purse 3.62e9
+home
+run 3
+shot build
+# Очередь у кассы, режим TURBO.
+look floor_standard
+look wall_standard
+look shelves_standard
+look checkout_standard
+guests dragon witch snowman electric_slime vampire little_alien mushroom_man zombie
+run 6
+calm
+purse 918e6
+run 2
+turbo
+run 1.5
+at checkout 0
+run .2
+click Scan
+run .2
+click Scan
+run .2
+click Scan
+run .2
+click Scan
+run .25
+shot customers

@@ -2,36 +2,47 @@
 Monster Mart: Idle Tycoon
 
 ### КРАТКОЕ ОПИСАНИЕ
-Turn an old garage into a neon night shop for zombies, ghosts and robots!
+Build a monster store! Giants, robots and 10 worlds. Play offline!
 
 ### ПОЛНОЕ ОПИСАНИЕ
-You get an abandoned garage, one shelf and Byte, a robot who calls you Boss. Build a shop here, and monsters will come at night!
+You get an old garage, one shelf and Byte, a robot who calls you Boss. Turn the garage into the strangest supermarket in the Universe!
 
-UNUSUAL CUSTOMERS
-The Zombie takes twice as much of a favourite product. The Skeleton tips generously for fast service. The Slime drops sticky coins, the Little Ghost sometimes gives you a crystal, and the Robot helps to scan its own goods.
+BUILD
+100 shop levels: from a garage with a single shelf to a huge supermarket with extra floors and a basement. Arrange the furniture and change the floor, walls, sign, lights and checkouts. 18 kinds of upgrades: checkout speed, delivery, parking, teleports and more.
 
-STRANGE GOODS
-Jelly brains, space soda, ghost ice cream, moon cookies and batteries. Order them for your storage room, stock the shelves and set the price: it affects demand.
+50 CRAZY CUSTOMERS
+The Zombie takes twice as much of its favourite product, the Dragon charges TURBO, and a giant lifts the roof and grabs goods straight off the shelves. Every guest has a character and an ability of its own. Some are hiding: try to find them all!
 
-COMBO AND TURBO
-Scan goods with one finger. The faster you tap, the higher the combo, up to ×5. Fill the bar, and TURBO begins!
+50 WEIRD PRODUCTS
+Jelly Brains, Invisible Burger, Quantum Coffee, Unicorn Milk. Order goods to your storage, put them on the shelves and set the price: demand depends on it.
 
-WATCH YOUR SHOP CHANGE
-• 5 shop levels, from a garage to a neon night shop
-• 9 upgrades: register, signboard, lighting, storage, delivery drones and more
-• new looks for shelves, register, door and signboard
-• Octavia the octopus, a cashier who works on her own
+YOUR OWN TEAM
+24 employees in 12 jobs: cashiers with tentacles, Bobo the loader, helper robots, drones, a scientist and a teleport master. Hire them, upgrade them and decide who works where. While you are away, the shop keeps earning for up to six hours.
+
+10 WORLDS
+Night City, Monster Forest, Ice Planet, Volcano City, Underwater Civilisation, Space Station and more. Every world has its own guests, goods and bonus.
+
+15 EVENTS
+Zombie Invasion, Golden Minute, Gravity Glitch, Black Hole, Portal. Events turn the shop upside down but never take away your progress.
+
+THE CHECKOUT IS IN YOUR HANDS
+Scan goods with one finger. The faster you tap, the higher the combo, up to ×5. Fill the meter and TURBO begins!
+
+AND MORE
+• quests, collections and over 100 achievements
+• a gift every day and 500 player levels
+• rebirth: start over and become stronger
+• dozens of looks for Byte and your shop
+• 20 secrets we will not tell you about
+• photo mode
 
 EASY TO PLAY
 • one hand, portrait screen
-• works offline
-• no ads and no purchases
-• photo mode
+• offline: the internet is only needed for the daily gift
+• no forced ads
 • English, Russian and Czech
-
-This is an early version of the game: the shop grows up to level 5.
 
 NOVA Games. Small Studio. Big Worlds.
 
 ### ЧТО НОВОГО
-First version: a shop with five levels, five customers, five products, Octavia the cashier and Byte the robot.
+The first version of the game: 100 shop levels, 10 worlds, 50 customers, 50 products, 24 employees, 15 events, quests, collections, rebirth and secrets.
