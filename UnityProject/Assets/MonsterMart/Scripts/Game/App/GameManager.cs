@@ -22,6 +22,8 @@ namespace MonsterMart.Game
         private TutorialDirector _director;
         private CameraDirector _lens;
         private GameFeedback _feedback;
+        private EventFeedback _events;
+        private NetworkLink _link;
         private Transform _session;
         private int _loading;
         private float _autosave, _saveSoon = -1f;
@@ -73,6 +75,7 @@ namespace MonsterMart.Game
 
         private void OnDestroy()
         {
+            if (_link != null) _link.Dispose();
             if (Instance == this) Instance = null;
         }
 
@@ -102,6 +105,9 @@ namespace MonsterMart.Game
                 case 3: Ui = new UIManager(this, _session); break;
                 case 4:
                     _feedback = new GameFeedback(this);
+                    _events = new EventFeedback(this);
+                    _feedback.Later = _events.Later;
+                    _link = new NetworkLink(Sim);
                     _director = new TutorialDirector(this);
                     _lens = new CameraDirector(this);
                     WarmUp();
@@ -142,8 +148,8 @@ namespace MonsterMart.Game
         private void Begin()
         {
             _begun = true;
-            Audio.StartMusic();
             _director.Begin();
+            _events.OnReturn();
             if (_outcome == LoadOutcome.RestoredFromBackup) Ui.Toasts.Show("shield", L.Get("ui.save.restored"), L.Get("ui.save.restored_text"), UiTheme.Teal, 5f);
             if (_outcome == LoadOutcome.Corrupted) Ui.Toasts.Show("info", L.Get("ui.save.corrupted"), L.Get("ui.save.corrupted_text"), UiTheme.Red, 6f);
         }
@@ -172,6 +178,7 @@ namespace MonsterMart.Game
             {
                 if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) OnBack();
                 Sim.Tick(Mathf.Min(real, 0.5f));
+                _link.Tick(real);
             }
             _director.Tick(dt);
             _lens.Tick();
@@ -179,6 +186,8 @@ namespace MonsterMart.Game
             Camera.Tick(dt);
             World.Tick(dt, Camera.Transform);
             _feedback.Tick(dt);
+            _events.Tick(dt);
+            if (_begun) Audio.SetWorld(Sim.Worlds.Definition.id);
             Ui.Tick(dt);
             if (_begun) TickSave(real);
         }
@@ -314,8 +323,20 @@ namespace MonsterMart.Game
             return true;
         }
 
-        private void OnApplicationPause(bool paused) { if (paused && _begun) SaveNow(); }
-
+        /// <summary>Свернули — сохраняем; вернулись — магазин работал без игрока, и время сервера пора узнать заново.</summary>
+        private void OnApplicationPause(bool paused)
+        {
+            if (!_begun || !Ready) return;
+            if (paused)
+            {
+                SaveNow();
+                Reminders.OnLeave(Sim, Settings);
+                return;
+            }
+            Reminders.Cancel();
+            _link.OnReturn();
+            if (Sim.Offline.Return()) _events.OnReturn();
+        }
         private void OnApplicationQuit() { if (_begun) SaveNow(); }
 
         /// <summary>Полный сброс прогресса. Вызывается только после двойного подтверждения.</summary>
@@ -336,7 +357,11 @@ namespace MonsterMart.Game
             _director = null;
             _lens = null;
             _feedback = null;
+            _events = null;
+            if (_link != null) _link.Dispose();
+            _link = null;
             Audio.SetTempo(1f);
+            Audio.SetMood(1f);
             _splash = new SplashScreen(transform);
             _loading = 1;
             _outcome = LoadOutcome.NewGame;

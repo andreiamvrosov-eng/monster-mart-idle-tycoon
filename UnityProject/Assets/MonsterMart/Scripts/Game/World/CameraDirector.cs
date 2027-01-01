@@ -38,7 +38,7 @@ namespace MonsterMart.Game
             if (now)
             {
                 _game.Ui.CloseSheet();
-                _camera.FlyWidth(giant.Focus, giant.ViewWidth, 1.6f);
+                _camera.Frame(giant.View, 0.225f, 0.12f, 0.03f, 1.6f);
             }
             else _camera.GoHome();
         }

@@ -9,7 +9,7 @@ namespace MonsterMart.Game
     /// </summary>
     public sealed class GiantView
     {
-        private const float Size = 4.4f, HandSize = 1f;
+        private const float Size = 5.6f, HandSize = 1.2f;
 
         private readonly GameSimulation _game;
         private readonly Transform _root;
@@ -36,12 +36,23 @@ namespace MonsterMart.Game
 
         public bool Active { get { return _rig != null; } }
 
-        /// <summary>Куда смотреть камере.</summary>
-        public Vector2 Focus { get { return new Vector2(Plan.Width * 0.62f, Plan.Depth * 0.66f); } }
+        /// <summary>Что должно попасть в кадр: великан в полный рост и зал. От огромного зала хватает середины.</summary>
+        public Vector3[] View
+        {
+            get
+            {
+                float k = Mathf.Min(1f, 21f / (Plan.Width + Plan.Depth)), x = Plan.Width * 0.5f, z = Plan.Depth * 0.5f;
+                Vector3 side = new Vector3(0.7f, 0f, -0.7f) * 2.9f;
+                return new[]
+                {
+                    new Vector3(x - x * k, 0f, z - z * k), new Vector3(x + x * k, 0f, z - z * k), new Vector3(x - x * k, 1f, z + z * k),
+                    _hold + Vector3.up * (1.22f * Size), _hold + Vector3.up * Size + side, _hold + Vector3.up * Size - side
+                };
+            }
+        }
 
-        /// <summary>Ширина кадра, в которую помещаются и магазин, и великан.</summary>
-        public float ViewWidth { get { return Mathf.Max(12.5f, (Plan.Right + Plan.Back) * 0.62f); } }
-
+        /// <summary>Крыша закрыта: зала не видно, подписи над полками сейчас лишние.</summary>
+        public bool RoofClosed { get { return _rig != null && _roofIn > 0.25f && _open < 0.4f; } }
         public Vector3 Head { get { return _rig != null ? _rig.Top : Vector3.up * 6f; } }
 
         private void Begin(GiantVisit visit)
@@ -50,11 +61,11 @@ namespace MonsterMart.Game
             string model = CharacterModels.Of(visit.Guest);
             _rig = new CharacterRig(model, _root);
             _rig.Transform.localScale = Vector3.one * Size;
-            _hold = new Vector3(Plan.Right + 1.7f, -0.1f, Plan.Back + 3.7f);
+            _hold = new Vector3(Plan.Right + 2.1f, -0.1f, Plan.Back + 4.1f);
             _far = _hold + new Vector3(8.5f, 0f, 8.5f);
             _rig.Transform.position = _far;
             _rig.FaceDirection(-1f, -1f, true);
-            string color = visit.Guest.color.TrimStart('#');
+            string color = ColorUtility.ToHtmlStringRGB(_rig.Model.Asset.HandColor(UiTheme.Parse(visit.Guest.color)));
             _hand = ModelLibrary.Spawn("giant_hand@" + color + "@" + color, _root);
             _arm = ModelLibrary.Spawn("giant_arm@" + color + "@" + color, _root);
             _handAt = Rest;
@@ -153,7 +164,7 @@ namespace MonsterMart.Game
             _step -= dt;
             if (_step > 0f) return;
             _step = 0.62f;
-            AudioManager.Play("box", 1f, 0.55f);
+            AudioManager.Play("giant_step", 0.5f + 0.5f * strength);
             if (Stomped != null) Stomped(0.10f * strength);
             FxSystem.Dust(_rig.Transform.position + Vector3.up * 0.2f, 9, 1.4f);
             Haptics.Medium();
@@ -167,10 +178,11 @@ namespace MonsterMart.Game
             _rig.Transform.position = Vector3.Lerp(_far, _hold, walk);
             _rig.Speed = walk > 0f && walk < 1f ? 1.4f : 0f;
             if (_rig.Speed > 0f) Steps(dt, 0.4f + 0.6f * walk);
+            else if (walk <= 0f) _step = 0f;
             float open = Mathf.Clamp01((k - 0.72f) / 0.28f);
             if (open > 0f && _open <= 0f)
             {
-                AudioManager.Play("build", 1f, 0.7f);
+                AudioManager.Play("roof");
                 if (Stomped != null) Stomped(0.16f);
                 FxSystem.Dust(new Vector3(Plan.Width * 0.5f, 3.2f, Plan.Depth * 0.5f), 26, 2.6f);
             }

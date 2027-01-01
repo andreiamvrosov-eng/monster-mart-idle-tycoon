@@ -17,7 +17,8 @@ namespace MonsterMart.Game
         private readonly GameText[] _chipTexts = new GameText[Chips];
         private readonly UiButton _claim, _double;
         private float _time;
-        private bool _taken;
+        private bool _taken, _ad;
+        private int _bonuses;
 
         public OfflineModal(GameManager game, UiLayer layer) : base(game, layer, "Offline", 920f, 1290f, true)
         {
@@ -100,9 +101,23 @@ namespace MonsterMart.Game
                 int row = i / 3, inRow = Mathf.Min(3, n - row * 3);
                 _chips[i].rectTransform.anchoredPosition = new Vector2((i % 3 - (inRow - 1) * 0.5f) * 280f, -812f - row * 64f);
             }
+            _bonuses = n;
+            Arrange(CanDouble);
             PaintProfit(1f);
         }
 
+        /// <summary>Удвоить можно, только если есть интернет и готовый ролик.</summary>
+        private bool CanDouble { get { return Game.Sim.Network.IsOnline && Game.Sim.Ads.CanShow(AdOffer.OfflineDouble); } }
+
+        /// <summary>Окно ровно такой высоты, чтобы внутри не оставалось пустого места.</summary>
+        private void Arrange(bool ad)
+        {
+            _ad = ad;
+            float y = 812f + (_bonuses + 2) / 3 * 64f;
+            _limit.Row(40f, y, 40f, 66f);
+            Ui.Show(_double, ad);
+            SetHeight(y + 66f + (ad ? 136f : 0f) + 184f);
+        }
         /// <summary>«6 ч 20 мин»: в этом окне важны часы, а не секунды.</summary>
         private static string Long(double seconds)
         {
@@ -114,7 +129,7 @@ namespace MonsterMart.Game
         private void PaintProfit(float k)
         {
             OfflineReport r = Game.Sim.Offline.Pending;
-            if (r != null) _profit.Text = "+" + L.Num(k >= 1f ? r.Profit : (r.Profit * k).Round()) + "$";
+            if (r != null) _profit.Text = "<coin> +" + L.Num(k >= 1f ? r.Profit : (r.Profit * k).Round());
         }
 
         public override void Tick(float dt)
@@ -126,9 +141,8 @@ namespace MonsterMart.Game
             }
             _rays.transform.localRotation = Quaternion.Euler(0f, 0f, Time.unscaledTime * 12f);
             _byte.rectTransform.anchoredPosition = new Vector2(30f, -66f + Mathf.Sin(Time.unscaledTime * 2.2f) * 8f);
-            // Удвоение видно, только если есть интернет и готовый ролик.
-            bool ad = Game.Sim.Network.IsOnline && Game.Sim.Ads.CanShow(AdOffer.OfflineDouble);
-            Ui.Show(_double, ad);
+            bool ad = CanDouble;
+            if (ad != _ad) Arrange(ad);
         }
 
         private void WatchAd()
@@ -391,7 +405,7 @@ namespace MonsterMart.Game
             Flow.Add("Combo", 138f, root =>
             {
                 var card = new RowCard(root, 138f, "flame", 190f, null);
-                card.Name.Text = L.Get("ui.combo");
+                card.Name.Text = L.Get("ui.bonus.combo");
                 card.Text.Text = L.Get("ui.bonus.combo_about");
                 GameText value = Ui.Title("Value", card.Shape.transform, "", 44f, UiTheme.White).Place(Ui.Right, -14f, 0f, 190f, 80f);
                 return () => value.Text = "×" + NumberFormatter.Decimal(Sim.Combo.Multiplier, 1);
@@ -517,14 +531,14 @@ namespace MonsterMart.Game
             ProductDefinition d = _product.Def;
             ShelfState shelf = null;
             foreach (ShelfState s in sim.Building.Shelves) if (s.Built && s.Product == _product && (shelf == null || s.Level > shelf.Level)) shelf = s;
-            _values[0].Text = L.Num(d.purchasePrice) + "$";
-            _values[1].Text = L.Num(sim.Economy.ShelfPrice(_product, shelf != null ? shelf.Level : 1)) + "$";
+            _values[0].Text = "<coin> " + L.Num(d.purchasePrice);
+            _values[1].Text = "<coin> " + L.Num(sim.Economy.ShelfPrice(_product, shelf != null ? shelf.Level : 1));
             _values[2].Text = L.Get("ui.value.units", d.shelfCapacity);
             _values[3].Text = NumberFormatter.Time(sim.Inventory.DeliveryTime(_product));
             _values[4].Text = L.Get(d.popularity < 0.85f ? "ui.grade.low" : d.popularity < 1.1f ? "ui.grade.normal" : d.popularity < 1.35f ? "ui.grade.high" : "ui.grade.top");
             _values[5].Text = L.Num(_product.Stored);
             _values[6].Text = L.Num(_product.SoldTotal);
-            _values[7].Text = L.Num(_product.RevenueTotal) + "$";
+            _values[7].Text = "<coin> " + L.Num(_product.RevenueTotal);
             bool any = _product.Stored > 0;
             Ui.Show(_back, any);
             if (any) _back.Label.Text = L.Get("ui.product.return", L.Num(_product.Stored), L.Num(sim.Inventory.ReturnPrice(_product) * _product.Stored));

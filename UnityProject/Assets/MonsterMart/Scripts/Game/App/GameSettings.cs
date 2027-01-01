@@ -15,6 +15,8 @@ namespace MonsterMart.Game
         /// <summary>Предел кадров в секунду: 30 или 60.</summary>
         public int FpsLimit = 60;
         public bool Shadows = true, Particles = true, ReducedEffects, CameraShake = true, ByteHints = true;
+        /// <summary>Напоминать о готовом ежедневном подарке. Включает сам игрок.</summary>
+        public bool Notifications;
         /// <summary>Размер интерфейса: 0.85, 1 или 1.12.</summary>
         public float UiScale = 1f;
 
@@ -48,6 +50,7 @@ namespace MonsterMart.Game
             s.ReducedEffects = Flag("set.reduced", s.ReducedEffects);
             s.CameraShake = Flag("set.shake", s.CameraShake);
             s.ByteHints = Flag("set.hints", s.ByteHints);
+            s.Notifications = Flag("set.notifications", s.Notifications);
             s.UiScale = Mathf.Clamp(PlayerPrefs.GetFloat("set.uiscale", s.UiScale), 0.8f, 1.2f);
             return s;
         }
@@ -67,6 +70,7 @@ namespace MonsterMart.Game
             PlayerPrefs.SetInt("set.reduced", ReducedEffects ? 1 : 0);
             PlayerPrefs.SetInt("set.shake", CameraShake ? 1 : 0);
             PlayerPrefs.SetInt("set.hints", ByteHints ? 1 : 0);
+            PlayerPrefs.SetInt("set.notifications", Notifications ? 1 : 0);
             PlayerPrefs.SetFloat("set.uiscale", UiScale);
             PlayerPrefs.Save();
         }

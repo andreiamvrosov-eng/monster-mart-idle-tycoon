@@ -125,7 +125,7 @@ namespace MonsterMart.Game
         public void Tick(float dt)
         {
             _time += dt;
-            bool calm = _game.Ui.Opened == SheetKind.None && !_game.InIntro;
+            bool calm = _game.Ui.Opened == SheetKind.None && !_game.InIntro && !_game.World.Events.Giant.RoofClosed;
             // Чем дальше камера, тем мельче значки: в большом магазине они не должны закрывать товары.
             Vector3 home = new Vector3(_game.World.Plan.Home.x, 0f, _game.World.Plan.Home.y);
             float metre = Vector2.Distance(At(home), At(home + _game.Camera.Camera.transform.right));

@@ -25,7 +25,11 @@ namespace MonsterMart.Preview
         [JSImport("sys.haptic", "mm")] private static partial void JsHaptic(int kind);
         [JSImport("sys.quit", "mm")] private static partial void JsQuit();
         [JSImport("sys.quality", "mm")] internal static partial void JsQuality(bool low);
-
+        [JSImport("sys.online", "mm")] private static partial bool JsOnline();
+        [JSImport("sys.time", "mm")] private static partial void JsTime(int id);
+        [JSImport("sys.noticeState", "mm")] private static partial int JsNoticeState();
+        [JSImport("sys.noticeAsk", "mm")] private static partial void JsNoticeAsk();
+        [JSImport("sys.notice", "mm")] private static partial void JsNotice(double seconds, string title, string text);
         private readonly Dictionary<string, byte[]> _files = new Dictionary<string, byte[]>();
         public WebHost(string data, SystemLanguage language) { PersistentPath = data; Language = language; }
         public void Add(string path, byte[] data) => _files[path] = data;
@@ -42,6 +46,12 @@ namespace MonsterMart.Preview
         public void Haptic(int kind) => JsHaptic(kind);
         public void OpenUrl(string url) { }
         public void Quit() { Program.StoreFiles(); JsQuit(); }
+        public bool Online => JsOnline();
+        /// <summary>Игра спрашивает только время сервера, поэтому страница сама выбирает, у кого его узнать.</summary>
+        public void Request(int id, string url) => JsTime(id);
+        public int NoticeState => JsNoticeState();
+        public void NoticeAsk() => JsNoticeAsk();
+        public void Notice(double seconds, string title, string text) => JsNotice(seconds, title, text);
         public int Play(string path, float volume, float pitch, bool loop) => JsPlay(path, volume, pitch, loop);
         public void Stop(int voice) => JsStop(voice);
         public void SetVolume(int voice, float volume) => JsVolume(voice, volume);
@@ -91,6 +101,7 @@ namespace MonsterMart.Preview
         [JSExport] internal static void Wheel(float amount, float x, float y) => UnityEngine.Input.PreviewScroll(amount, x, y);
         [JSExport] internal static void Back(bool down) => UnityEngine.Input.PreviewKey(KeyCode.Escape, down);
         [JSExport] internal static void Pause(bool paused) { PreviewEngine.Pause(paused); if (paused) StoreFiles(); }
+        [JSExport] internal static void Time(int id, int code, double unixSeconds) => PreviewEngine.Respond(id, code, unixSeconds);
         [JSExport] internal static string Stats() => $"{PreviewEngine.DrawCalls};{PreviewEngine.Triangles};{PreviewEngine.ErrorCount};{PreviewEngine.ObjectCount};{GC.GetTotalMemory(false) / 1048576}";
 
         // Файлы сохранения живут в памяти страницы, поэтому их копия всегда лежит в хранилище браузера или на диске телефона.

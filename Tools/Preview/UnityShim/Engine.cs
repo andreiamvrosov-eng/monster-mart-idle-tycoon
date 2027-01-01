@@ -24,8 +24,14 @@ namespace UnityEngine
         void Haptic(int kind);
         void OpenUrl(string url);
         void Quit();
+        /// <summary>Есть ли у телефона сеть. Интернет при этом может и не работать.</summary>
+        bool Online { get; }
+        /// <summary>Отправить короткий запрос. Ответ приходит в PreviewEngine.Respond.</summary>
+        void Request(int id, string url);
+        int NoticeState { get; }
+        void NoticeAsk();
+        void Notice(double seconds, string title, string text);
     }
-
     public interface IAudioHost
     {
         int Play(string resourcePath, float volume, float pitch, bool loop);
@@ -50,6 +56,8 @@ namespace UnityEngine
         public static void Render() { FrameRenderer.Render(); }
         public static void Pause(bool paused) => PlayerLoop.Send(Message.OnApplicationPause, paused);
         public static void Focus(bool focused) => PlayerLoop.Send(Message.OnApplicationFocus, focused);
+        /// <summary>Ответ на запрос: код (0 — связи нет) и время сервера в секундах с 1970 года.</summary>
+        public static void Respond(int id, int code, double unixSeconds) => Networking.UnityWebRequest.Answer(id, code, unixSeconds);
         public static int DrawCalls => FrameRenderer.DrawCalls;
         public static int Triangles => FrameRenderer.Triangles;
         public static int ErrorCount => Debug.Errors;
@@ -221,7 +229,7 @@ namespace UnityEngine
         public static SystemLanguage systemLanguage => PreviewEngine.Host.Language;
         public static int targetFrameRate { get; set; } = 60;
         public static bool runInBackground { get; set; }
-        public static NetworkReachability internetReachability => NetworkReachability.NotReachable;
+        public static NetworkReachability internetReachability => PreviewEngine.Host.Online ? NetworkReachability.ReachableViaLocalAreaNetwork : NetworkReachability.NotReachable;
         public static event Action quitting;
         public static event Action lowMemory;
         public static event Action<bool> focusChanged;
@@ -273,6 +281,11 @@ namespace UnityEngine
         public static int Memory = 6000, Cores = 8;
         public static string Version = "0.1.0";
         public static void Haptic(int kind) => PreviewEngine.Host.Haptic(kind);
+        /// <summary>Напоминания: 0 — здесь их нет, 1 — телефон пока не разрешает, 2 — можно.</summary>
+        public static int NoticeState() => PreviewEngine.Host.NoticeState;
+        public static void NoticeAsk() => PreviewEngine.Host.NoticeAsk();
+        /// <summary>Напомнить через столько секунд; ноль — отменить.</summary>
+        public static void Notice(double seconds, string title, string text) => PreviewEngine.Host.Notice(seconds, title, text);
     }
     public static class SystemInfo
     {

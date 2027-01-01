@@ -491,7 +491,7 @@ namespace MonsterMart.Game
                     bool plain = reward.kind == RewardKind.Coins || reward.kind == RewardKind.Crystals;
                     return () =>
                     {
-                        card.Name.Text = plain ? Art.Amount(Sim, reward) + " " + Art.Name(Sim.Database, reward.kind, reward.id).ToLowerInvariant() : Art.Name(Sim.Database, reward.kind, reward.id);
+                        card.Name.Text = Art.Name(Sim.Database, reward.kind, reward.id) + (plain ? "  <#FFE27A>" + Art.Amount(Sim, reward) + "</>" : "");
                         string left = L.Get("ui.store.left", Sim.Ads.LeftToday(offer));
                         card.Text.Text = plain ? left : Art.Amount(Sim, reward) + "\n" + left;
                         bool ready = Sim.Ads.Backend.Ready;

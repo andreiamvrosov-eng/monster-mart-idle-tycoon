@@ -41,6 +41,8 @@ CHECKSUMS = {
     'bundletool.jar': '711d8805e58265deb38213cd2834dab9e680d51d193c3ca3effe01471ba33089',
     'android-36.jar': 'ead18e465e8a4c2b93a59d7d7a68c1830f3cd8f1b6bcdfd96f45d658ba979ce3',
 }
+# Единственные разрешения, которые может просить игра, и зачем они ей.
+ALLOWED = {'android.permission.INTERNET': 'интернет (точное время для подарка)', 'android.permission.POST_NOTIFICATIONS': 'уведомления (если игрок сам включит)'}
 # Следы инструментов разработчика: в версии для игроков их быть не может. Список общий с проверкой в Unity.
 FORBIDDEN = re.findall(r'"([^"]+)"', re.search(r'Forbidden = \{([^}]*)\}', (ROOT / 'UnityProject/Assets/MonsterMart/Editor/ReleaseInspector.cs').read_text(encoding='utf-8')).group(1))
 
@@ -144,7 +146,7 @@ def aligned(file):
 
 
 def inspect(file, developer):
-    """В версии для игроков не должно быть ни инструментов разработчика, ни разрешений."""
+    """В версии для игроков не должно быть инструментов разработчика."""
     found = []
     with zipfile.ZipFile(file) as z:
         names = z.namelist()
@@ -209,12 +211,13 @@ def main():
         print(run(*sign, 'verify', apk, OLDEST).strip())
         about = run(TOOLS / 'aapt2', 'dump', 'badging', apk)
         asked = re.findall(r"uses-permission: name='([^']+)'", about)
-        if asked:
-            sys.exit('Приложение просит разрешения: ' + ', '.join(asked))
+        extra = [name for name in asked if name not in ALLOWED]
+        if extra:
+            sys.exit('Приложение просит лишние разрешения: ' + ', '.join(extra))
         print(re.search(r'^package:.*$', about, re.M).group(0))
         print(f'APK: {apk.relative_to(ROOT)}, {apk.stat().st_size / 1048576:.1f} МБ, файлов {inspect(apk, o.developer)}')
         print(f'AAB: {aab.relative_to(ROOT)}, {aab.stat().st_size / 1048576:.1f} МБ, файлов {inspect(aab, o.developer)}')
-        print('Разрешений: 0. Инструменты разработчика:', 'версия для разработчика' if o.developer else 'не найдены')
+        print('Разрешения:', ', '.join(ALLOWED[name] for name in asked) + '. Инструменты разработчика:', 'версия для разработчика' if o.developer else 'не найдены')
 
 
 if __name__ == '__main__':

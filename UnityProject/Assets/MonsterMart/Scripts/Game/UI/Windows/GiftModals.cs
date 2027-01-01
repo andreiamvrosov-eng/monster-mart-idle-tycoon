@@ -83,7 +83,9 @@ namespace MonsterMart.Game
                 _tile.Name.Row(6f, 6f, 6f, 40f);
                 _tile.Name.Size = 24f;
                 _tile.Name.Text = L.Get("ui.daily.day", step.number);
-                _tile.SetFoot(ButtonLook.None, Short(sim, main) + (step.rewards.Count > 1 ? " +" + (step.rewards.Count - 1) : ""));
+                string more = "";
+                for (int i = 0; i < step.rewards.Count - 1; i++) more += "<" + Art.Reward(sim.Database, step.rewards[i].kind, step.rewards[i].id) + "> ";
+                _tile.SetFoot(ButtonLook.None, more.Length > 0 ? more + " " + Short(sim, main) : Short(sim, main));
                 _tile.Label.Size = 23f;
             }
 

@@ -36,7 +36,8 @@ namespace MonsterMart.Core
             _next -= realDelta;
             if (_next > 0f) return;
             _next = 30f;
-            if (State != ConnectionState.Online) Set(ConnectionState.Connecting);
+            // О повторных попытках не сообщаем: значок связи не должен мигать.
+            if (State != ConnectionState.Online && _failures == 0) Set(ConnectionState.Connecting);
             if (CheckRequested != null) CheckRequested();
         }
 
@@ -52,13 +53,13 @@ namespace MonsterMart.Core
             if (restored && Restored != null) Restored();
         }
 
-        public void ReportFailure()
+        /// <summary>Запрос не удался. silent — ответа не было вовсе, то есть интернета нет; иначе сервер ответил ошибкой.</summary>
+        public void ReportFailure(bool silent = false)
         {
             _failures++;
             _next = Math.Min(300f, 15f * (1 << Math.Min(4, _failures)));
-            Set(_failures == 1 && IsOnline ? ConnectionState.Limited : ConnectionState.ServerUnavailable);
+            Set(_failures == 1 && IsOnline ? ConnectionState.Limited : silent ? ConnectionState.Offline : ConnectionState.ServerUnavailable);
         }
-
         /// <summary>Проверить прямо сейчас: игрок открыл подарки или вернулся в игру.</summary>
         public void CheckSoon() { _next = 0f; }
 

@@ -29,6 +29,8 @@ namespace MonsterMart.Core
         /// <summary>Подарок можно проверить только с интернетом: нужно время сервера.</summary>
         public bool NeedsInternet { get { return !_game.Clock.HasServerTime; } }
         public double SecondsLeft { get { return NeedsInternet ? 0d : Math.Max(0d, _lastClaim + GameClock.SecondsPerDay - _game.Clock.ServerNow); } }
+        /// <summary>Сколько осталось по часам телефона: только для напоминания, подарок по ним не выдаётся.</summary>
+        public double SecondsToNext { get { return _lastClaim <= 0d ? 0d : Math.Max(0d, _lastClaim + GameClock.SecondsPerDay - _game.Clock.Now); } }
         public bool CanClaim { get { return !NeedsInternet && (_lastClaim <= 0d || SecondsLeft <= 0d); } }
 
         public List<GrantedReward> Claim()

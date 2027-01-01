@@ -10,7 +10,6 @@ ui.tab.build = Stavba
 ui.scan = NAMARKOVAT
 ui.combo = série {0}
 ui.combo_step = KOMBO {0}!
-ui.turbo_on = TURBO {0} s
 ui.per_second = /s
 ui.goal = Obchod, úroveň {0}
 ui.goal_ready = Rozšířit na úroveň {0}!
@@ -69,25 +68,18 @@ ui.shelf.choose = Co prodávat v tomto regálu
 ui.staff.title = Zaměstnanci
 ui.staff.hire = Najmout
 ui.staff.hired = Je v týmu! Pokladna teď pracuje sama.
-ui.staff.speed = Rychlost práce
-ui.staff.guests = Známí zákazníci
 ui.role.cashier = Pokladní
-ui.guest_at_shop = Přijde, až obchod dosáhne úrovně {0}
-ui.guest_soon = Brzy se zastaví
 ui.visits.one = {0} návštěva
 ui.visits.few = {0} návštěvy
 ui.visits.many = {0} návštěv
 
 # Стройка
 ui.build.title = Stavba
-ui.build.now = Teď: úroveň {0} — {1}
-ui.build.next = Úroveň {0} — {1}
 ui.build.opens = Odemkne se:
 ui.build.expand = Rozšířit
 ui.build.full = Říše monster je hotová!\nVýš už jsou jen hvězdy.
 ui.build.shelves = Místa pro regály
 ui.build.shelf = Regál {0}
-ui.build.sells = Prodává: {0}
 ui.build.free_place = Volné místo — můžeš stavět
 
 # Праздничные окна
@@ -295,13 +287,13 @@ rank.nova_god = Bůh NOVA
 
 # Политика конфиденциальности. Из этих же строк собирается страница для Google Play: Tools/Store/privacy.py
 privacy.title = Zásady ochrany osobních údajů
-privacy.date = Platí od 30. prosince 2026
+privacy.date = Platí od 1. ledna 2027
 privacy.1.head = Stručně
 privacy.1.text = Monster Mart: Idle Tycoon je hra studia NOVA Games. Neshromažďuje, nesdílí ani neprodává osobní údaje. Registrace není potřeba.
 privacy.2.head = Co zůstává v telefonu
 privacy.2.text = Herní postup a nastavení. Jsou uložené jen v tomto telefonu, studio je nedostává.
 privacy.3.head = Internet a oprávnění
-privacy.3.text = Hra funguje bez internetu a nežádá o žádná oprávnění. Nejsou v ní reklamy, nákupy ani sběr statistik.
+privacy.3.text = Hrát můžete bez internetu. Připojení je potřeba jen pro denní dárek: hra se ptá na přesný čas serveru Google, v prohlížeči stránky hry nebo serveru Cloudflare. Neposílá nic o hře ani o vás, ale jako při každém připojení server vidí síťovou adresu zařízení. Připomínky dárku chodí, jen když si je sami zapnete, a vypnete je na stejném místě v nastavení. Reklamy jsou jen vlastní, od NOVA Games: jsou uložené ve hře a zobrazí se, když je sami otevřete. Nejsou tu reklamní sítě ani sběr statistik.
 privacy.4.head = Záloha
 privacy.4.text = Pokud máte v telefonu zapnuté zálohování Androidu, systém může uložit kopii postupu do vašeho účtu Google. Zapnout nebo vypnout to můžete v nastavení telefonu.
 privacy.5.head = Google Play
@@ -311,7 +303,7 @@ privacy.6.text = V nastavení hry klepněte na Smazat, nebo hru odinstalujte. Po
 privacy.7.head = Děti
 privacy.7.text = Hra neshromažďuje údaje od nikoho, ani od dětí.
 privacy.8.head = Změny
-privacy.8.text = Pokud ve hře přibudou nákupy, reklamy nebo online funkce, nejdřív upravíme tento text a datum nahoře.
+privacy.8.text = Pokud ve hře přibudou skutečné nákupy, reklamy jiných firem nebo nové online funkce, nejdřív upravíme tento text a datum nahoře.
 privacy.9.head = Dotazy
 privacy.9.text = Napište nám. E-mail najdete na stránce hry v Google Play, v kontaktech na vývojáře.
 
@@ -1134,6 +1126,7 @@ ui.bonus.none = Zatím žádné. Dokončuj světy, sbírej hosty, znovu se zroď
 ui.bonus.temporary = Dočasné
 ui.bonus.off = vypnuto
 ui.bonus.game = Během hry
+ui.bonus.combo = Série
 ui.bonus.combo_about = Série rychlých klepnutí na pokladnu: až x5
 ui.bonus.turbo_about = Sto rychlých klepnutí za sebou spustí TURBO
 ui.bonus.rule = Všechny násobitele se násobí, ale každý se počítá jen jednou.
@@ -1150,6 +1143,7 @@ ui.product.stored = Ve skladu
 ui.product.sold = Prodáno
 ui.product.revenue = Tržby
 ui.product.fans = Mají ho rádi
+ui.product.returned = Dodavatel si vzal zpět {0} ks
 ui.product.return = Vrátit {0} ks za {1}
 ui.goods.selling = Na regálech
 ui.goods.other = Lze prodávat
@@ -1417,6 +1411,12 @@ byte.net_offline = Šéfe, jsme teď bez internetu. Ale obchod jede dál!
 
 # Настройки
 ui.set.notifications = Oznámení
+ui.set.find = Najít
+ui.cloud.phone = Telefon si sám ukládá kopii postupu do tvého účtu Google, pokud je v nastavení Androidu zapnuté zálohování. Po nové instalaci hry se stejným účtem se postup vrátí.
+ui.cloud.browser = Postup je uložený v tomto prohlížeči. Ztratí se, když smažeš data webu. V aplikaci pro Android se kopie ukládá do účtu Google.
+ui.notice.title = Šéfe, mám pro tebe dárek!
+ui.notice.text = Denní dárek je připravený. Zaskoč do obchodu!
+ui.profile.owner = Majitel obchodu
 ui.set.restore = Obnovit nákupy
 ui.set.support = Podpora
 ui.set.cloud = Cloudové ukládání

@@ -30,6 +30,13 @@ namespace MonsterMart.Preview
         public void Haptic(int kind) { }
         public void OpenUrl(string u) => Console.WriteLine("open " + u);
         public void Quit() => Console.WriteLine("quit");
+        /// <summary>Проверка связи на стенде: сеть включает команда net.</summary>
+        public bool Online { get; set; }
+        public double ServerTime;
+        public void Request(int id, string url) => PreviewEngine.Respond(id, ServerTime > 0 ? 204 : 0, ServerTime);
+        public int NoticeState { get; private set; } = 1;
+        public void NoticeAsk() { NoticeState = 2; Console.WriteLine("notice ask"); }
+        public void Notice(double seconds, string title, string text) { if (seconds > 0) Console.WriteLine($"notice in {seconds:0} s: {title} {text}"); }
         private int m_Voice; private readonly HashSet<int> m_On = new HashSet<int>();
         public int Play(string p, float v, float pitch, bool loop) { Played.TryGetValue(p, out int n); Played[p] = n + 1; m_On.Add(++m_Voice); return m_Voice; }
         public void Stop(int v) => m_On.Remove(v);
@@ -85,6 +92,7 @@ namespace MonsterMart.Preview
             Console.WriteLine($"Кадров: {s_Frames}, логика в среднем {s_SumMs / Math.Max(1, s_Frames):0.00} мс, худший кадр {s_WorstMs:0.0} мс; всего {watch.Elapsed.TotalSeconds:0.0} с; ошибок в журнале: {s_Host.Problems.Count}");
             if (temp) Directory.Delete(data, true); return s_Failed || PreviewEngine.ErrorCount > 0 ? 1 : 0;
         }
+        internal static void Net(double time) { s_Host.Online = time > 0; s_Host.ServerTime = time; }
         internal static void Fail(string m) { s_Failed = true; Console.WriteLine("ОШИБКА СЦЕНАРИЯ: " + m); }
 
         internal static void Step(float seconds)

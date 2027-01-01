@@ -268,7 +268,7 @@ namespace MonsterMart.Game
         {
             if (_photo == on) return;
             _photo = on;
-            if (on) CloseSheet();
+            if (on) { CloseSheet(); AudioManager.Play("shutter"); }
             Ui.Show(HudLayer.Canvas, !on);
             Badges.SetVisible(!on);
             Floats.SetVisible(!on);

@@ -7,15 +7,15 @@ using UnityEngine;
 namespace MonsterMart.EditorTools
 {
     /// <summary>
-    /// Лишние разрешения. На первом этапе игра работает полностью без сети, поэтому доступ к интернету
-    /// из неё убирается: на странице установки у игры не будет ни одного разрешения.
+    /// Лишние разрешения. Игре нужен только интернет, чтобы узнать точное время для ежедневного подарка.
+    /// Всё остальное, что Unity добавляет на всякий случай, из игры убирается.
     /// </summary>
     internal sealed class AndroidPermissions : IPostGenerateGradleAndroidProject
     {
-        /// <summary>Что вырезать. Когда появятся магазин и реклама (этап 4), уберите отсюда INTERNET и ACCESS_NETWORK_STATE.</summary>
+        /// <summary>Что вырезать. Магазину и рекламе, когда владелец их подключит, может понадобиться ACCESS_NETWORK_STATE.</summary>
         private static readonly string[] Unneeded =
         {
-            "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.ACCESS_WIFI_STATE",
+            "android.permission.ACCESS_NETWORK_STATE", "android.permission.ACCESS_WIFI_STATE",
             "android.permission.READ_PHONE_STATE", "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.READ_EXTERNAL_STORAGE"
         };
 

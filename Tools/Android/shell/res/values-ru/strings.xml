@@ -2,4 +2,5 @@
 <resources>
     <string name="old_engine">Компонент Android System WebView устарел. Обновите его, и игра запустится.</string>
     <string name="update">Обновить</string>
+    <string name="gift_channel">Ежедневный подарок</string>
 </resources>

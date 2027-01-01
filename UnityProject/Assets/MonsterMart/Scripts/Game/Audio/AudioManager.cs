@@ -3,10 +3,11 @@ using UnityEngine;
 
 namespace MonsterMart.Game
 {
-    /// <summary>Звуки, музыка и фон улицы с независимой громкостью.</summary>
+    /// <summary>Звуки, музыка и фон с независимой громкостью. У каждого мира своя мелодия и свой воздух.</summary>
     public sealed class AudioManager
     {
         private const int Voices = 14;
+        private const string FirstWorld = "garage";
         private static AudioManager _instance;
 
         private readonly GameSettings _settings;
@@ -15,8 +16,8 @@ namespace MonsterMart.Game
         private readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
         private readonly Dictionary<string, float> _lastPlayed = new Dictionary<string, float>();
         private int _next;
-        private float _musicFade = 1f, _musicTarget = 1f, _musicPitch = 1f, _pitchTarget = 1f;
-
+        private float _musicFade = 1f, _musicTarget = 1f, _musicPitch = 1f, _tempo = 1f, _mood = 1f, _worldFade;
+        private string _world = "", _wanted = "";
         public AudioManager(Transform parent, GameSettings settings)
         {
             _instance = this;
@@ -41,36 +42,56 @@ namespace MonsterMart.Game
             return s;
         }
 
-        public void StartMusic()
+        /// <summary>Мелодия и фон мира. Прежние плавно затихают, новые плавно вступают.</summary>
+        public void SetWorld(string id) { _wanted = id; }
+
+        private void StartWorld()
         {
-            _musicFade = 0f;
-            _music.clip = Resources.Load<AudioClip>("Audio/music_shop");
-            _street.clip = Resources.Load<AudioClip>("Audio/street");
-            if (_music.clip != null) _music.Play();
-            if (_street.clip != null) _street.Play();
-            ApplyVolumes();
+            _world = _wanted;
+            Loop(_music, _world == FirstWorld ? "music_shop" : "music_" + _world, "music_shop");
+            Loop(_street, _world == FirstWorld ? "street" : "air_" + _world, "street");
+        }
+
+        private static void Loop(AudioSource source, string name, string spare)
+        {
+            AudioClip before = source.clip, clip = Resources.Load<AudioClip>("Audio/" + name);
+            if (clip == null)
+            {
+                Debug.LogError("Не найдена музыка " + name);
+                clip = Resources.Load<AudioClip>("Audio/" + spare);
+            }
+            source.Stop();
+            source.clip = clip;
+            // Мелодия прежнего мира больше не нужна: освобождаем память.
+            if (before != null && before != clip) Resources.UnloadAsset(before);
+            if (clip != null) source.Play();
         }
 
         /// <summary>Во время TURBO музыка чуть быстрее.</summary>
-        public void SetTempo(float pitch) { _pitchTarget = pitch; }
+        public void SetTempo(float pitch) { _tempo = pitch; }
 
+        /// <summary>Необычные события меняют и музыку: в чёрной дыре она тянется, на фестивале пританцовывает.</summary>
+        public void SetMood(float pitch) { _mood = pitch; }
         /// <summary>Приглушить музыку (0..1), например на праздничном окне.</summary>
         public void Duck(float level) { _musicTarget = level; }
 
         public void Tick(float dt)
         {
-            bool change = !Mathf.Approximately(_musicFade, _musicTarget) || !Mathf.Approximately(_musicPitch, _pitchTarget);
-            if (!change) return;
+            bool moving = _wanted != _world;
+            float pitch = _tempo * _mood, world = moving ? 0f : 1f;
+            if (!moving && Mathf.Approximately(_musicFade, _musicTarget) && Mathf.Approximately(_musicPitch, pitch) && Mathf.Approximately(_worldFade, world)) return;
             _musicFade = Mathf.MoveTowards(_musicFade, _musicTarget, dt * 0.7f);
-            _musicPitch = Mathf.MoveTowards(_musicPitch, _pitchTarget, dt * 0.25f);
+            _musicPitch = Mathf.MoveTowards(_musicPitch, pitch, dt * 0.25f);
+            _worldFade = Mathf.MoveTowards(_worldFade, world, dt * (moving ? 1.6f : 0.7f));
+            if (moving && _worldFade <= 0f) StartWorld();
             _music.pitch = _musicPitch;
             ApplyVolumes();
         }
 
         private void ApplyVolumes()
         {
-            _music.volume = _settings.Master * _settings.Music * 0.55f * _musicFade;
-            _street.volume = _settings.Master * _settings.Sound * 0.20f;
+            _music.volume = _settings.Master * _settings.Music * 0.55f * _musicFade * _worldFade;
+            _street.volume = _settings.Master * _settings.Sound * 0.20f * _worldFade;
         }
 
         public static void Play(string name, float volume = 1f, float pitch = 1f)
@@ -85,9 +106,9 @@ namespace MonsterMart.Game
         }
 
         /// <summary>Не чаще одного раза в указанный промежуток: шаги, голоса, стук товаров.</summary>
-        public static void PlayRare(string name, float gap, float volume = 1f)
+        public static void PlayRare(string name, float gap, float volume = 1f, float pitch = 1f)
         {
-            if (_instance != null) _instance.PlayClip(name, volume, 1f + Random.Range(-0.07f, 0.07f), gap);
+            if (_instance != null) _instance.PlayClip(name, volume, pitch + Random.Range(-0.07f, 0.07f), gap);
         }
 
         private void PlayClip(string name, float volume, float pitch, float gap)

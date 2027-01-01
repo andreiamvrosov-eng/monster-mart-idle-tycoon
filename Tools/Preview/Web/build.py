@@ -51,10 +51,11 @@ def music(source):
                                   check=True, capture_output=True, text=True).stdout.split()[0])
     chain = (f'[0:a]asplit=3[a][b][c];[a]atrim=start={length - PAD},asetpts=PTS-STARTPTS[head];'
              f'[c]atrim=end={PAD},asetpts=PTS-STARTPTS[tail];[head][b][tail]concat=n=3:v=0:a=1[out]')
+    rate = '56k' if source.stem.startswith(('air_', 'street')) else '80k'
     with tempfile.TemporaryDirectory() as folder:
         target = pathlib.Path(folder) / 'music.mp3'
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', source, '-filter_complex', chain, '-map', '[out]',
-                        '-c:a', 'libmp3lame', '-b:a', '112k', target], check=True)
+                        '-c:a', 'libmp3lame', '-b:a', rate, target], check=True)
         data = target.read_bytes()
     return source.relative_to(RESOURCES).with_suffix('.mp3').as_posix(), data, [PAD / 2, length]
 

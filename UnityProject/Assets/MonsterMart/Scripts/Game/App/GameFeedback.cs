@@ -1,3 +1,4 @@
+using System;
 using MonsterMart.Core;
 using UnityEngine;
 
@@ -42,6 +43,9 @@ namespace MonsterMart.Game
         }
 
         private ByteAssistant Byte { get { return _world.Byte; } }
+
+        /// <summary>Открыть окно, когда игрок освободится.</summary>
+        public Action<Func<bool>> Later;
 
         public void Tick(float dt)
         {
@@ -161,12 +165,13 @@ namespace MonsterMart.Game
         private void OnLevelUp(LevelReward reward)
         {
             string gift = reward.Coins.IsPositive ? "<coin> +" + L.Num(reward.Coins) + (reward.Crystals > 0 ? "   <crystal> +" + reward.Crystals : "") : "";
-            Vector3 at = Byte.Visible ? Byte.Position + Vector3.up * 0.3f : new Vector3(3.5f, 1.5f, 3.5f);
+            Vector3 at = Byte.Visible ? Byte.Position + Vector3.up * 0.3f : new Vector3(_world.Plan.Home.x, 1.5f, _world.Plan.Home.y);
             FxSystem.Confetti(at, 30);
             Haptics.Medium();
             if (reward.NewRank != null && !_sim.Tutorial.IsActive)
             {
-                _ui.LevelUp.ShowRank(reward.NewRank, reward);
+                // Окно не должно закрывать великана или открытую панель: оно дождётся спокойной минуты.
+                Later(() => { _ui.LevelUp.ShowRank(reward.NewRank, reward); return true; });
                 return;
             }
             AudioManager.Play("levelup", 0.75f);
@@ -201,7 +206,7 @@ namespace MonsterMart.Game
         {
             AudioManager.Play("upgrade", 0.8f);
             Haptics.Medium();
-            if (def.TierAt(_sim.Upgrades.Level(def.id)) > def.TierAt(before)) NewLook(def.id == "storage" ? _world.Storage.Top : def.id == "checkout" ? _world.Checkout.Position + Vector3.up * 1.7f : new Vector3(3.5f, 3f, 6.5f));
+            if (def.TierAt(_sim.Upgrades.Level(def.id)) > def.TierAt(before)) NewLook(def.id == "storage" ? _world.Storage.Top : def.id == "checkout" ? _world.Checkout.Position + Vector3.up * 1.7f : _world.Plan.Sign + Vector3.back * 0.5f);
             _game.MarkDirty();
         }
 
@@ -226,8 +231,10 @@ namespace MonsterMart.Game
             AudioManager.Play("reward", 0.9f);
             Haptics.Heavy();
             _ui.CloseSheet();
-            _ui.Toasts.Show("employee_" + e.Def.id, L.Get(e.Def.NameKey), L.Get("ui.staff.hired"), UiTheme.Gold, 3.4f);
-            if (!_sim.Tutorial.IsActive) Byte.Say(L.Get("byte.hired"), ByteMood.Joy, 3.4f, 1);
+            bool cashier = e.Def.role == EmployeeRole.Cashier;
+            string about = cashier ? L.Get("ui.staff.hired") : L.Get("ui.role." + e.Def.role.ToString().ToLowerInvariant()) + ". " + L.Get("ui.staff.joined");
+            _ui.Toasts.Show("employee_" + e.Def.id, L.Get(e.Def.NameKey), about, UiTheme.Gold, 3.4f);
+            if (!_sim.Tutorial.IsActive) Byte.Say(L.Get(cashier ? "byte.hired" : "byte.team." + UnityEngine.Random.Range(1, 4)), ByteMood.Joy, 3.4f, 1);
             _game.MarkDirty();
         }
 

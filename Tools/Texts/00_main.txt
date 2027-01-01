@@ -6,7 +6,6 @@ ui.tab.build | Стройка | Build | Stavba
 ui.scan | ПРОБИТЬ | SCAN | NAMARKOVAT
 ui.combo | серия {0} | streak {0} | série {0}
 ui.combo_step | КОМБО {0}! | COMBO {0}! | KOMBO {0}!
-ui.turbo_on | TURBO {0} с | TURBO {0} s | TURBO {0} s
 ui.per_second | /с | /s | /s
 ui.goal | Магазин {0} ур. | Shop level {0} | Obchod, úroveň {0}
 ui.goal_ready | Расширить до {0} ур.! | Expand to level {0}! | Rozšířit na úroveň {0}!
@@ -65,25 +64,18 @@ ui.shelf.choose | Что продавать на этой полке | What to s
 ui.staff.title | Сотрудники | Staff | Zaměstnanci
 ui.staff.hire | Нанять | Hire | Najmout
 ui.staff.hired | Теперь в команде! Касса работает сама. | Joined the team! The register now runs itself. | Je v týmu! Pokladna teď pracuje sama.
-ui.staff.speed | Скорость работы | Work speed | Rychlost práce
-ui.staff.guests | Знакомые покупатели | Guests you have met | Známí zákazníci
 ui.role.cashier | Кассир | Cashier | Pokladní
-ui.guest_at_shop | Заглянет, когда магазин вырастет до {0} уровня | Will visit once the shop reaches level {0} | Přijde, až obchod dosáhne úrovně {0}
-ui.guest_soon | Скоро заглянет | Will drop by soon | Brzy se zastaví
 ui.visits.one | {0} визит | {0} visit | {0} návštěva
 ui.visits.few | {0} визита | {0} visits | {0} návštěvy
 ui.visits.many | {0} визитов | {0} visits | {0} návštěv
 
 # Стройка
 ui.build.title | Стройка | Construction | Stavba
-ui.build.now | Сейчас: {0} уровень — {1} | Now: level {0} — {1} | Teď: úroveň {0} — {1}
-ui.build.next | {0} уровень — {1} | Level {0} — {1} | Úroveň {0} — {1}
 ui.build.opens | Откроется: | Unlocks: | Odemkne se:
 ui.build.expand | Расширить | Expand | Rozšířit
 ui.build.full | Империя монстров достроена!\nВыше только звёзды. | The monster empire is complete!\nOnly the stars are higher. | Říše monster je hotová!\nVýš už jsou jen hvězdy.
 ui.build.shelves | Места для полок | Shelf spots | Místa pro regály
 ui.build.shelf | Полка {0} | Shelf {0} | Regál {0}
-ui.build.sells | Продаёт: {0} | Sells: {0} | Prodává: {0}
 ui.build.free_place | Свободное место — можно строить | Free spot — ready to build | Volné místo — můžeš stavět
 
 # Праздничные окна
@@ -291,13 +283,13 @@ rank.nova_god | Бог NOVA | NOVA God | Bůh NOVA
 
 # Политика конфиденциальности. Из этих же строк собирается страница для Google Play: Tools/Store/privacy.py
 privacy.title | Политика конфиденциальности | Privacy policy | Zásady ochrany osobních údajů
-privacy.date | Действует с 30 декабря 2026 года | Effective 30 December 2026 | Platí od 30. prosince 2026
+privacy.date | Действует с 1 января 2027 года | Effective 1 January 2027 | Platí od 1. ledna 2027
 privacy.1.head | Коротко | In short | Stručně
 privacy.1.text | Monster Mart: Idle Tycoon — игра студии NOVA Games. Она не собирает, не передаёт и не продаёт личные данные. Регистрация не нужна. | Monster Mart: Idle Tycoon is a game by NOVA Games. It does not collect, share or sell personal data. No account is needed. | Monster Mart: Idle Tycoon je hra studia NOVA Games. Neshromažďuje, nesdílí ani neprodává osobní údaje. Registrace není potřeba.
 privacy.2.head | Что хранится на телефоне | What stays on your phone | Co zůstává v telefonu
 privacy.2.text | Прогресс игры и настройки. Они лежат только на этом телефоне, студия их не получает. | Your game progress and settings. They are stored only on this phone, and the studio never receives them. | Herní postup a nastavení. Jsou uložené jen v tomto telefonu, studio je nedostává.
 privacy.3.head | Интернет и разрешения | Internet and permissions | Internet a oprávnění
-privacy.3.text | Игра работает без интернета и не просит разрешений. В ней нет рекламы, покупок и сбора статистики. | The game works offline and asks for no permissions. It has no ads, no purchases and no analytics. | Hra funguje bez internetu a nežádá o žádná oprávnění. Nejsou v ní reklamy, nákupy ani sběr statistik.
+privacy.3.text | Играть можно без интернета. Связь нужна только для ежедневного подарка: игра спрашивает точное время у сервера Google, а в браузере — у сайта игры или сервера Cloudflare. Ничего об игре и о вас она не отправляет, но, как при любом подключении, сервер видит сетевой адрес устройства. Напоминания о подарке приходят, только если вы сами их включите, и выключаются там же, в настройках. Реклама здесь только своя, от NOVA Games: она лежит внутри игры и показывается, когда вы сами её открываете. Рекламных сетей и сбора статистики нет. | You can play without the internet. A connection is needed only for the daily gift: the game asks a Google server for the exact time, or, in a browser, the game’s own site or a Cloudflare server. It sends nothing about the game or about you, but, as with any connection, the server sees the network address of your device. Gift reminders arrive only if you turn them on yourself, and you can turn them off in the same settings. The only ads here are NOVA Games’ own: they are stored inside the game and shown when you open them yourself. There are no ad networks and no analytics. | Hrát můžete bez internetu. Připojení je potřeba jen pro denní dárek: hra se ptá na přesný čas serveru Google, v prohlížeči stránky hry nebo serveru Cloudflare. Neposílá nic o hře ani o vás, ale jako při každém připojení server vidí síťovou adresu zařízení. Připomínky dárku chodí, jen když si je sami zapnete, a vypnete je na stejném místě v nastavení. Reklamy jsou jen vlastní, od NOVA Games: jsou uložené ve hře a zobrazí se, když je sami otevřete. Nejsou tu reklamní sítě ani sběr statistik.
 privacy.4.head | Резервная копия | Backup | Záloha
 privacy.4.text | Если на телефоне включено резервное копирование Android, система может сохранить копию прогресса в вашем аккаунте Google. Это включается и выключается в настройках телефона. | If Android backup is turned on, the system may keep a copy of your progress in your Google account. You can turn this on or off in the phone settings. | Pokud máte v telefonu zapnuté zálohování Androidu, systém může uložit kopii postupu do vašeho účtu Google. Zapnout nebo vypnout to můžete v nastavení telefonu.
 privacy.5.head | Google Play | Google Play | Google Play
@@ -307,6 +299,6 @@ privacy.6.text | Нажмите «Сбросить» в настройках и�
 privacy.7.head | Дети | Children | Děti
 privacy.7.text | Игра не собирает данные ни у кого, в том числе у детей. | The game collects no data from anyone, including children. | Hra neshromažďuje údaje od nikoho, ani od dětí.
 privacy.8.head | Изменения | Changes | Změny
-privacy.8.text | Если в игре появятся покупки, реклама или сетевые функции, мы сначала обновим этот текст и дату вверху. | If the game gets purchases, ads or online features, we will first update this text and the date at the top. | Pokud ve hře přibudou nákupy, reklamy nebo online funkce, nejdřív upravíme tento text a datum nahoře.
+privacy.8.text | Если в игре появятся настоящие покупки, реклама других компаний или новые сетевые функции, мы сначала обновим этот текст и дату вверху. | If the game gets real purchases, ads from other companies or new online features, we will first update this text and the date at the top. | Pokud ve hře přibudou skutečné nákupy, reklamy jiných firem nebo nové online funkce, nejdřív upravíme tento text a datum nahoře.
 privacy.9.head | Вопросы | Questions | Dotazy
 privacy.9.text | Напишите нам. Адрес почты указан на странице игры в Google Play, в контактах разработчика. | Write to us. Our email address is on the game page in Google Play, in the developer contacts. | Napište nám. E-mail najdete na stránce hry v Google Play, v kontaktech na vývojáře.

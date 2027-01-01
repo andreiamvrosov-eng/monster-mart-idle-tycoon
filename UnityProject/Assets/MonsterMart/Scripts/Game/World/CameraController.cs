@@ -90,6 +90,30 @@ namespace MonsterMart.Game
 
         public void FlyWidth(Vector2 focus, float width, float seconds) { Fly(focus, SizeOfWidth(width), seconds); }
 
+        /// <summary>
+        /// Плавно показать сразу все точки. top, bottom и side — доли экрана, занятые счётчиками, кнопками и полями:
+        /// точки окажутся в свободной середине на любом экране.
+        /// </summary>
+        public void Frame(Vector3[] points, float top, float bottom, float side, float seconds)
+        {
+            Quaternion rotation = Quaternion.Euler(Pitch, Yaw, 0f);
+            Vector3 up = rotation * Vector3.up, right = rotation * Vector3.right;
+            float u0 = float.MaxValue, u1 = float.MinValue, v0 = float.MaxValue, v1 = float.MinValue;
+            for (int i = 0; i < points.Length; i++)
+            {
+                float u = Vector3.Dot(points[i], right), v = Vector3.Dot(points[i], up);
+                u0 = Mathf.Min(u0, u);
+                u1 = Mathf.Max(u1, u);
+                v0 = Mathf.Min(v0, v);
+                v1 = Mathf.Max(v1, v);
+            }
+            float size = Mathf.Max((v1 - v0) * 0.5f / (1f - top - bottom), (u1 - u0) * 0.5f / (1f - 2f * side) / Aspect);
+            float centreU = (u0 + u1) * 0.5f, centreV = (v0 + v1) * 0.5f - (bottom - top) * size;
+            // Точка на высоте 0,75 м, которая окажется в середине экрана.
+            float sum = (centreV - 0.75f * up.y) / up.x, difference = centreU / right.x;
+            Fly(new Vector2((sum + difference) * 0.5f, (sum - difference) * 0.5f), size, seconds);
+        }
+
         public void Jump(Vector2 focus, float width)
         {
             _flying = false;

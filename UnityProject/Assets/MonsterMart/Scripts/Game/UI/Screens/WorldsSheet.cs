@@ -314,7 +314,7 @@ namespace MonsterMart.Game
             _name.Gradient(UiTheme.White, Color32.Lerp(color, UiTheme.White, 0.4f));
             Ui.Show(_root, true);
             _root.SetAsLastSibling();
-            AudioManager.Play("turbo_start", 0.8f, 0.7f);
+            AudioManager.Play("travel");
             Haptics.Medium();
             Paint();
         }
@@ -330,7 +330,6 @@ namespace MonsterMart.Game
                 Action middle = _middle;
                 _middle = null;
                 middle();
-                AudioManager.Play("levelup", 0.7f);
             }
             if (_time >= In + Hold + Out)
             {

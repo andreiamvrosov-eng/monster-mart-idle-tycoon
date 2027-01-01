@@ -266,7 +266,7 @@ namespace MonsterMart.Game
                 tile.Paint(Art.Of(c.rarity), false, !met);
                 tile.Darken(!met);
                 tile.Name.Text = met || open ? L.Get(c.NameKey) : "???";
-                tile.SetFoot(ButtonLook.None, met ? "<star> " + Sim.Collections.Stars(c) + " / 5" : open ? L.Get("ui.collection.soon") : L.Get("ui.unlock_at_shop", c.requiredShopLevel));
+                tile.SetFoot(ButtonLook.None, met ? "<star> " + Sim.Collections.Stars(c) + " / 5" : open ? L.Get("ui.collection.soon") : "<lock> <shop> " + c.requiredShopLevel);
             };
         }
 

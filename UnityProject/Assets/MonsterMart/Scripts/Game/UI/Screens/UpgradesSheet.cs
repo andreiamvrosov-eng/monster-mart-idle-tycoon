@@ -169,7 +169,7 @@ namespace MonsterMart.Game
             UpgradeQuote q = sim.Building.QuoteShelf(shelf, BuyModeBar.Mode);
             int next = p.Level + Math.Max(1, q.Levels);
             BigNumber now = sim.Economy.ShelfPrice(p, p.Level), after = sim.Economy.ShelfPrice(p, Math.Min(next, sim.Config.shelves.maxLevel));
-            string effect = L.Get("ui.effect.price") + "\n" + (q.MaxedOut ? "<#FFFFFF>" + L.Num(now) + "$</>" : Change(L.Num(now) + "$", L.Num(after) + "$"));
+            string effect = L.Get("ui.effect.price") + "\n" + (q.MaxedOut ? "<coin> <#FFFFFF>" + L.Num(now) + "</>" : "<coin> " + Change(L.Num(now), L.Num(after)));
             int from, to, tier;
             Look(sim.Config.shelves.visualTiers, p.Level, out from, out to, out tier);
             card.ShowLevel("product_" + p.Def.id, L.Get("ui.shelf_of", L.Get(p.Def.NameKey)), p.Level, effect, from, shelf.VisualTier > tier ? 0 : to, "shelf_" + Math.Min(3, tier + 1));

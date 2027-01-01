@@ -109,6 +109,14 @@ namespace MonsterMart.Core
             if (r.Profit.IsPositive) Pending = r;
         }
 
+        /// <summary>Игру свернули и снова открыли: это тоже отсутствие. Возвращает, появился ли доход.</summary>
+        public bool Return()
+        {
+            OfflineReport before = Pending;
+            Begin();
+            return Pending != null && Pending != before;
+        }
+
         /// <summary>Забрать доход. Удвоение — только после досмотренной рекламы.</summary>
         public BigNumber Claim(bool doubled)
         {

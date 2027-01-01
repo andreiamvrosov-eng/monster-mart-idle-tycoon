@@ -280,6 +280,42 @@ namespace MonsterMart.Tests
         }
 
         [Test]
+        public void OfflineIncome_MinimizedGameCountsAsAbsence()
+        {
+            Clock clock;
+            GameSimulation g = Earning(out clock);
+            g.Save();
+            clock.Pass(30d);
+            Assert.IsFalse(g.Offline.Return(), "Полминуты — ещё не отсутствие");
+            g.Save();
+            clock.Pass(7200d);
+            Assert.IsTrue(g.Offline.Return());
+            Assert.AreEqual(7200d, g.Offline.Pending.PaidSeconds, 1d);
+            BigNumber first = g.Offline.Pending.Profit;
+            Assert.IsFalse(g.Offline.Return(), "За одно и то же время второй раз не платим");
+            Assert.AreEqual(first, g.Offline.Pending.Profit);
+            g.Save();
+            clock.Pass(30d * 86400d);
+            g.Offline.Return();
+            Assert.AreEqual(21600d, g.Offline.Pending.PaidSeconds, 1d, "Вместе с незабранным доходом — не больше шести часов");
+            Assert.IsTrue(g.Offline.Claim(false).IsPositive);
+            Assert.AreEqual(BigNumber.Zero, g.Offline.Claim(false));
+        }
+
+        [Test]
+        public void DailyGift_ReminderTimeIsKnownWithoutInternet()
+        {
+            GameSimulation g = TestKit.BigShop(3, false);
+            var clock = new Clock(g);
+            g.Clock.SetServerTime(clock.Local);
+            Assert.IsNotNull(g.Daily.Claim());
+            g.Clock.ForgetServerTime();
+            clock.Pass(3600d);
+            Assert.IsTrue(g.Daily.NeedsInternet);
+            Assert.AreEqual(GameClock.SecondsPerDay - 3600d, g.Daily.SecondsToNext, 5d);
+        }
+
+        [Test]
         public void OfflineIncome_ClockTricksDoNotHelp()
         {
             Clock clock;

@@ -45,7 +45,7 @@ namespace MonsterMart.Game
                 Vector3 at = At(litter) + Vector3.up * 0.15f;
                 FxSystem.Dust(at, 5, 0.25f);
                 FxSystem.Sparkle(at, new Color32(190, 255, 245, 255), 7, 0.3f);
-                AudioManager.PlayVaried("pop", coins.IsPositive ? 0.8f : 0.3f, 0.1f);
+                AudioManager.PlayVaried("sweep", coins.IsPositive ? 0.9f : 0.35f, 0.1f);
                 return;
             }
         }

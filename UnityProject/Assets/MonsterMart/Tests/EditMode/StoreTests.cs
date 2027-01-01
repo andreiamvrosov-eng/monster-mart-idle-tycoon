@@ -254,5 +254,21 @@ namespace MonsterMart.Tests
             n.Tick(0.1f, false);
             Assert.AreEqual(ConnectionState.Offline, n.State);
         }
+
+        [Test]
+        public void Network_SilenceMeansNoInternet()
+        {
+            var n = new NetworkManager();
+            n.Tick(1f, true);
+            n.ReportFailure(true);
+            Assert.AreEqual(ConnectionState.Offline, n.State, "Ответа нет совсем: интернета нет");
+            n.ReportSuccess(0.1f);
+            n.ReportFailure(true);
+            Assert.AreEqual(ConnectionState.Limited, n.State, "Один сбой ещё не обрыв");
+            n.ReportFailure(true);
+            Assert.AreEqual(ConnectionState.Offline, n.State);
+            n.ReportFailure();
+            Assert.AreEqual(ConnectionState.ServerUnavailable, n.State, "Сервер ответил ошибкой");
+        }
     }
 }

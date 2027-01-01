@@ -163,7 +163,7 @@ namespace MonsterMart.Game
             if (_bubbleLeft > 0f) { AudioManager.PlayRare("byte_1", 0.15f, 0.4f); return; }
             _sinceSpoke = 100f;
             if (wasSleeping) Say(L.Get("byte.woke"), ByteMood.Surprise, 2.6f, 1);
-            else Say(Advice() ?? RandomLine("byte.poke", 6), _lastMood, 3.4f, 1);
+            else Say(Advice() ?? RandomLine("byte.poke", 10), _lastMood, 3.4f, 1);
         }
 
         private ByteMood _lastMood = ByteMood.Neutral;
@@ -227,7 +227,7 @@ namespace MonsterMart.Game
                 if (_chatter <= 0f)
                 {
                     _chatter = UnityEngine.Random.Range(28f, 46f);
-                    string text = Advice() ?? RandomLine("byte.idle", 8);
+                    string text = Advice() ?? RandomLine("byte.idle", 16);
                     Say(text, _lastMood, 3.6f, 0);
                 }
             }

@@ -2,4 +2,5 @@
 <resources>
     <string name="old_engine">Komponenta Android System WebView je zastaralá. Aktualizujte ji a hra se spustí.</string>
     <string name="update">Aktualizovat</string>
+    <string name="gift_channel">Denní dárek</string>
 </resources>

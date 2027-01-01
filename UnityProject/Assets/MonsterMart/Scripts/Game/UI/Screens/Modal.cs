@@ -111,7 +111,7 @@ namespace MonsterMart.Game
         private Action _confirmed;
         private string _title = "", _message = "", _yesText = "", _iconName = "info";
         private float _wait;
-        private bool _danger;
+        private bool _danger, _single;
 
         public ConfirmModal(GameManager game, UiLayer layer) : base(game, layer, "Confirm", 860f, 700f, true)
         {
@@ -140,7 +140,16 @@ namespace MonsterMart.Game
             _danger = danger;
             _wait = wait;
             _confirmed = confirmed;
+            _single = false;
             Appear();
+        }
+
+        /// <summary>Просто рассказать: одна кнопка, решать ничего не нужно.</summary>
+        public void Tell(string icon, string title, string message)
+        {
+            Ask(icon, title, message, L.Get("ui.great"), false, 0f, null);
+            _single = true;
+            Relocalize();
         }
 
         public override void Relocalize()
@@ -149,6 +158,8 @@ namespace MonsterMart.Game
             _icon.Icon = _iconName;
             _text.Text = _message;
             _no.Label.Text = L.Get("ui.cancel");
+            Ui.Show(_no, !_single);
+            _yes.Place(_single ? Ui.Bottom : Ui.BottomRight, _single ? 0f : -40f, 36f, 370f, 122f);
             Paint();
         }
 
@@ -329,27 +340,35 @@ namespace MonsterMart.Game
         private static readonly string[] Keys = { "ui.stat.time", "ui.stat.served", "ui.stat.sold", "ui.stat.earned", "ui.stat.receipt", "ui.stat.combo", "ui.stat.turbo", "ui.stat.lost" };
         private static readonly string[] Icons = { "clock", "users", "box", "coin", "document", "flame", "bolt", "sad" };
 
-        private readonly GameText _level, _rank, _xpText, _next;
+        private readonly GameText _level, _rank, _honour, _xpText, _next, _roadText, _rebirthText;
+        private readonly UiShape _face;
+        private readonly UiIcon _look, _crown;
         private readonly UiBar _xp;
         private readonly GameText[] _names = new GameText[Keys.Length], _values = new GameText[Keys.Length];
         private float _refresh;
 
-        public ProfileModal(GameManager game, UiLayer layer) : base(game, layer, "ProfileWindow", 900f, 1016f, true)
+        public ProfileModal(GameManager game, UiLayer layer) : base(game, layer, "ProfileWindow", 900f, 1160f, true)
         {
-            UiShape face = Ui.Panel("Face", Window, UiTheme.Round(UiTheme.ButtonViolet(), 220f)).Place(Ui.TopLeft, 44f, -84f, 220f, 220f);
-            Ui.Icon("Logo", face.transform, "logo").Place(Ui.Centre, 0f, 10f, 200f, 200f);
-            UiShape badge = Ui.Panel("Level", face.transform, UiTheme.Badge(UiTheme.Violet)).Place(Ui.Bottom, Ui.Centre, 0f, 8f, 170f, 60f);
+            _face = Ui.Panel("Face", Window, UiTheme.Round(UiTheme.ButtonViolet(), 220f)).Place(Ui.TopLeft, 44f, -84f, 220f, 220f);
+            _look = Ui.Icon("Look", _face.transform, "logo").Place(Ui.Centre, 0f, 10f, 196f, 196f);
+            _crown = Ui.Icon("Crown", _face.transform, "crown").Place(Ui.TopLeft, Ui.Centre, 40f, -14f, 110f, 110f);
+            _crown.transform.localRotation = Quaternion.Euler(0f, 0f, 18f);
+            UiShape badge = Ui.Panel("Level", _face.transform, UiTheme.Badge(UiTheme.Violet)).Place(Ui.Bottom, Ui.Centre, 0f, 8f, 170f, 60f);
             _level = Ui.Title("Text", badge.transform, "", 34f, UiTheme.White).Stretch(6f, 0f, 6f, 0f);
             _level.Shrink = true;
-            _rank = Ui.Title("Rank", Window, "", 54f, UiTheme.White, TextAnchor.MiddleLeft).Row(296f, 92f, 44f, 72f);
+            _rank = Ui.Title("Rank", Window, "", 52f, UiTheme.White, TextAnchor.MiddleLeft).Row(296f, 78f, 44f, 64f);
             _rank.Shrink = true;
-            _xp = Ui.Bar("Xp", Window).Row(296f, 176f, 44f, 46f);
+            _honour = Ui.Label("Title", Window, "", 31f, UiTheme.Gold, TextAnchor.MiddleLeft).Row(298f, 140f, 44f, 40f);
+            _honour.Shrink = true;
+            _xp = Ui.Bar("Xp", Window).Row(296f, 186f, 44f, 46f);
             _xp.Paint(UiTheme.Hex(0xC9A7FF), UiTheme.Neon);
             _xpText = Ui.Title("Text", _xp.transform, "", 28f, UiTheme.White).Stretch();
-            _next = Ui.Label("Next", Window, "", 29f, UiTheme.Muted, TextAnchor.UpperLeft).Row(298f, 232f, 44f, 76f);
+            _next = Ui.Label("Next", Window, "", 28f, UiTheme.Muted, TextAnchor.UpperLeft).Row(298f, 240f, 44f, 70f);
             _next.Wrap = true;
             _next.Shrink = true;
-            float y = 350f;
+            _roadText = Entry("Road", UiTheme.ButtonViolet(), "star", 36f, () => { Close(); Game.Ui.Road.Open(); });
+            _rebirthText = Entry("Rebirth", UiTheme.ButtonBlue(), "core", 454f, () => { Close(); Game.Ui.Prestige.Open(); });
+            float y = 484f;
             for (int i = 0; i < Keys.Length; i++)
             {
                 UiShape row = Ui.Panel("Stat" + i, Window, i % 2 == 0 ? UiTheme.Slot(22f) : new ShapeStyle { radius = 22f }).Row(36f, y, 36f, RowHeight - 6f);
@@ -362,12 +381,29 @@ namespace MonsterMart.Game
             }
         }
 
+        private GameText Entry(string name, ShapeStyle style, string icon, float x, Action click)
+        {
+            UiButton button = Ui.Button(name, Window, style, click).Place(Ui.TopLeft, x, -338f, 410f, 120f);
+            Ui.Icon("Icon", button.Content, icon).Place(Ui.Left, 14f, 2f, 92f, 92f);
+            GameText text = Ui.Title("Text", button.Content, "", 31f, UiTheme.White, TextAnchor.MiddleLeft).Stretch(114f, 8f, 14f, 8f);
+            text.Wrap = true;
+            text.Shrink = true;
+            return text;
+        }
+
         public void Open() { Appear(); }
 
         public override void Relocalize()
         {
             SetTitle(L.Get("ui.profile.title"));
             for (int i = 0; i < Keys.Length; i++) _names[i].Text = L.Get(Keys[i]);
+            _look.Icon = "look_" + Game.Sim.Cosmetics.Selected(CosmeticKind.ByteLook).id;
+            _face.Style = Art.Frame(Game.Sim, 220f);
+            Ui.Show(_crown, Game.Sim.Purchases.Has("vip"));
+            CosmeticDefinition honour = Game.Sim.Cosmetics.Selected(CosmeticKind.Title);
+            bool standard = Game.Sim.Cosmetics.IsStandard(CosmeticKind.Title);
+            _honour.Text = standard ? L.Get("ui.profile.owner") : "«" + L.Get(honour.NameKey) + "»";
+            _honour.color = standard ? UiTheme.Muted : (Color)UiTheme.Parse(honour.color);
             Refresh();
         }
 
@@ -383,6 +419,10 @@ namespace MonsterMart.Game
             RankDefinition next = null;
             foreach (RankDefinition r in sim.Database.ranks) if (r.level > xp.Level && (next == null || r.level < next.level)) next = r;
             _next.Text = next == null ? L.Get("ui.profile.top_rank") : L.Get("ui.profile.next_rank", L.Get(next.NameKey), next.level);
+            int gifts = sim.LevelRoad.Ready;
+            _roadText.Text = L.Get("ui.road.title") + (gifts > 0 ? "\n<#FFE27A><gift> " + gifts + "</>" : "");
+            PrestigeManager rebirth = sim.Prestige;
+            _rebirthText.Text = L.Get("ui.prestige.title") + "\n" + (rebirth.IsOpen ? "<#FFE27A><core> +" + L.Num(rebirth.PotentialCores) + "</>" : "<lock> <shop> " + sim.Config.prestige.requiredShopLevel);
             StatsTracker s = sim.Stats;
             _values[0].Text = NumberFormatter.Time(s.PlaySeconds);
             _values[1].Text = L.Num(s.CustomersServed);
@@ -412,7 +452,7 @@ namespace MonsterMart.Game
         private readonly List<GameText> _texts = new List<GameText>();
         private readonly List<string> _keys = new List<string>();
         private readonly UiSlider _master, _sound, _music;
-        private readonly UiSwitch _vibration, _shadows, _particles, _reduced, _shake, _hints;
+        private readonly UiSwitch _vibration, _shadows, _particles, _reduced, _shake, _hints, _notices;
         private readonly UiSegments _quality, _fps, _size, _language;
         private readonly GameText _saved, _about;
         private readonly UiButton _save, _reset;
@@ -443,6 +483,7 @@ namespace MonsterMart.Game
             _language = Segments("globe", "ui.set.language", L.Manager.Languages.Count, i => game.SetLanguage(L.Manager.Languages[i].Code));
             _size = Segments("resize", "ui.set.size", 3, i => { s.UiScale = i == 0 ? 0.88f : i == 1 ? 1f : 1.1f; s.Apply(); });
             _hints = Switch("chat", "ui.set.hints", s.ByteHints, v => s.ByteHints = v);
+            if (Reminders.Supported) _notices = Switch("bell", "ui.set.notifications", s.Notifications, v => { s.Notifications = v; if (v) Reminders.Ask(); });
 
             Section("ui.set.data");
             RectTransform row = Row("document", null);
@@ -455,6 +496,8 @@ namespace MonsterMart.Game
                 Refresh();
             }).Place(Ui.Right, -14f, 0f, 300f, 78f);
             Bind(_save.Label, "ui.set.save");
+            Entry("cloud", "ui.set.cloud", UiTheme.ButtonViolet(), "ui.set.open", () => Game.Ui.Confirm.Tell("bag", L.Get("ui.set.cloud"), L.Get(Reminders.Supported ? "ui.cloud.phone" : "ui.cloud.browser")));
+            Entry("cart", "ui.set.restore", UiTheme.ButtonViolet(), "ui.set.find", Restore);
             row = Row("trash", "ui.set.reset_note");
             _reset = Ui.TextButton("Reset", row, UiTheme.ButtonRed(), "", 32f, AskReset).Place(Ui.Right, -14f, 0f, 300f, 78f);
             Bind(_reset.Label, "ui.set.reset");
@@ -466,12 +509,30 @@ namespace MonsterMart.Game
             _about.Wrap = true;
             _about.Shrink = true;
             _y += 244f;
-            row = Row("lock", "ui.set.privacy");
-            UiButton privacy = Ui.TextButton("Privacy", row, UiTheme.ButtonViolet(), "", 32f, () => Game.Ui.Privacy.Open()).Place(Ui.Right, -14f, 0f, 300f, 78f);
-            Bind(privacy.Label, "ui.set.open");
+            Entry("mail", "ui.set.support", UiTheme.ButtonViolet(), "ui.set.open", () => Game.Ui.Confirm.Tell("chat", L.Get("ui.set.support"), L.Get("ui.support.text", Application.version)));
+            Entry("lock", "ui.set.privacy", UiTheme.ButtonViolet(), "ui.set.open", () => Game.Ui.Privacy.Open());
             _scroll.SetHeight(_y);
         }
 
+        private void Entry(string icon, string key, ShapeStyle style, string action, Action click)
+        {
+            UiButton button = Ui.TextButton("Button", Row(icon, key), style, "", 32f, click).Place(Ui.Right, -14f, 0f, 300f, 78f);
+            Bind(button.Label, action);
+        }
+
+        /// <summary>Вернуть прежние покупки: после новой установки игры или смены телефона.</summary>
+        private void Restore()
+        {
+            PurchaseManager store = Game.Sim.Purchases;
+            if (!store.Backend.Ready) { Game.Ui.Toasts.Hint("cart", L.Get("ui.store.soon_text")); return; }
+            int before = store.OwnedCount;
+            store.Restore(result =>
+            {
+                int found = store.OwnedCount - before;
+                if (result != PurchaseResult.Success) Game.Ui.Toasts.Hint("wifi_off", L.Get(result == PurchaseResult.NoInternet ? "ui.purchase.no_internet" : "ui.purchase.failed"));
+                else Game.Ui.Toasts.Hint("cart", found > 0 ? L.Get("ui.purchase.restored", found) : L.Get("ui.purchase.nothing"));
+            });
+        }
         public void Open()
         {
             Sync();
@@ -544,6 +605,7 @@ namespace MonsterMart.Game
             _reduced.Set(s.ReducedEffects);
             _shake.Set(s.CameraShake);
             _hints.Set(s.ByteHints);
+            if (_notices != null) _notices.Set(s.Notifications && Reminders.Allowed);
             _quality.Select((int)s.Quality);
             _fps.Select(s.FpsLimit <= 30 ? 0 : 1);
             _size.Select(s.UiScale < 0.95f ? 0 : s.UiScale > 1.05f ? 2 : 1);

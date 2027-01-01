@@ -87,7 +87,11 @@ namespace MonsterMart.Preview
                 case "win": Window(c); break;
                 case "close": Game.Ui.CloseModals(); Game.Ui.CloseSheet(); break;
                 case "roll": Roll((float)N(c[1])); break;
-                case "server": Sim.Clock.SetServerTime((long)N(c[1])); Sim.Network.ReportSuccess(0.05f); break;
+                // net 1799000000 — интернет есть и сервер показывает это время, net off — интернета нет.
+                case "net": Program.Net(c[1] == "off" ? 0d : N(c[1])); Sim.Network.CheckSoon(); break;
+                case "netis": Expect(Sim.Network.State.ToString() == c[1], "связь " + Sim.Network.State + ", ожидалась " + c[1]); break;
+                // away 7200 — игру свернули и открыли через два часа.
+                case "away": { UnityEngine.PreviewEngine.Pause(true); Func<double> before = Sim.Clock.LocalSource; double more = N(c[1]); Sim.Clock.LocalSource = () => before() + more; UnityEngine.PreviewEngine.Pause(false); break; }
                 case "testshop": Sim.Purchases.Backend = new TestStore(); Sim.Ads.Backend = new TestAds(); break;
                 case "furnish": Game.Ui.Furniture.Begin(c.Length > 1 ? Sim.Decor.Placed.First(p => p.Def.id == c[1]) : null); break;
                 case "cores": Sim.Wallet.AddPrestigeCores((int)N(c[1])); break;

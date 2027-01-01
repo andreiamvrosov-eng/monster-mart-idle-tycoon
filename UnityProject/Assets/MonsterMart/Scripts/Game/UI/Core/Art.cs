@@ -288,6 +288,21 @@ namespace MonsterMart.Game
             }
         }
 
+        /// <summary>Круглая рамка профиля выбранного цвета. У VIP она золотая.</summary>
+        public static ShapeStyle Frame(GameSimulation sim, float size)
+        {
+            ShapeStyle s = UiTheme.Round(UiTheme.ButtonViolet(), size);
+            CosmeticDefinition frame = sim.Cosmetics.Selected(CosmeticKind.Frame);
+            if (frame == null) return s;
+            Color32 c = UiTheme.Parse(frame.color);
+            float k = size / 104f;
+            s.line = c;
+            s.border = (sim.Cosmetics.IsStandard(CosmeticKind.Frame) ? 5f : 9f) * k;
+            s.shadow = new Color32(c.r, c.g, c.b, 130);
+            s.shadowBlur = 16f * k;
+            return s;
+        }
+
         public static string Egg(EggDefinition e)
         {
             switch (e.id)

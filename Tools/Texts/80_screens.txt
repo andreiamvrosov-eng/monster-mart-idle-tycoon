@@ -153,6 +153,7 @@ ui.bonus.none | Пока нет. Проходи миры, собирай гос�
 ui.bonus.temporary | На время | Temporary | Dočasné | 限时
 ui.bonus.off | нет | off | vypnuto | 未启用
 ui.bonus.game | Во время игры | While you play | Během hry | 游戏中
+ui.bonus.combo | Серия | Combo | Série | 连击
 ui.bonus.combo_about | Серия быстрых нажатий на кассу: до x5 | A streak of quick taps on the register: up to x5 | Série rychlých klepnutí na pokladnu: až x5 | 快速连点收银台：最高x5
 ui.bonus.turbo_about | Сто быстрых нажатий подряд включают TURBO | A hundred quick taps in a row start TURBO | Sto rychlých klepnutí za sebou spustí TURBO | 连续快速点击一百次启动TURBO
 ui.bonus.rule | Все множители перемножаются, но каждый считается только один раз. | All multipliers stack, but each one counts only once. | Všechny násobitele se násobí, ale každý se počítá jen jednou. | 所有倍率相乘，但每种只计算一次。
@@ -168,6 +169,7 @@ ui.product.stored | На складе | In storage | Ve skladu | 库存
 ui.product.sold | Продано | Sold | Prodáno | 已售
 ui.product.revenue | Выручка | Revenue | Tržby | 收入
 ui.product.fans | Его любят | Loved by | Mají ho rádi | 喜爱它的客人
+ui.product.returned | Поставщик забрал {0} шт. | The supplier took back {0} pcs | Dodavatel si vzal zpět {0} ks | 供应商收回了{0}件
 ui.product.return | Вернуть {0} шт. за {1} | Return {0} pcs for {1} | Vrátit {0} ks za {1} | 退回{0}件，得{1}
 ui.goods.selling | На полках | On shelves | Na regálech | 货架上
 ui.goods.other | Можно продавать | Ready to sell | Lze prodávat | 可以出售
@@ -422,6 +424,12 @@ ui.net.server | Сервер отдыхает, игра продолжается
 byte.net_offline | Босс, мы сейчас без интернета. Но магазин продолжает работать! | Boss, we have no internet right now. But the shop keeps running! | Šéfe, jsme teď bez internetu. Ale obchod jede dál! | 老板，现在没有网络。但商店照常营业！
 # Настройки
 ui.set.notifications | Уведомления | Notifications | Oznámení | 通知
+ui.set.find | Найти | Find | Najít | 查找
+ui.cloud.phone | Телефон сам хранит копию прогресса в твоём аккаунте Google, если в настройках Android включено резервное копирование. После новой установки игры на этот же аккаунт прогресс вернётся. | Your phone keeps a copy of your progress in your Google account if backup is turned on in Android settings. After you reinstall the game with the same account, your progress comes back. | Telefon si sám ukládá kopii postupu do tvého účtu Google, pokud je v nastavení Androidu zapnuté zálohování. Po nové instalaci hry se stejným účtem se postup vrátí. | 如果在安卓设置中开启了备份，手机会自动在你的谷歌账号中保存进度副本。用同一账号重新安装游戏后，进度会恢复。
+ui.cloud.browser | Прогресс хранится в этом браузере. Он пропадёт, если очистить данные сайта. В приложении для Android копию хранит аккаунт Google. | Your progress is stored in this browser. It will be lost if you clear the site data. In the Android app, a copy is kept in your Google account. | Postup je uložený v tomto prohlížeči. Ztratí se, když smažeš data webu. V aplikaci pro Android se kopie ukládá do účtu Google. | 进度保存在此浏览器中。清除网站数据后会丢失。安卓应用会在谷歌账号中保存副本。
+ui.notice.title | Босс, для тебя подарок! | Boss, a gift for you! | Šéfe, mám pro tebe dárek! | 老板，有礼物给你！
+ui.notice.text | Ежедневный подарок готов. Загляни в магазин! | Your daily gift is ready. Drop by the shop! | Denní dárek je připravený. Zaskoč do obchodu! | 每日礼物准备好了，来店里看看吧！
+ui.profile.owner | Владелец магазина | Shop owner | Majitel obchodu | 店主
 ui.set.restore | Восстановить покупки | Restore purchases | Obnovit nákupy | 恢复购买
 ui.set.support | Поддержка | Support | Podpora | 支持
 ui.set.cloud | Облачные сохранения | Cloud saves | Cloudové ukládání | 云存档

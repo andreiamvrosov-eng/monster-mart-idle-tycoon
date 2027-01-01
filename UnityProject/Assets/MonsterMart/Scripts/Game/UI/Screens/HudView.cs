@@ -578,7 +578,7 @@ namespace MonsterMart.Game
         {
             BigNumber rate = _sim.Economy.ProfitPerSecond;
             _rate.Text = rate.IsPositive ? "+" + NumberFormatter.PerSecond(rate) + L.Get("ui.per_second") : "";
-            Ui.Show(_home, _game.Camera.IsAway && _game.Ui.Opened == SheetKind.None);
+            Ui.Show(_home, _game.Camera.IsAway && _game.Ui.Opened == SheetKind.None && _sim.Events.Giant == null);
             Ui.Show(_crown, _sim.Purchases.Has("vip"));
             Ui.Show(_double, _sim.Purchases.Has("double_money"));
             PaintFrame();
@@ -644,16 +644,7 @@ namespace MonsterMart.Game
             string id = frame != null ? frame.id : "";
             if (id == _frame) return;
             _frame = id;
-            ShapeStyle s = UiTheme.Round(UiTheme.ButtonViolet(), 104f);
-            if (frame != null)
-            {
-                Color32 c = UiTheme.Parse(frame.color);
-                s.line = c;
-                s.border = _sim.Cosmetics.IsStandard(CosmeticKind.Frame) ? 5f : 9f;
-                s.shadow = new Color32(c.r, c.g, c.b, 130);
-                s.shadowBlur = 16f;
-            }
-            _face.Style = s;
+            _face.Style = Art.Frame(_sim, 104f);
         }
 
         private void PaintNetwork()

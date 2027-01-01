@@ -157,35 +157,47 @@ const gfx = {
 
 // ---------- звук ----------
 const audio = (() => {
-  let ctx = null; const clips = new Map(), voices = new Map(), waiting = new Map(); let next = 1;
+  let ctx = null; const clips = new Map(), voices = new Map(), waiting = new Map(), songs = new Map(); let next = 1;
   try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { ctx = null; }
-  function start(id, clip, volume, pitch, loop) {
+  function start(id, path, clip, volume, pitch, loop) {
     const source = ctx.createBufferSource(), gain = ctx.createGain();
     source.buffer = clip.buffer; source.playbackRate.value = pitch; gain.gain.value = volume; source.loop = loop;
     if (clip.loop) { source.loopStart = clip.loop[0]; source.loopEnd = clip.loop[0] + clip.loop[1]; }
     source.connect(gain); gain.connect(ctx.destination); source.onended = () => voices.delete(id);
-    source.start(0, clip.loop ? clip.loop[0] : 0); voices.set(id, { source, gain });
+    source.start(0, clip.loop ? clip.loop[0] : 0); voices.set(id, { source, gain, path: loop ? path : null });
+  }
+  /** Мелодии раскодируются, только когда зазвучат: все десять миров сразу заняли бы больше ста мегабайт. */
+  async function prepare(path) {
+    const song = songs.get(path); if (!song || song.busy || clips.has(path)) return;
+    song.busy = true;
+    try {
+      const buffer = await ctx.decodeAudioData(song.bytes.slice(0));
+      if (![...waiting.values()].some(w => w.path === path)) return;
+      const clip = { buffer, loop: song.loop }; clips.set(path, clip);
+      for (const [id, w] of waiting) if (w.path === path) { waiting.delete(id); start(id, path, clip, w.volume, w.pitch, true); }
+    } catch { } finally { song.busy = false; }
   }
   return {
-    async add(path, bytes, loop) {
-      if (!ctx) return;
-      const buffer = await ctx.decodeAudioData(bytes); clips.set(path, { buffer, loop });
-      for (const [id, w] of waiting) if (w.path === path) { waiting.delete(id); start(id, clips.get(path), w.volume, w.pitch, true); }
-    },
+    async add(path, bytes) { if (ctx) clips.set(path, { buffer: await ctx.decodeAudioData(bytes) }); },
+    song(path, bytes, loop) { songs.set(path, { bytes, loop, busy: false }); },
     wake(on) { if (ctx && !(on && (document.hidden || paused))) (on ? ctx.resume() : ctx.suspend()).catch(() => { }); },
     play(path, volume, pitch, loop) {
       if (!ctx) return 0;
       const clip = clips.get(path), id = next++;
-      if (!clip) { if (loop) waiting.set(id, { path, volume, pitch }); return id; }
+      if (!clip) { if (songs.has(path)) { waiting.set(id, { path, volume, pitch }); prepare(path); } return id; }
       // Пока браузер не разрешил звук, короткие эффекты пропускаем, чтобы они не прозвучали все разом.
-      if (ctx.state === 'running' || loop) start(id, clip, volume, pitch, loop);
+      if (ctx.state === 'running' || loop) start(id, path, clip, volume, pitch, loop);
       return id;
     },
-    stop(id) { waiting.delete(id); const v = voices.get(id); if (v) { voices.delete(id); v.source.onended = null; v.source.stop(); } },
+    stop(id) {
+      waiting.delete(id); const v = voices.get(id); if (!v) return;
+      voices.delete(id); v.source.onended = null; v.source.stop();
+      if (v.path && songs.has(v.path) && ![...voices.values()].some(x => x.path === v.path)) clips.delete(v.path);
+    },
     volume(id, x) { const v = voices.get(id), w = waiting.get(id); if (v) v.gain.gain.value = x; else if (w) w.volume = x; },
     pitch(id, x) { const v = voices.get(id), w = waiting.get(id); if (v) v.source.playbackRate.value = x; else if (w) w.pitch = x; },
     playing: id => voices.has(id) || waiting.has(id),
-    length(path) { const c = clips.get(path); return c ? c.loop ? c.loop[1] : c.buffer.duration : 1; },
+    length(path) { const c = clips.get(path), s = songs.get(path); return s ? s.loop[1] : c ? c.buffer.duration : 1; },
     state: () => ({ state: ctx ? ctx.state : 'none', clips: clips.size, voices: voices.size })
   };
 })();
@@ -214,6 +226,21 @@ const sys = {
   log(type, text) { (type === 0 || type === 4 ? console.error : type === 2 ? console.warn : console.log)(text); },
   haptic(kind) { try { if (app) app.haptic(kind); else if (navigator.vibrate) navigator.vibrate(kind === 3 ? 8 : kind === 1 ? 14 : 28); } catch { } },
   quality(isLow) { low = isLow; layout(); },
+  online: () => navigator.onLine !== false,
+  // Напоминания о подарке умеет показывать только приложение.
+  noticeState: () => app ? app.noticeState() : 0,
+  noticeAsk() { if (app) app.noticeAsk(); },
+  notice(seconds, title, text) { if (app) app.notice(Math.round(seconds), title, text); },
+  /** Точное время для ежедневного подарка. Приложение спрашивает сервер само, сайт — свой же сервер, файл — открытый сервер времени. Данные игрока не передаются. */
+  async time(id) {
+    if (app) return app.time(id);
+    const own = location.protocol.startsWith('http');
+    try {
+      const reply = await fetch(own ? 'icon.png' : 'https://1.1.1.1/cdn-cgi/trace', { method: own ? 'HEAD' : 'GET', cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined });
+      const seconds = own ? Date.parse(reply.headers.get('date')) / 1000 : +(/^ts=([\d.]+)/m.exec(await reply.text()) || [])[1];
+      game.Time(id, reply.status, seconds || 0);
+    } catch { game.Time(id, 0, 0); }
+  },
   quit() {
     if (app) return app.quit();
     message(T.bye, T.byeText, T.play, () => { $('message').hidden = true; pause(false); });
@@ -321,7 +348,7 @@ async function start(state) {
     game.AddFile(path, isSound ? nothing : bytes);
     if (path.endsWith('.wav')) sounds.push(audio.add(path, bytes.slice().buffer).catch(() => { }));
   }
-  for (const [path, loop] of music) audio.add(path, files.get('game/' + path).slice().buffer, loop).catch(() => { });
+  for (const [path, loop] of music) audio.song(path, files.get('game/' + path).slice().buffer, loop);
   files.clear(); pack = null;
   await Promise.all(sounds); await nextPaint();
   gl.frontFace(gl.CW); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -360,6 +387,7 @@ async function start(state) {
   window.monsterMart = {
     // Для оболочки Android.
     pause, insets(...edges) { insets = edges; layout(); },
+    time(id, code, seconds) { if (running) game.Time(id, code, seconds); },
     back() { if (!running) return false; game.Back(true); setTimeout(() => game.Back(false), 50); return true; },
     // Диагностика для разработчика: monsterMart.stats() в консоли браузера. Изменить игру отсюда нельзя.
     stats() {

@@ -82,6 +82,40 @@ namespace MonsterMart.Game
             return "";
         }
 
+        /// <summary>
+        /// Какого цвета ладонь персонажа: средний цвет кисти, а если она не отдельная — нижней части руки.
+        /// Нужен огромной руке великана, чтобы она подходила к его коже, а не к одежде.
+        /// </summary>
+        public Color HandColor(Color fallback)
+        {
+            int bone = BoneIndex("handR");
+            bool whole = bone >= 0;
+            if (!whole) bone = BoneIndex("armR");
+            if (bone < 0) return fallback;
+            foreach (Part p in Parts)
+            {
+                if (p.kind != MeshKind.Lit) continue;
+                float low = float.MaxValue, high = float.MinValue;
+                for (int i = 0; i < p.vertices.Length; i++)
+                {
+                    if (p.bones[i] != bone) continue;
+                    low = Mathf.Min(low, p.vertices[i].y);
+                    high = Mathf.Max(high, p.vertices[i].y);
+                }
+                float limit = whole ? high : Mathf.Lerp(low, high, 0.3f);
+                Color sum = Color.clear;
+                int n = 0;
+                for (int i = 0; i < p.vertices.Length; i++)
+                {
+                    if (p.bones[i] != bone || p.vertices[i].y > limit) continue;
+                    sum += p.colors[i];
+                    n++;
+                }
+                if (n > 0) return new Color(sum.r / n, sum.g / n, sum.b / n, 1f);
+            }
+            return fallback;
+        }
+
         /// <summary>Та же модель в других цветах: форма и кости общие, меняются только цвета вершин.</summary>
         public ModelAsset Recolored(string name, Func<Color32, Color32> paint)
         {

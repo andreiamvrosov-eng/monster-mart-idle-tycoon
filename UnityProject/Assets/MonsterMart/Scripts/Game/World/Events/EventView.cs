@@ -201,7 +201,7 @@ namespace MonsterMart.Game
                     _storage.Bump();
                     AudioManager.PlayRare("box", 0.1f, 0.6f);
                 });
-                AudioManager.PlayRare("drone", 0.5f, 0.4f);
+                AudioManager.PlayRare("ufo", 1.9f, 0.6f);
             }
         }
 

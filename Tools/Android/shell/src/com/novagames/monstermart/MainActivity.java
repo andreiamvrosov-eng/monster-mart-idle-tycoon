@@ -1,5 +1,6 @@
 package com.novagames.monstermart;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ActivityManager;
@@ -7,12 +8,14 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.view.DisplayCutout;
 import android.view.Gravity;
 import android.view.View;
@@ -37,6 +40,8 @@ import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -44,10 +49,13 @@ import java.util.regex.Pattern;
 
 /**
  * Оболочка игры на Android: показывает её на весь экран, хранит сохранения, передаёт отклик на касания и кнопку «Назад».
- * Все файлы лежат внутри приложения. Доступа к интернету у него нет, и любые другие адреса закрыты.
+ * Все файлы лежат внутри приложения, и странице закрыты любые другие адреса. В интернет приложение выходит само
+ * и только за точным временем для ежедневного подарка.
  */
 public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net", PAGE = "https://" + HOST + "/index.html";
+    /** Пустой ответ сервера Google, по которому телефоны проверяют связь. Время берётся из заголовка ответа. */
+    private static final String CLOCK = "https://www.google.com/generate_204";
     /** С этой версии системный браузер понимает всё, что нужно игре. */
     private static final int OLDEST_ENGINE = 95;
     private static final int BACK = 0xFF171027;
@@ -295,6 +303,43 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> { if (web != null) web.performHapticFeedback(kind); });
         }
 
+        /** Узнаёт точное время у сервера. О самой игре и игроке ничего не передаётся. */
+        @JavascriptInterface
+        public void time(int id) {
+            new Thread(() -> {
+                int code = 0;
+                long millis = 0;
+                HttpURLConnection link = null;
+                try {
+                    link = (HttpURLConnection) new URL(CLOCK).openConnection();
+                    link.setRequestMethod("HEAD");
+                    link.setRequestProperty("User-Agent", "MonsterMart");
+                    link.setConnectTimeout(6000);
+                    link.setReadTimeout(6000);
+                    link.setUseCaches(false);
+                    link.setInstanceFollowRedirects(false);
+                    code = link.getResponseCode();
+                    millis = link.getDate();
+                } catch (IOException | SecurityException noInternet) {
+                    code = 0;
+                } finally {
+                    if (link != null) link.disconnect();
+                }
+                String answer = "time(" + id + "," + code + "," + millis / 1000 + ")";
+                runOnUiThread(() -> tell(answer));
+            }, "time").start();
+        }
+
+        @JavascriptInterface
+        public int noticeState() { return GiftReminder.allowed(MainActivity.this) ? 2 : 1; }
+
+        /** Спрашивает разрешение на уведомления. Вызывается, только когда игрок сам включил их в настройках игры. */
+        @JavascriptInterface
+        public void noticeAsk() { runOnUiThread(MainActivity.this::askForNotices); }
+
+        @JavascriptInterface
+        public void notice(int seconds, String title, String text) { GiftReminder.set(MainActivity.this, seconds, title, text); }
+
         @JavascriptInterface
         public void quit() {
             disk.flush();
@@ -302,8 +347,35 @@ public final class MainActivity extends Activity {
         }
     }
 
-    // Старый системный браузер --------------------------------------------------------------
+    // Напоминания о подарке -----------------------------------------------------------------
 
+    private long asked;
+
+    private void askForNotices() {
+        if (GiftReminder.allowed(this)) return;
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            asked = SystemClock.elapsedRealtime();
+            requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 1);
+        } else openNoticeSettings();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int request, String[] names, int[] results) {
+        super.onRequestPermissionsResult(request, names, results);
+        boolean refused = results.length > 0 && results[0] != PackageManager.PERMISSION_GRANTED;
+        // Телефон ответил сразу, не показав вопрос: раньше уже отказали. Тогда открываем его настройки.
+        if (refused && SystemClock.elapsedRealtime() - asked < 400) openNoticeSettings();
+    }
+
+    private void openNoticeSettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+        } catch (ActivityNotFoundException missing) {
+            asked = 0;
+        }
+    }
+
+    // Старый системный браузер --------------------------------------------------------------
     private int engineVersion() {
         // В этой сборке для разработчика страницу можно осмотреть с компьютера, в версии для игроков — нет.
         try {

@@ -115,7 +115,10 @@ namespace MonsterMart.Game
             if (_rig == null) return;
             _rig.Bump(3f);
             _cheer = Mathf.Max(_cheer, 0.8f);
-            AudioManager.PlayRare(WorkerAI.IsRobot(Role) ? "voice_robot" : "voice_octavia", 0.3f, 0.6f);
+            // У каждого сотрудника своя высота голоса.
+            int tone = 0;
+            foreach (char c in State.Def.id) tone = (tone * 31 + c) % 97;
+            AudioManager.PlayRare(WorkerAI.IsRobot(Role) ? "voice_robot" : "voice_octavia", 0.3f, 0.6f, 0.80f + tone / 97f * 0.42f);
         }
 
         public void Tick(float dt, GroundMarks marks)
@@ -262,7 +265,7 @@ namespace MonsterMart.Game
                 case WorkerTask.Tune:
                     _step = 0.4f;
                     FxSystem.Sparkle(front + Vector3.up * 0.8f, new Color32(255, 214, 110, 255), 4, 0.2f);
-                    if (worker.Task == WorkerTask.Repair) AudioManager.PlayRare("scan", 0.35f, 0.25f);
+                    if (worker.Task == WorkerTask.Repair) AudioManager.PlayRare("repair", 0.9f, 0.4f);
                     break;
                 case WorkerTask.Research:
                     _step = 0.6f;

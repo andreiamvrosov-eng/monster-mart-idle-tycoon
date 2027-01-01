@@ -141,7 +141,7 @@ namespace MonsterMart.Game
             _opened = true;
             _icon.Icon = _page.Icon;
             if (_page.Preview) return;
-            AudioManager.Play("reward");
+            AudioManager.Play(_page.Gift ? "gift" : "reward");
             Haptics.Heavy();
         }
 

@@ -59,6 +59,8 @@ namespace MonsterMart.Core
             return item.rights.Length > 0 || item.rewards.Count > 0;
         }
 
+        public int OwnedCount { get { return _owned.Count; } }
+
         /// <summary>Есть ли постоянное право: vip, double_money, double_xp.</summary>
         public bool Has(string right)
         {

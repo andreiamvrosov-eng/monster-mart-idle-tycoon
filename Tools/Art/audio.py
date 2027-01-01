@@ -1,10 +1,11 @@
 """Звуки и музыка Monster Mart: всё синтезируется здесь, без сторонних записей.
-Результат: Resources/Audio/*.wav (эффекты) и *.ogg (музыка и фон улицы). Запуск: python3 audio.py [имя ...]"""
+Результат: Resources/Audio/*.wav (эффекты) и *.ogg (музыка и фон улицы). Запуск: python3 audio.py [имя ...]
+Голоса гостей лежат в voices.py, музыка и фон остальных миров — в music.py; отсюда запускается всё сразу."""
 import os
 import sys
 import numpy as np
 import soundfile as sf
-from scipy.signal import butter, sosfilt, fftconvolve
+from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../UnityProject/Assets/MonsterMart/Resources/Audio'))
 SR = 44100
@@ -108,7 +109,8 @@ def soft(x, drive=1.2):
     return np.tanh(x * drive) / np.tanh(drive)
 
 
-def save(name, x, peak=.8, trim=True):
+def save(name, x, peak=.8, trim=True, half=False):
+    """half — писать с половинной частотой: голосам и длинным сигналам хватает, а места нужно вдвое меньше."""
     x = np.asarray(x, float)
     x = x - x.mean(0)
     if trim:
@@ -117,13 +119,15 @@ def save(name, x, peak=.8, trim=True):
         x = x[:k[-1] + 1]
         f = min(len(x), int(.006 * SR))
         x[-f:] = (x[-f:].T * np.linspace(1, 0, f)).T
+    if half:
+        x = resample_poly(x, 1, 2)
     x = x / np.abs(x).max() * peak
-    sf.write(os.path.join(OUT, name + '.wav'), x, SR, subtype='PCM_16')
+    sf.write(os.path.join(OUT, name + '.wav'), x, SR // 2 if half else SR, subtype='PCM_16')
 
 
-def save_ogg(name, x):
-    """Пишет по частям: кодировщик Vorbis падает на очень длинном блоке."""
-    with sf.SoundFile(os.path.join(OUT, name + '.ogg'), 'w', SR, 2, format='OGG', subtype='VORBIS') as f:
+def save_ogg(name, x, squeeze=None):
+    """Пишет по частям: кодировщик Vorbis падает на очень длинном блоке. squeeze — сжатие от 0 до 1."""
+    with sf.SoundFile(os.path.join(OUT, name + '.ogg'), 'w', SR, 2, format='OGG', subtype='VORBIS', compression_level=squeeze) as f:
         for i in range(0, len(x), 16384):
             f.write(x[i:i + 16384])
 
@@ -135,7 +139,7 @@ def bell(f, d=1.2, bright=1.):
 
 
 def marimba(f, d=.6):
-    return additive(f, d, [(1, 1, 6.5), (3.93, .32, 17), (9.2, .10, 34)]) * decay(d, .5, .002) + filt(noise(.02), 900, 4200)[:int(.02 * SR)].sum() * 0
+    return additive(f, d, [(1, 1, 6.5), (3.93, .32, 17), (9.2, .10, 34)]) * decay(d, .5, .002)
 
 
 def pluck(f, d=.5, b=1.):
@@ -334,6 +338,160 @@ def byte():
         save(n, room(mix(*ps), .25, .12), .42)
 
 
+# ---------------------------------------------------------------- задания, секреты, подарки, портал
+
+def horn(f, d, hi=1500, r=.18):
+    """Мягкая медь: пила через фильтр, неспешная атака."""
+    return filt(saw(f, d, 24), None, hi) * adsr(d, .05, .1, .85, r)
+
+
+def sweep(f0, f1, d, lo=.75, hi=1.35, steps=14):
+    """Шум, у которого плавно меняется высота: ветер, взмах, портал."""
+    t, n = t_(d), noise(d)
+    y = np.zeros(len(t))
+    for k in range(steps):
+        c = f0 * (f1 / f0) ** (k / (steps - 1))
+        y += filt(n, c * lo, min(c * hi, SR * .45)) * np.exp(-((t / d * (steps - 1) - k) / .9) ** 2)
+    return y
+
+
+def quest():
+    ns = (76, 79, 84, 88)
+    save('quest', room(mix(*[(pluck(note(n), .5, .85), k * .07, .8) for k, n in enumerate(ns)], *[(bell(note(n + 12), .7, 1.1), k * .07, .3) for k, n in enumerate(ns)]), .5, .18), .6)
+
+
+def secret():
+    ns = ((69, 0), (73, .13), (76, .26), (80, .39), (87, .56))
+    save('secret', room(mix(*[(bell(note(n + 12), 1.3, .9), s, .8) for n, s in ns], *[(tri(note(n), .2) * decay(.2, 12, .006), s, .16) for n, s in ns]), 1.2, .36, 7000), .55)
+
+
+def breakdown():
+    clank = additive(640, .3, [(1, 1, 14), (1.51, .7, 18), (2.74, .5, 26), (4.1, .3, 36)]) * decay(.3, 6, .0008)
+    t = t_(.5)
+    spring = sine(420 + 260 * np.exp(-t * 4) * np.sin(PI2 * 15 * t), .5) * decay(.5, 6.5, .004)
+    down = filt(saw(330 * 2 ** (-t / .5 * 1.5), .5, 10), None, 1900) * decay(.5, 5, .01)
+    save('break', room(mix((clank, 0, 1), (filt(noise(.06), 900, 7000) * decay(.06, 70, .0005), 0, .5), (spring, .09, .5), (down, .12, .45)), .35, .14), .6)
+
+
+def repair():
+    def hit(f, g):
+        return additive(f, .14, [(1, g, 20), (2.76, .5 * g, 30), (5.4, .2 * g, 46)]) * decay(.14, 8, .0008)
+    turn = mix(*[(filt(noise(.014), 2200, 9000) * decay(.014, 260, .0004), k * .022, .5) for k in range(7)])
+    save('repair', room(mix((hit(900, 1), 0, .7), (turn, .10, .8), (hit(1180, 1), .27, .8), (bell(note(91), .5, 1), .33, .35)), .3, .12), .5)
+
+
+def sweep_floor():
+    b = sweep(900, 2600, .17) * .8
+    save('sweep', mix((b, 0, 1), (sweep(1200, 3200, .16), .17, .9), (pluck(note(91), .25, .8), .27, .5)), .34)
+
+
+def travel():
+    d = 1.5
+    t = t_(d)
+    up = sweep(180, 5200, d, steps=22) * (t / d) ** .7
+    hum = sum(sine(f * 2 ** (t / d * .5), d) for f in (110, 164.8, 220.6)) * np.sin(np.pi * t / d) ** 1.3 * .4
+    gl = mix(*[(bell(note(n), 1.1, 1.2), .25 + k * .085, .25) for k, n in enumerate((76, 81, 83, 88, 93, 95, 100, 105))])
+    boom = sine(150 * np.exp(-t_(.9) * 5) + 40, .9) * decay(.9, 5)
+    save('travel', room(mix((up, 0, .55), (hum, 0, .5), (gl, 0, .9), (boom, 1.18, .9), (bell(note(88), 1.4, 1.2), 1.2, .4)), 1.1, .30), .66, half=True)
+
+
+def gift():
+    tear = filt(noise(.24), 1800, 8500) * np.abs(np.sin(PI2 * 38 * t_(.24))) * np.linspace(.3, 1, len(t_(.24))) * adsr(.24, .01, 0, 1, .03)
+    sp = mix(*[(bell(note(n), .8, 1.3), k * .042, .5) for k, n in enumerate((84, 88, 91, 96, 100, 103))])
+    chord = mix(*[(pluck(note(n), .9, .85), 0, .5) for n in (60, 67, 72, 76, 79)])
+    f = 260 + 900 * (t_(.1) / .1) ** 1.5
+    save('gift', room(mix((tear, 0, .4), (sine(f, .1) * decay(.1, 18, .002), .21, .8), (chord, .28, .9), (sp, .30, .8)), .8, .24), .72)
+
+
+def shutter():
+    c = lambda lo, hi, k: filt(noise(.03), lo, hi) * decay(.03, k, .0004)
+    save('shutter', room(mix((c(1500, 9000, 180), 0, .8), (sine(210, .05) * decay(.05, 60, .001), .004, .5), (c(2400, 11000, 210), .075, .9), (sweep(2500, 5200, .12), .09, .12)), .2, .1), .45)
+
+
+def giant_step():
+    low = sine(78 * np.exp(-t_(.55) * 5) + 30, .55) * decay(.55, 7, .004)
+    save('giant_step', room(mix((low, 0, 1), (filt(noise(.3), 60, 420) * decay(.3, 13, .004), 0, .9), (filt(noise(.35), 900, 3800) * decay(.35, 12, .03), .05, .07)), .7, .24, 1800), .85, half=True)
+
+
+def roof():
+    t = t_(.9)
+    f = 92 + 46 * t / .9 + 9 * filt(rng.standard_normal(len(t)), None, 24) * 20
+    creak = filt(saw(f, .9, 30), 380, 2600) * (np.sin(PI2 * (9 + 9 * t) * t) > -.3) * np.sin(np.pi * t / .9) ** .7
+    save('roof', room(mix((filt(creak, None, 2600), 0, .5), (filt(noise(.9), 90, 500) * np.sin(np.pi * t / .9), 0, .6), (sine(70 * np.exp(-t_(.5) * 5) + 34, .5) * decay(.5, 8), .78, 1), (filt(noise(.2), 200, 2400) * decay(.2, 22, .002), .78, .5)), .7, .2, 3000), .7, half=True)
+
+
+def ufo():
+    t = t_(1.7)
+    f = 430 + 120 * np.sin(PI2 * 1.2 * t) + 26 * np.sin(PI2 * 7.5 * t)
+    x = (sine(f, 1.7) + sine(f * 1.505, 1.7) * .5 + sine(f * .5, 1.7) * .6) * np.sin(np.pi * t / 1.7) ** .9
+    save('ufo', room(x, .9, .3), .36, half=True)
+
+
+# ---------------------------------------------------------------- события: у каждого свой сигнал
+
+MOAN = ((430, 1), (900, .5), (2300, .12))
+
+
+def moan(f, d):
+    t = t_(d)
+    return vowel(f + 20 * np.sin(np.pi * t / d) - 14 * t, d, MOAN) * adsr(d, .09, 0, 1, .22)
+
+
+def jingle(k=9, s=0., g=.12):
+    return mix(*[(additive(rng.uniform(4000, 7600), .18, [(1, 1, 20)]) * decay(.18, 7, .001), s + i * .026 + rng.uniform(0, .01), g) for i in range(k)])
+
+
+def events():
+    h = lambda name, x, size, wet, peak=.66, tone=5200: save('event_' + name, room(x, size, wet, tone), peak, half=True)
+    # Вторжение зомби: колокол и стон толпы.
+    h('zombie_invasion', mix((bell(note(45), 1.9, .9), 0, 1), (moan(96, .8), .12, .7), (moan(82, .9), .42, .7), (moan(121, .7), .74, .5)), .9, .26)
+    # Золотая минута: звонкая россыпь монет.
+    c = lambda n: additive(note(n), .4, [(1, 1, 8), (2.01, .5, 13), (3.9, .26, 20)]) * decay(.4, 2, .001)
+    h('golden_minute', mix(*[(c(n), k * .075, .7) for k, n in enumerate((84, 88, 91, 96, 91, 96, 100, 103))], *[(pluck(note(n), .9, .8), .6, .4) for n in (60, 67, 76, 84)], (jingle(14), .55, 1)), .7, .22)
+    # Гигантский покупатель: тяжёлые шаги и низкий рог.
+    st = mix((sine(80 * np.exp(-t_(.5) * 5) + 32, .5) * decay(.5, 7, .004), 0, 1), (filt(noise(.3), 60, 400) * decay(.3, 13, .004), 0, .8))
+    h('giant_customer', mix((st, 0, .9), (st, .55, 1), (horn(note(36), 1.0, 700), .62, .9), (horn(note(43), 1.0, 700), .62, .6), (horn(note(48), .9, 900), .72, .35)), 1.0, .3, .8, 2600)
+    # Гравитация: всё плавно поднимается вверх и покачивается.
+    t = t_(1.5)
+    f = 170 * 2 ** (1.7 * (t / 1.5) ** .8) + 12 * np.sin(PI2 * 5 * t)
+    h('gravity_glitch', mix((tri(f, 1.5) * np.sin(np.pi * t / 1.5) ** .7, 0, .45), (sine(f * 1.5, 1.5) * np.sin(np.pi * t / 1.5), 0, .25), *[(bell(note(n), .9, .8), .5 + k * .13, .3) for k, n in enumerate((79, 83, 86, 90, 93))]), .9, .3)
+    # Портал: закрученный ветер и мерцание.
+    h('portal', mix((sweep(300, 3600, .9, steps=18), 0, .5), (sweep(3600, 420, .9, steps=18), .55, .4), *[(bell(note(n), 1.2, 1.1), .18 + k * .1, .3) for k, n in enumerate((74, 81, 85, 88, 93, 97))], (sine(110, 1.4) * np.sin(np.pi * t_(1.4) / 1.4), 0, .3)), 1.1, .34)
+    # Ночная распродажа: ленивый джазовый перебор и касса.
+    h('night_sale', mix(*[(pluck(note(n), 1.1, .8), s, .6) for n, s in ((45, 0), (60, .03), (64, .06), (67, .09), (71, .12), (74, .15), (50, .52), (60, .55), (65, .58), (69, .61), (76, .64))], (bell(note(91), .9, 1), .98, .45), (jingle(7), 1.0, .9)), .7, .22)
+    # Бунт роботов: сирена.
+    sq = lambda f, d: filt(np.sign(sine(f, d)), 200, 2600) * adsr(d, .006, 0, 1, .03)
+    h('robot_riot', mix(*[(sq(f, .15), k * .17, .5) for k, f in enumerate((740, 554, 740, 554, 740, 554))], (filt(saw(92, 1.0, 20), None, 900) * adsr(1.0, .05, 0, 1, .2), 0, .5)), .4, .16, .55)
+    # Космическая доставка: тарелка и радиосигнал.
+    t = t_(1.2)
+    f = 520 + 170 * np.sin(PI2 * 1.5 * t) + 30 * np.sin(PI2 * 8 * t)
+    h('space_delivery', mix((sine(f, 1.2) * np.sin(np.pi * t / 1.2), 0, .6), *[(sine(x, .07) * adsr(.07, .004, 0, 1, .02), .95 + k * .1, .5) for k, x in enumerate((1318, 1318, 1760))]), .9, .3, .55)
+    # Золотой покупатель: маленькие фанфары.
+    br = lambda n, d: filt(saw(note(n), d, 14), None, 4200) * adsr(d, .012, .05, .8, .1)
+    h('golden_customer', mix(*[(br(n, d), s, .4) for n, s, d in ((67, 0, .13), (72, .13, .13), (76, .26, .13), (79, .39, .6), (72, .39, .6), (76, .39, .6))], (jingle(16), .42, 1), *[(bell(note(n), 1, 1.2), .42 + k * .05, .3) for k, n in enumerate((91, 96, 100))]), .8, .24)
+    # Кристальный дождь: хрустальные капли.
+    ns = (100, 95, 98, 91, 96, 88, 93, 84, 91, 86, 88, 79)
+    h('crystal_rain', mix(*[(bell(note(n), 1.1, 1.5), k * .095 + rng.uniform(0, .03), .5) for k, n in enumerate(ns)]), 1.3, .36, .6, 8500)
+    # День дракона: рёв и барабаны.
+    t = t_(1.1)
+    f = 128 - 46 * t / 1.1 + 10 * np.sin(PI2 * 9 * t)
+    roar = vowel(f, 1.1, ((620, 1), (1150, .7), (2400, .3)), 34) * (1 - .45 * (1 + np.sin(PI2 * phase(f / 3, len(t))))) + filt(noise(1.1), 400, 2600) * .35
+    drum = sine(105 * np.exp(-t_(.35) * 7) + 48, .35) * decay(.35, 9, .003)
+    h('dragon_day', mix((drum, 0, .9), (drum, .2, .7), (drum, .4, 1), (roar * adsr(1.1, .08, 0, 1, .4), .42, .9)), .9, .26, .78)
+    # Обратная реальность: колокольчики, проигранные задом наперёд.
+    x = room(mix(*[(bell(note(n), 1.0, 1.1), k * .12, .6) for k, n in enumerate((88, 84, 79, 76, 72))]), 1.0, .4)
+    h('reverse_reality', x[::-1], .3, .1, .6)
+    # Чёрная дыра: звук падает в глубину.
+    t = t_(1.7)
+    f = 620 * 2 ** (-t / 1.7 * 4.2)
+    h('black_hole', mix((saw(f, 1.7, 10) * np.sin(np.pi * t / 1.7) ** .6, 0, .35), (sweep(4200, 90, 1.7, steps=24), 0, .6), (sine(38, 1.2) * np.sin(np.pi * t_(1.2) / 1.2), .7, .8)), 1.1, .3, .78, 3000)
+    # Магазин великанов: огромные двери и рог.
+    h('giants_shop', mix((st, 0, 1), (horn(note(41), .5, 900), .25, .8), (horn(note(48), 1.0, 1000), .62, .8), (horn(note(53), 1.0, 1000), .62, .5), (st, .62, .9)), 1.1, .3, .8, 2800)
+    # Фестиваль монстров: весёлый туш.
+    cl = lambda: filt(noise(.05), 900, 5200) * decay(.05, 70, .001)
+    h('monster_festival', mix(*[(marimba(note(n), .6), s, .7) for n, s in ((72, 0), (76, .1), (79, .2), (84, .3), (79, .45), (84, .55), (88, .7), (91, .7), (84, .7), (72, .7))], *[(br(n, .5), .7, .25) for n in (72, 76, 79)], *[(cl(), .7 + k * .034 + rng.uniform(0, .02), .22) for k in range(22)]), .6, .2)
+
+
 # ---------------------------------------------------------------- музыка
 
 def loop_add(buf, x, s, g, pan=0.):
@@ -457,17 +615,21 @@ def ambience():
 
 ALL = dict(tap=tap, scan=scan, coin=coin, register=register, crystal=crystal, upgrade=upgrade, levelup=levelup, door=door, restock=restock, error=error, button=button,
            panel=lambda: (whoosh('panel_open', True), whoosh('panel_close', False)), pop=pop, combo=combo, turbo_start=turbo_start, turbo_end=turbo_end, lamp=lamp, box=box, build=build,
-           reward=reward, star=star, step=step, drone=drone, angry=angry, voices=voices, byte=byte, music=music, ambience=ambience)
-
-
+           reward=reward, star=star, step=step, drone=drone, angry=angry, voices=voices, byte=byte, music=music, ambience=ambience,
+           quest=quest, secret=secret, breakdown=breakdown, repair=repair, sweep=sweep_floor, travel=travel, gift=gift, shutter=shutter, giant_step=giant_step, roof=roof, ufo=ufo,
+           events=events)
 def run(n):
     ALL[n]()
 
 
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
+    import music as worlds
+    import voices as guests
+    ALL.update({'voices_' + n: f for n, f in guests.ALL.items()})
+    ALL.update({'world_' + n: f for n, f in worlds.ALL.items()})
     os.makedirs(OUT, exist_ok=True)
-    names = sys.argv[1:] or list(ALL)
+    names = [n for a in sys.argv[1:] for n in ALL if n == a or n.startswith(a + '_') and a in ('voices', 'world')] or list(ALL)
     with ProcessPoolExecutor(4) as pool:
         for r in [pool.submit(run, n) for n in names]:
             r.result()

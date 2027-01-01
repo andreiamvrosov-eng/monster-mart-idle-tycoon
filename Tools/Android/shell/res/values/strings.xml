@@ -3,4 +3,5 @@
     <string name="app_name" translatable="false">Monster Mart</string>
     <string name="old_engine">Android System WebView is out of date. Update it so the game can start.</string>
     <string name="update">Update</string>
+    <string name="gift_channel">Daily gift</string>
 </resources>
