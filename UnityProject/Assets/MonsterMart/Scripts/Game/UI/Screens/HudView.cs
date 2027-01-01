@@ -5,13 +5,16 @@ using UnityEngine.EventSystems;
 
 namespace MonsterMart.Game
 {
-    /// <summary>Главный экран: счётчики сверху, цель слева, вкладки снизу, кнопка сканирования, комбо и TURBO.</summary>
+    /// <summary>
+    /// Главный экран: счётчики сверху, задания и подарки слева, коллекции и TURBO справа, пять разделов снизу.
+    /// Кнопки появляются по мере развития магазина, чтобы не перегружать новичка.
+    /// </summary>
     public sealed class HudView
     {
         public const float NavHeight = 168f;
-        private static readonly SheetKind[] Tabs = { SheetKind.Goods, SheetKind.Upgrades, SheetKind.Staff, SheetKind.Build };
-        private static readonly string[] TabIcons = { "box", "arrow", "employee_octavia", "hammer" };
-        private static readonly string[] TabKeys = { "ui.tab.goods", "ui.tab.upgrades", "ui.tab.staff", "ui.tab.build" };
+        private static readonly SheetKind[] Tabs = { SheetKind.Store, SheetKind.Upgrades, SheetKind.Staff, SheetKind.Build, SheetKind.Worlds };
+        private static readonly string[] TabIcons = { "bag", "arrow", "employee_octavia", "hammer", "planet" };
+        private static readonly string[] TabKeys = { "ui.tab.store", "ui.tab.upgrades", "ui.tab.staff", "ui.tab.build", "ui.tab.worlds" };
 
         private sealed class Tab
         {
@@ -24,28 +27,109 @@ namespace MonsterMart.Game
             public float Lift;
         }
 
+        /// <summary>Круглая кнопка сбоку: картинка, кольцо, значок с числом. Выскакивает, когда становится нужной.</summary>
+        private sealed class Side
+        {
+            public readonly UiButton Button;
+            public readonly UiIcon Icon;
+            public readonly UiRing Ring;
+            public readonly GameText Text;
+            private readonly UiShape _dot;
+            private readonly GameText _dotText;
+            private readonly float _x, _y;
+            private float _pop;
+            private bool _shown;
+            public bool Wanted;
+
+            public Side(string name, RectTransform column, int index, bool left, string icon, ShapeStyle style, Action click)
+            {
+                _x = left ? 8f : -8f;
+                _y = -8f - index * 112f;
+                Button = Ui.Button(name, column, UiTheme.Round(style, 98f), click);
+                Button.Place(left ? Ui.TopLeft : Ui.TopRight, _x, _y, 98f, 98f);
+                Button.Content.Stretch();
+                Icon = Ui.Icon("Icon", Button.Content, icon).Place(Ui.Centre, 0f, 4f, 92f, 92f);
+                Icon.Shadow = 0.05f;
+                Ring = Ui.Ring("Ring", Button.transform).Stretch(-7f, -7f, -7f, -7f);
+                Ring.Thickness = 8f;
+                Ring.color = UiTheme.Gold;
+                Text = Ui.Title("Text", Button.transform, "", 25f, UiTheme.White).Place(Ui.Bottom, Ui.Centre, 0f, 4f, 110f, 34f);
+                Text.Shrink = true;
+                _dot = Ui.Panel("Dot", Button.transform, UiTheme.Badge(UiTheme.Green)).Place(left ? Ui.TopRight : Ui.TopLeft, Ui.Centre, left ? -10f : 10f, -10f, 42f, 42f);
+                _dotText = Ui.Title("Text", _dot.transform, "", 25f, UiTheme.White).Stretch(2f, 0f, 2f, 0f);
+                _dotText.Shrink = true;
+                Ui.Show(_dot, false);
+                Ui.Show(Ring, false);
+                Ui.Show(Button, false);
+            }
+
+            /// <summary>Место в столбце: пустых промежутков между кнопками не остаётся.</summary>
+            public void Slot(int index)
+            {
+                _index = index;
+            }
+
+            private int _index;
+            private float _at = -1f;
+
+            public void SetDot(int count, string text, Color32 color)
+            {
+                Ui.Show(_dot, count > 0);
+                if (count <= 0) return;
+                _dotText.Text = text ?? (count > 99 ? "99" : count.ToString());
+                _dot.Style = UiTheme.Badge(color);
+            }
+
+            public void Tick(float dt, float time)
+            {
+                if (Wanted != _shown)
+                {
+                    _shown = Wanted;
+                    if (Wanted) { Ui.Show(Button, true); _at = _index; }
+                }
+                float want = Wanted ? 1f : 0f;
+                if (_pop != want)
+                {
+                    _pop = Mathf.MoveTowards(_pop, want, dt * 3.2f);
+                    Button.transform.localScale = Vector3.one * Mathf.Max(0.001f, Tween.Evaluate(Ease.OutBack, _pop));
+                    if (_pop <= 0f) Ui.Show(Button, false);
+                }
+                if (!_shown) return;
+                if (_at != _index)
+                {
+                    _at = Mathf.MoveTowards(_at, _index, dt * 6f);
+                }
+                ((RectTransform)Button.transform).anchoredPosition = new Vector2(_x, -8f - _at * 112f);
+                if (_dot.gameObject.activeSelf) _dot.transform.localScale = Vector3.one * (1f + 0.08f * Mathf.Sin(time * 5f + _y));
+            }
+        }
+
         private readonly GameManager _game;
         private readonly GameSimulation _sim;
-        private readonly RectTransform _top, _bottom, _side;
-        private readonly GameText _level, _rank, _coins, _rate, _crystals, _goalTitle, _goalCost, _multiplier, _comboCount, _turboText, _queueText, _scanText;
-        private readonly UiBar _xp, _goalBar, _comboBar, _turboBar;
-        private readonly UiIcon _coinIcon, _crystalIcon, _goalIcon, _scanIcon;
-        private readonly UiShape _goalGlow, _comboPanel, _queueBadge, _turboPanel;
-        private readonly UiButton _goal, _home;
+        private readonly RectTransform _top, _bottom, _left, _side, _action;
+        private readonly GameText _level, _rank, _coins, _rate, _crystals, _goalTitle, _goalCost, _multiplier, _comboCount, _queueText, _scanText, _eventName, _eventTime;
+        private readonly UiBar _xp, _goalBar, _comboBar, _eventBar;
+        private readonly UiIcon _coinIcon, _crystalIcon, _goalIcon, _scanIcon, _crown, _double, _eventIcon, _goodsIcon;
+        private readonly UiShape _goalGlow, _comboPanel, _queueBadge, _avatarDot, _net, _face, _goodsDot;
+        private readonly UiButton _goal, _home, _event, _goods;
         private readonly CanvasGroup _comboGroup, _goalGroup;
         private readonly TurboGlow _turboGlow;
-        private readonly Tab[] _tabs = new Tab[4];
+        private readonly Tab[] _tabs = new Tab[5];
+        private readonly Side _quests, _medals, _gift, _events, _album, _turbo, _bonus, _photo;
+        private readonly Side[] _leftSides, _rightSides;
         private readonly ScanButton _scan;
-        private readonly UiRing _scanRing;
+        private readonly UiRing _scanRing, _goodsRing;
 
         private BigNumber _shownCoins = BigNumber.Zero;
         private double _rolling;
         private bool _rollReady;
-        private float _slow, _comboShow, _time, _hidden, _hideGoal, _hideAction;
+        private float _slow, _comboShow, _time, _hidden, _hideGoal, _hideAction, _eventShow;
         private long _shownCrystals = -1;
         private int _shownLevel = -1, _shownQueue = -1, _shownActions = -1, _shownTurbo = -1;
         private double _shownMultiplier = -1;
         private bool _goalReady;
+        private string _frame = "", _shownEvent = "";
+        private ConnectionState _netState = (ConnectionState)(-1);
 
         public HudView(GameManager game, UiLayer layer)
         {
@@ -58,17 +142,24 @@ namespace MonsterMart.Game
             UiButton avatar = Ui.Button("Profile", _top, UiTheme.Radius(UiTheme.Pill(), 58f), () => _game.Ui.Profile.Open());
             avatar.Place(Ui.TopLeft, 18f, -18f, 326f, 116f);
             avatar.Content.Stretch();
-            UiShape face = Ui.Panel("Face", avatar.Content, UiTheme.Round(UiTheme.ButtonViolet(), 104f));
-            face.Place(Ui.Left, 6f, 0f, 104f, 104f);
-            Ui.Icon("Logo", face.transform, "logo").Place(Ui.Centre, 0f, 6f, 92f, 92f);
+            _face = Ui.Panel("Face", avatar.Content, UiTheme.Round(UiTheme.ButtonViolet(), 104f));
+            _face.Place(Ui.Left, 6f, 0f, 104f, 104f);
+            Ui.Icon("Logo", _face.transform, "logo").Place(Ui.Centre, 0f, 6f, 92f, 92f);
+            _crown = Ui.Icon("Crown", avatar.Content, "crown").Place(Ui.TopLeft, Ui.Centre, 26f, -8f, 62f, 62f);
+            _crown.transform.localRotation = Quaternion.Euler(0f, 0f, 18f);
+            Ui.Show(_crown, false);
             UiShape levelBadge = Ui.Panel("Level", avatar.Content, UiTheme.Badge(UiTheme.Violet));
-            levelBadge.Place(Ui.BottomLeft, Ui.Centre, 92f, 18f, 58f, 42f);
-            _level = Ui.Title("Text", levelBadge.transform, "1", 28f, UiTheme.White).Stretch();
+            levelBadge.Place(Ui.BottomLeft, Ui.Centre, 92f, 18f, 62f, 42f);
+            _level = Ui.Title("Text", levelBadge.transform, "1", 28f, UiTheme.White).Stretch(4f, 0f, 4f, 0f);
+            _level.Shrink = true;
             _rank = Ui.Label("Rank", avatar.Content, "", 27f, UiTheme.White, TextAnchor.LowerLeft);
-            _rank.Place(Ui.Left, new Vector2(0f, 0f), 124f, 4f, 186f, 36f);
+            _rank.Place(Ui.Left, new Vector2(0f, 0f), 128f, 4f, 182f, 36f);
             _rank.Shrink = true;
-            _xp = Ui.Bar("Xp", avatar.Content).Place(Ui.Left, new Vector2(0f, 1f), 124f, -4f, 180f, 22f);
+            _xp = Ui.Bar("Xp", avatar.Content).Place(Ui.Left, new Vector2(0f, 1f), 128f, -4f, 176f, 22f);
             _xp.Paint(UiTheme.Hex(0xC9A7FF), UiTheme.Neon);
+            _avatarDot = Ui.Panel("Dot", avatar.Content, UiTheme.Badge(UiTheme.Green)).Place(Ui.TopRight, Ui.Centre, -14f, -14f, 40f, 40f);
+            Ui.Icon("Gift", _avatarDot.transform, "gift").Place(Ui.Centre, 0f, 1f, 44f, 44f);
+            Ui.Show(_avatarDot, false);
 
             UiShape coinPill = Ui.Panel("Coins", _top, UiTheme.Pill()).Place(Ui.TopLeft, 366f, -26f, 316f, 76f);
             _coinIcon = Ui.Icon("Icon", coinPill.transform, "coin").Place(Ui.Left, Ui.Centre, 38f, 2f, 88f, 88f);
@@ -77,6 +168,11 @@ namespace MonsterMart.Game
             _coins.Shrink = true;
             _rate = Ui.Title("Rate", coinPill.transform, "", 25f, UiTheme.Green, TextAnchor.MiddleLeft);
             _rate.Place(Ui.BottomLeft, new Vector2(0f, 1f), 88f, -3f, 230f, 32f);
+            // Золотой значок ×2 рядом с балансом у владельцев DOUBLE MONEY.
+            _double = Ui.Icon("Double", coinPill.transform, "coins").Place(Ui.TopRight, Ui.Centre, -8f, 2f, 54f, 54f);
+            GameText twice = Ui.Title("Text", _double.transform, "×2", 25f, UiTheme.White).Place(Ui.Centre, 2f, -14f, 60f, 30f);
+            twice.Gradient(UiTheme.White, UiTheme.Gold);
+            Ui.Show(_double, false);
 
             UiShape crystalPill = Ui.Panel("Crystals", _top, UiTheme.Pill()).Place(Ui.TopLeft, 706f, -26f, 226f, 76f);
             _crystalIcon = Ui.Icon("Icon", crystalPill.transform, "crystal").Place(Ui.Left, Ui.Centre, 36f, 2f, 84f, 84f);
@@ -84,7 +180,10 @@ namespace MonsterMart.Game
             _crystals.Gradient(UiTheme.White, UiTheme.Hex(0xD9B8FF));
             _crystals.Shrink = true;
 
-            Ui.IconButton("Settings", _top, UiTheme.Round(UiTheme.ButtonViolet(), 100f), "gear", 58f, () => _game.Ui.Settings.Open()).Place(Ui.TopRight, -18f, -18f, 100f, 100f);
+            UiButton gear = Ui.IconButton("Settings", _top, UiTheme.Round(UiTheme.ButtonViolet(), 100f), "gear", 58f, () => _game.Ui.Settings.Open());
+            gear.Place(Ui.TopRight, -18f, -18f, 100f, 100f);
+            // Связь: зелёная — интернет есть, серая — нет, жёлтая — проверяется или работает плохо.
+            _net = Ui.Panel("Network", gear.transform, UiTheme.Badge(UiTheme.Hex(0x7A6CA8))).Place(Ui.BottomRight, Ui.Centre, -14f, 18f, 26f, 26f);
 
             // Ближайшая цель ---------------------------------------------------------------
             _goal = Ui.Button("Goal", layer.Safe, UiTheme.Radius(UiTheme.Pill(), 34f), () => _game.Ui.Open(SheetKind.Build));
@@ -100,11 +199,38 @@ namespace MonsterMart.Game
             _goalBar.Paint(UiTheme.Hex(0xC9A7FF), UiTheme.Neon);
             _goalCost = Ui.Title("Cost", _goalBar.transform, "", 23f, UiTheme.White).Stretch();
 
-            // Кнопки справа ----------------------------------------------------------------
-            _side = Ui.Node("Side", layer.Safe).Place(Ui.TopRight, -18f, -168f, 92f, 320f);
-            Ui.IconButton("Photo", _side, UiTheme.Round(UiTheme.ButtonViolet(), 88f), "camera", 50f, () => _game.Ui.SetPhotoMode(true)).Place(Ui.TopRight, -6f, 0f, 88f, 88f);
-            _home = Ui.IconButton("Home", _side, UiTheme.Round(UiTheme.ButtonBlue(), 88f), "target", 50f, () => _game.Camera.GoHome());
-            _home.Place(Ui.TopRight, -6f, -106f, 88f, 88f);
+            // Идущее событие ---------------------------------------------------------------
+            _event = Ui.Button("Event", layer.Safe, UiTheme.Radius(UiTheme.Pill(), 34f), () =>
+            {
+                if (_sim.Events.Is(EventManager.Riot)) _game.Ui.Wires.Open(); else _game.Ui.Events.Open();
+            });
+            _event.Place(Ui.TopLeft, 400f, -168f, 540f, 104f);
+            _event.Content.Stretch();
+            _eventIcon = Ui.Icon("Icon", _event.Content, "").Place(Ui.Left, Ui.Centre, 54f, 2f, 104f, 104f);
+            _eventIcon.Shadow = 0.05f;
+            _eventName = Ui.Title("Name", _event.Content, "", 30f, UiTheme.White, TextAnchor.MiddleLeft).Place(Ui.Left, new Vector2(0f, 0f), 114f, 4f, 404f, 40f);
+            _eventName.Shrink = true;
+            _eventBar = Ui.Bar("Bar", _event.Content).Place(Ui.Left, new Vector2(0f, 1f), 114f, 0f, 400f, 34f);
+            _eventTime = Ui.Title("Time", _eventBar.transform, "", 23f, UiTheme.White).Stretch(8f, 0f, 8f, 0f);
+            _eventTime.Shrink = true;
+            Ui.Show(_event, false);
+
+            // Кнопки по бокам --------------------------------------------------------------
+            _left = Ui.Node("Left", layer.Safe).Place(Ui.TopLeft, 10f, -288f, 130f, 470f);
+            _quests = new Side("Quests", _left, 0, true, "quests", UiTheme.ButtonViolet(), () => _game.Ui.Quests.Open());
+            _medals = new Side("Achievements", _left, 1, true, "trophy", UiTheme.ButtonViolet(), () => _game.Ui.Achievements.Open());
+            _gift = new Side("Daily", _left, 2, true, "gift", UiTheme.ButtonViolet(), () => _game.Ui.Daily.Open());
+            _events = new Side("Events", _left, 3, true, "party", UiTheme.ButtonViolet(), () => _game.Ui.Events.Open());
+            _leftSides = new[] { _quests, _medals, _gift, _events };
+            _side = Ui.Node("Side", layer.Safe).Place(Ui.TopRight, -10f, -160f, 130f, 600f);
+            _album = new Side("Collection", _side, 0, false, "album", UiTheme.ButtonViolet(), () => _game.Ui.Collection.Open());
+            _turbo = new Side("Turbo", _side, 1, false, "bolt", UiTheme.ButtonViolet(), () => _game.Ui.Bonus.Open());
+            _bonus = new Side("Bonuses", _side, 2, false, "coins", UiTheme.ButtonViolet(), () => _game.Ui.Bonus.Open());
+            _photo = new Side("Photo", _side, 3, false, "", UiTheme.ButtonViolet(), () => _game.Ui.SetPhotoMode(true));
+            Ui.Icon("Camera", _photo.Button.Content, "camera").Place(Ui.Centre, 0f, 4f, 54f, 54f);
+            _rightSides = new[] { _album, _turbo, _bonus, _photo };
+            _home = Ui.IconButton("Home", _side, UiTheme.Round(UiTheme.ButtonBlue(), 98f), "target", 54f, () => _game.Camera.GoHome());
+            _home.Place(Ui.TopRight, -8f, -456f, 98f, 98f);
             Ui.Show(_home, false);
 
             // Низ: вкладки -----------------------------------------------------------------
@@ -118,21 +244,27 @@ namespace MonsterMart.Game
             bar.Stretch(-6f, 18f, -6f, -200f);
             for (int i = 0; i < Tabs.Length; i++) _tabs[i] = CreateTab(i);
 
-            // Комбо и TURBO ----------------------------------------------------------------
-            RectTransform action = Ui.Node("Action", layer.Safe);
-            action.anchorMin = Vector2.zero;
-            action.anchorMax = new Vector2(1f, 0f);
-            action.pivot = Ui.Bottom;
-            action.offsetMin = new Vector2(0f, NavHeight);
-            action.offsetMax = new Vector2(0f, NavHeight + 330f);
+            // Комбо и склад ----------------------------------------------------------------
+            _action = Ui.Node("Action", layer.Safe);
+            _action.anchorMin = Vector2.zero;
+            _action.anchorMax = new Vector2(1f, 0f);
+            _action.pivot = Ui.Bottom;
+            _action.offsetMin = new Vector2(0f, NavHeight);
+            _action.offsetMax = new Vector2(0f, NavHeight + 330f);
 
-            _turboPanel = Ui.Panel("Turbo", action, UiTheme.Pill()).Place(Ui.BottomLeft, 22f, 26f, 470f, 62f);
-            _turboBar = Ui.Bar("Bar", _turboPanel.transform).Stretch(56f, 10f, 12f, 10f);
-            _turboBar.Paint(UiTheme.Hex(0xFFE88A), UiTheme.GoldDark);
-            Ui.Icon("Bolt", _turboPanel.transform, "bolt").Place(Ui.Left, Ui.Centre, 34f, 2f, 86f, 86f);
-            _turboText = Ui.Title("Text", _turboBar.transform, "TURBO", 27f, UiTheme.White).Stretch();
+            _goods = Ui.Button("Goods", _action, UiTheme.Round(UiTheme.ButtonBlue(), 138f), () => _game.Ui.Open(SheetKind.Goods));
+            _goods.Place(Ui.BottomLeft, 24f, 24f, 138f, 138f);
+            _goodsRing = Ui.Ring("Ring", _goods.transform).Stretch(-9f, -9f, -9f, -9f);
+            _goodsRing.Thickness = 10f;
+            _goodsRing.color = UiTheme.Hex(0x8FE3FF);
+            _goodsIcon = Ui.Icon("Icon", _goods.Content, "storage").Place(Ui.Centre, 0f, 12f, 112f, 112f);
+            _goodsText = Ui.Title("Text", _goods.Content, "", 25f, UiTheme.White).Place(Ui.Bottom, 0f, 4f, 126f, 34f);
+            _goodsText.Shrink = true;
+            _goodsDot = Ui.Panel("Dot", _goods.transform, UiTheme.Badge(UiTheme.Red)).Place(Ui.TopRight, Ui.Centre, -14f, -14f, 50f, 50f);
+            Ui.Title("Text", _goodsDot.transform, "!", 32f, UiTheme.White).Stretch();
+            Ui.Show(_goodsDot, false);
 
-            _comboPanel = Ui.Panel("Combo", action, UiTheme.Radius(UiTheme.Pill(), 30f)).Place(Ui.BottomLeft, 22f, 104f, 300f, 92f);
+            _comboPanel = Ui.Panel("Combo", _action, UiTheme.Radius(UiTheme.Pill(), 30f)).Place(Ui.BottomLeft, 190f, 40f, 300f, 92f);
             _comboGroup = Ui.Group(_comboPanel);
             _comboGroup.alpha = 0f;
             _multiplier = Ui.Title("Multiplier", _comboPanel.transform, "x1", 58f, UiTheme.Gold, TextAnchor.MiddleLeft);
@@ -146,7 +278,7 @@ namespace MonsterMart.Game
             _comboBar.Paint(UiTheme.Hex(0xB6FFA3), UiTheme.GreenDark);
 
             // Большая кнопка сканирования --------------------------------------------------
-            _scan = ScanButton.Create(action, UiTheme.Round(UiTheme.ButtonGreen(), 236f), game);
+            _scan = ScanButton.Create(_action, UiTheme.Round(UiTheme.ButtonGreen(), 236f), game);
             _scan.Place(Ui.BottomRight, -24f, 22f, 236f, 236f);
             _scanRing = Ui.Ring("Ring", _scan.transform).Stretch(-16f, -16f, -16f, -16f);
             _scanRing.Thickness = 15f;
@@ -159,10 +291,10 @@ namespace MonsterMart.Game
             _queueText = Ui.Title("Text", _queueBadge.transform, "0", 34f, UiTheme.White).Stretch(38f, 0f, 6f, 0f);
 
             _sim.Combo.StepReached += OnComboStep;
-            _sim.Combo.TurboStarted += () => _turboBar.Stripes = true;
-            _sim.Combo.TurboEnded += () => _turboBar.Stripes = false;
             Relocalize();
         }
+
+        private readonly GameText _goodsText;
 
         private static ShapeStyle GoalGlow()
         {
@@ -180,20 +312,21 @@ namespace MonsterMart.Game
             SheetKind kind = Tabs[i];
             tab.Button = Ui.Button("Tab" + kind, _bottom, new ShapeStyle { radius = 30f }, () => _game.Ui.Toggle(kind));
             var rt = (RectTransform)tab.Button.transform;
-            rt.anchorMin = new Vector2(i / 4f, 0f);
-            rt.anchorMax = new Vector2((i + 1) / 4f, 1f);
+            rt.anchorMin = new Vector2(i / (float)Tabs.Length, 0f);
+            rt.anchorMax = new Vector2((i + 1) / (float)Tabs.Length, 1f);
             rt.pivot = Ui.Bottom;
-            rt.offsetMin = new Vector2(8f, 0f);
-            rt.offsetMax = new Vector2(-8f, -18f);
+            rt.offsetMin = new Vector2(5f, 0f);
+            rt.offsetMax = new Vector2(-5f, -18f);
             tab.Button.Content.Stretch();
             tab.Glow = Ui.Panel("Glow", tab.Button.Content, new ShapeStyle { top = UiTheme.Hex(0xA47BFF, 235), bottom = UiTheme.Hex(0x6A38DA, 235), line = UiTheme.Hex(0xD9C4FF, 255), radius = 32f, border = 4f, shadow = UiTheme.Hex(0xA855F7, 150), shadowBlur = 26f, gloss = new Color32(255, 255, 255, 60) });
             tab.Glow.Stretch(4f, 6f, 4f, 10f);
-            tab.Icon = Ui.Icon("Icon", tab.Button.Content, TabIcons[i]).Place(Ui.Centre, 0f, 20f, 100f, 100f);
+            tab.Icon = Ui.Icon("Icon", tab.Button.Content, TabIcons[i]).Place(Ui.Centre, 0f, 20f, 96f, 96f);
             tab.Icon.Shadow = 0.06f;
-            tab.Label = Ui.Title("Label", tab.Button.Content, "", 28f, UiTheme.White).Place(Ui.Bottom, 0f, 16f, 250f, 38f);
+            tab.Label = Ui.Title("Label", tab.Button.Content, "", 27f, UiTheme.White).Place(Ui.Bottom, 0f, 16f, 204f, 38f);
             tab.Label.Shrink = true;
-            tab.Dot = Ui.Panel("Dot", tab.Button.Content, UiTheme.Badge(UiTheme.Green)).Place(Ui.Centre, 62f, 56f, 46f, 46f);
-            tab.DotText = Ui.Title("Text", tab.Dot.transform, "", 28f, UiTheme.White).Stretch();
+            tab.Dot = Ui.Panel("Dot", tab.Button.Content, UiTheme.Badge(UiTheme.Green)).Place(Ui.Centre, 56f, 56f, 46f, 46f);
+            tab.DotText = Ui.Title("Text", tab.Dot.transform, "", 28f, UiTheme.White).Stretch(3f, 0f, 3f, 0f);
+            tab.DotText.Shrink = true;
             Ui.Show(tab.Dot, false);
             return tab;
         }
@@ -201,8 +334,9 @@ namespace MonsterMart.Game
         public Vector2 CoinTarget { get { return ScreenCentre(_coinIcon); } }
         public Vector2 CrystalTarget { get { return ScreenCentre(_crystalIcon); } }
         /// <summary>Свободное место над полосой комбо: сюда выводятся крупные надписи.</summary>
-        public Vector2 ComboPoint { get { UiLayer l = _game.Ui.HudLayer; return new Vector2(l.Size.x * 0.36f, l.Safe.anchorMin.y * l.Size.y + NavHeight + 300f); } }
+        public Vector2 ComboPoint { get { UiLayer l = _game.Ui.HudLayer; return new Vector2(l.Size.x * 0.40f, l.Safe.anchorMin.y * l.Size.y + NavHeight + 300f); } }
         public RectTransform ScanRect { get { return (RectTransform)_scan.transform; } }
+        public RectTransform GoodsRect { get { return (RectTransform)_goods.transform; } }
 
         public RectTransform TabRect(SheetKind kind) { return (RectTransform)_tabs[Array.IndexOf(Tabs, kind)].Button.transform; }
 
@@ -216,9 +350,11 @@ namespace MonsterMart.Game
         {
             for (int i = 0; i < Tabs.Length; i++) _tabs[i].Label.Text = L.Get(TabKeys[i]);
             _scanText.Text = L.Get("ui.scan");
+            _goodsText.Text = L.Get("ui.tab.goods");
             _shownLevel = -1;
             _shownActions = -1;
             _shownTurbo = -1;
+            _shownEvent = "";
             _slow = 0f;
         }
 
@@ -246,8 +382,6 @@ namespace MonsterMart.Game
             _hideAction = 1f - action;
             Ui.Group(_top).alpha = top;
             Ui.Group(_top).blocksRaycasts = top > 0.5f;
-            Ui.Group(_side).alpha = goal;
-            Ui.Group(_side).blocksRaycasts = goal > 0.5f;
             Ui.Group(_bottom).alpha = bottom;
             Ui.Group(_bottom).blocksRaycasts = bottom > 0.5f;
         }
@@ -256,7 +390,6 @@ namespace MonsterMart.Game
         {
             if (_scan.gameObject.activeSelf == visible) return;
             _scan.gameObject.SetActive(visible);
-            Ui.Show(_turboPanel, visible);
             if (visible) Tween.Scale(_scan.transform, 0.2f, 1f, 0.45f, Ease.OutBack);
         }
 
@@ -277,7 +410,52 @@ namespace MonsterMart.Game
             _goalGroup.alpha = Mathf.MoveTowards(_goalGroup.alpha, goal, dt * 5f);
             _goalGroup.blocksRaycasts = _goalGroup.alpha > 0.6f;
             if (_goalReady) _goalGlow.color = new Color(1f, 1f, 1f, 0.55f + 0.45f * Mathf.Sin(_time * 5f));
+            TickSides(dt, (1f - _hideGoal) * alpha);
+            TickEvent(dt, (1f - _hideGoal) * alpha);
         }
+
+        private void TickSides(float dt, float alpha)
+        {
+            CanvasGroup left = Ui.Group(_left), right = Ui.Group(_side);
+            left.alpha = right.alpha = Mathf.MoveTowards(right.alpha, alpha, dt * 5f);
+            left.blocksRaycasts = right.blocksRaycasts = right.alpha > 0.6f;
+            if (right.alpha <= 0f) return;
+            for (int i = 0; i < _leftSides.Length; i++) _leftSides[i].Tick(dt, _time);
+            for (int i = 0; i < _rightSides.Length; i++) _rightSides[i].Tick(dt, _time);
+        }
+
+        /// <summary>Полоса идущего события: что происходит и сколько осталось.</summary>
+        private void TickEvent(float dt, float alpha)
+        {
+            ShopEvent e = _sim.Events.Active.Count > 0 ? _sim.Events.Active[0] : null;
+            _eventShow = Mathf.MoveTowards(_eventShow, e != null && alpha > 0.5f ? 1f : 0f, dt * 4f);
+            Ui.Show(_event, _eventShow > 0f);
+            if (_eventShow <= 0f || e == null) return;
+            _event.transform.localScale = Vector3.one * Mathf.Max(0.001f, Tween.Evaluate(Ease.OutBack, _eventShow));
+            if (_shownEvent != e.Id)
+            {
+                _shownEvent = e.Id;
+                _eventIcon.Icon = Art.Event(e.Id);
+                _eventName.Text = L.Get(e.Def.NameKey);
+                Color32 c = UiTheme.Parse(e.Def.color);
+                ShapeStyle s = UiTheme.Radius(UiTheme.Pill(), 34f);
+                s.line = c;
+                s.shadow = new Color32(c.r, c.g, c.b, 90);
+                s.shadowBlur = 20f;
+                _event.Shape.Style = s;
+                _eventBar.Paint(Color32.Lerp(c, UiTheme.White, 0.45f), c);
+                _shownTime = -1;
+            }
+            _eventIcon.transform.localScale = Vector3.one * (1f + 0.05f * Mathf.Sin(_time * 4f));
+            _eventBar.Value = e.Left01;
+            int left = Mathf.CeilToInt(e.TimeLeft), key = left * 1000 + e.Score;
+            if (key == _shownTime) return;
+            _shownTime = key;
+            bool riot = e.Id == EventManager.Riot;
+            _eventTime.Text = NumberFormatter.Time(left) + (e.Goal > 0 ? "  ·  " + e.Score + "/" + e.Goal : riot ? "  ·  " + L.Get("ui.events.repair") : "");
+        }
+
+        private int _shownTime = -1;
 
         private void TickCounters(float dt)
         {
@@ -330,40 +508,50 @@ namespace MonsterMart.Game
                 _multiplier.Text = NumberFormatter.Multiplier(combo.Multiplier);
             }
             _turboGlow.Tick(dt, combo.TurboActive);
-            if (combo.TurboActive)
-            {
-                _turboBar.Value = combo.TurboLength > 0f ? combo.TurboLeft / combo.TurboLength : 0f;
-                int left = Mathf.CeilToInt(combo.TurboLeft);
-                if (left != _shownTurbo)
-                {
-                    _shownTurbo = left;
-                    _turboText.Text = L.Get("ui.turbo_on", left);
-                }
-                _turboPanel.transform.localScale = Vector3.one * (1f + 0.03f * Mathf.Sin(_time * 14f));
-            }
-            else
-            {
-                _turboBar.Value = combo.Charge01;
-                if (_shownTurbo != 0)
-                {
-                    _shownTurbo = 0;
-                    _turboText.Text = "TURBO";
-                }
-                if (_turboPanel.transform.localScale != Vector3.one) _turboPanel.transform.localScale = Vector3.one;
-            }
+            TickTurbo(combo);
             float alpha = _game.Ui.Opened == SheetKind.None ? 1f : 0f;
-            CanvasGroup action = Ui.Group(_scan.transform.parent);
+            CanvasGroup action = Ui.Group(_action);
             action.alpha = Mathf.MoveTowards(action.alpha, alpha * (1f - _hideAction), dt * 6f);
             action.blocksRaycasts = action.alpha > 0.5f;
 
             _scan.Tick(dt);
-            _scanRing.Value = _sim.Checkout.Current != null ? _sim.Checkout.Progress : 0f;
-            int queue = _sim.Checkout.Queue.Count;
+            CheckoutStation station = _sim.Checkouts.Focus;
+            _scanRing.Value = station != null && station.Current != null ? station.Progress : 0f;
+            int queue = _sim.Checkouts.Waiting;
             if (queue == _shownQueue) return;
             _shownQueue = queue;
             Ui.Show(_queueBadge, queue > 0);
             _queueText.Text = queue.ToString();
             _queueBadge.Style = UiTheme.Badge(queue >= 4 ? UiTheme.Red : UiTheme.Violet);
+        }
+
+        /// <summary>Кнопка TURBO: кольцо заполняется серией сканирований, а во время ускорения отсчитывает секунды.</summary>
+        private void TickTurbo(ComboSystem combo)
+        {
+            Ui.Show(_turbo.Ring, true);
+            if (combo.TurboActive)
+            {
+                _turbo.Ring.Value = combo.TurboLength > 0f ? combo.TurboLeft / combo.TurboLength : 0f;
+                int left = Mathf.CeilToInt(combo.TurboLeft);
+                if (left != _shownTurbo)
+                {
+                    _shownTurbo = left;
+                    _turbo.Text.Text = left.ToString();
+                    _turbo.Text.Size = 36f;
+                    _turbo.Icon.Grey = 0f;
+                }
+                _turbo.Icon.transform.localScale = Vector3.one * (1.08f + 0.10f * Mathf.Sin(_time * 14f));
+                return;
+            }
+            _turbo.Ring.Value = combo.Charge01;
+            if (_shownTurbo != 0)
+            {
+                _shownTurbo = 0;
+                _turbo.Text.Text = "TURBO";
+                _turbo.Text.Size = 25f;
+                _turbo.Icon.transform.localScale = Vector3.one;
+            }
+            _turbo.Icon.Grey = 0.55f * (1f - combo.Charge01);
         }
 
         private void TickTabs(float dt)
@@ -385,12 +573,16 @@ namespace MonsterMart.Game
             }
         }
 
-        /// <summary>Редкое обновление: доход, цель, подсказки на вкладках.</summary>
+        /// <summary>Редкое обновление: доход, цель, подсказки на вкладках и кнопках.</summary>
         private void SlowUpdate()
         {
             BigNumber rate = _sim.Economy.ProfitPerSecond;
             _rate.Text = rate.IsPositive ? "+" + NumberFormatter.PerSecond(rate) + L.Get("ui.per_second") : "";
             Ui.Show(_home, _game.Camera.IsAway && _game.Ui.Opened == SheetKind.None);
+            Ui.Show(_crown, _sim.Purchases.Has("vip"));
+            Ui.Show(_double, _sim.Purchases.Has("double_money"));
+            PaintFrame();
+            PaintNetwork();
 
             ShopLevelDefinition next = _sim.Building.NextShopLevel;
             if (next != null)
@@ -407,11 +599,69 @@ namespace MonsterMart.Game
                 }
                 if (!ready) _goalGlow.color = new Color(1f, 1f, 1f, 0f);
             }
+            bool calm = _sim.Tutorial.IsActive;
+            int level = _sim.Building.ShopLevel;
+            _goodsRing.Value = _sim.Inventory.Capacity > 0 ? _sim.Inventory.StoredTotal / (float)_sim.Inventory.Capacity : 0f;
+            Ui.Show(_goodsDot, !calm && StockProblems() > 0);
 
-            SetDot(0, StockProblems(), UiTheme.Red, "!");
+            SetDot(0, level >= 3 && _sim.HouseAds.CanShow ? 1 : 0, UiTheme.Green, "!");
             SetDot(1, AffordableUpgrades(), UiTheme.Green, null);
             SetDot(2, StaffOffers(), UiTheme.Green, null);
             SetDot(3, BuildOffers(), UiTheme.Green, null);
+            SetDot(4, WorldOffers(), UiTheme.Gold, "!");
+
+            // Кнопки по бокам открываются постепенно.
+            _quests.Wanted = !calm;
+            _gift.Wanted = !calm;
+            _medals.Wanted = !calm && level >= 2;
+            _events.Wanted = !calm && (level >= 3 || _sim.Events.Active.Count > 0);
+            _album.Wanted = !calm;
+            _turbo.Wanted = !calm;
+            _bonus.Wanted = !calm && level >= 3;
+            _photo.Wanted = !calm;
+            Arrange(_leftSides);
+            Arrange(_rightSides);
+            _quests.SetDot(_sim.Quests.Ready, null, UiTheme.Green);
+            _medals.SetDot(_sim.Achievements.Ready, null, UiTheme.Green);
+            _gift.SetDot(_sim.Daily.CanClaim ? 1 : 0, "!", UiTheme.Green);
+            _events.SetDot(_sim.Seasons.Ready, null, UiTheme.Green);
+            Ui.Show(_avatarDot, !calm && _sim.LevelRoad.Ready > 0);
+            SeasonDefinition season = _sim.Seasons.Current;
+            _events.Icon.Icon = season != null ? Art.Season(season.id) : "party";
+        }
+
+        private void Arrange(Side[] sides)
+        {
+            int n = 0;
+            for (int i = 0; i < sides.Length; i++) if (sides[i].Wanted) sides[i].Slot(n++);
+            if (sides == _rightSides) _home.Place(Ui.TopRight, -8f, -8f - n * 112f, 98f, 98f);
+        }
+
+        /// <summary>Рамка профиля: выбранное оформление; у VIP — золотая.</summary>
+        private void PaintFrame()
+        {
+            CosmeticDefinition frame = _sim.Cosmetics.Selected(CosmeticKind.Frame);
+            string id = frame != null ? frame.id : "";
+            if (id == _frame) return;
+            _frame = id;
+            ShapeStyle s = UiTheme.Round(UiTheme.ButtonViolet(), 104f);
+            if (frame != null)
+            {
+                Color32 c = UiTheme.Parse(frame.color);
+                s.line = c;
+                s.border = _sim.Cosmetics.IsStandard(CosmeticKind.Frame) ? 5f : 9f;
+                s.shadow = new Color32(c.r, c.g, c.b, 130);
+                s.shadowBlur = 16f;
+            }
+            _face.Style = s;
+        }
+
+        private void PaintNetwork()
+        {
+            ConnectionState state = _sim.Network.State;
+            if (state == _netState) return;
+            _netState = state;
+            _net.Style = UiTheme.Badge(state == ConnectionState.Online ? UiTheme.GreenDark : state == ConnectionState.Offline ? UiTheme.Hex(0x7A6CA8) : UiTheme.Gold);
         }
 
         private void SetDot(int tab, int count, Color32 color, string text)
@@ -474,7 +724,14 @@ namespace MonsterMart.Game
         {
             int n = _sim.Building.CheckShopUpgrade() == BuyResult.Ok ? 1 : 0;
             foreach (ShelfState s in _sim.Building.Shelves) if (!s.Built && _sim.Building.CheckShelfSlot(s) == BuyResult.Ok) n++;
+            foreach (CheckoutStation c in _sim.Checkouts.All) if (!c.Built && _sim.Checkouts.CheckBuy(c) == BuyResult.Ok) n++;
             return n;
+        }
+
+        /// <summary>Открылся новый мир или пришло время последнего задания нынешнего.</summary>
+        private int WorldOffers()
+        {
+            return (_sim.Worlds.NextUnvisited != null ? 1 : 0) + (_sim.Worlds.FinaleReady ? 1 : 0);
         }
     }
 

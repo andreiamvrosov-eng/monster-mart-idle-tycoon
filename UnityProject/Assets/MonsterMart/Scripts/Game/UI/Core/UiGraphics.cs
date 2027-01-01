@@ -90,7 +90,16 @@ namespace MonsterMart.Game
         /// <summary>0 — обычная, 1 — чёрно-белая (недоступно).</summary>
         public float Grey { get { return _grey; } set { if (_grey == value) return; _grey = value; SetVerticesDirty(); } }
         /// <summary>Цвет поверх иконки: силуэт закрытого предмета, вспышка.</summary>
-        public Color32 Overlay { get { return _overlay; } set { _overlay = value; SetVerticesDirty(); } }
+        public Color32 Overlay
+        {
+            get { return _overlay; }
+            set
+            {
+                if (_overlay.r == value.r && _overlay.g == value.g && _overlay.b == value.b && _overlay.a == value.a) return;
+                _overlay = value;
+                SetVerticesDirty();
+            }
+        }
         /// <summary>Мягкая тень снизу, в долях размера.</summary>
         public float Shadow { get { return _shadow; } set { _shadow = value; SetVerticesDirty(); } }
 

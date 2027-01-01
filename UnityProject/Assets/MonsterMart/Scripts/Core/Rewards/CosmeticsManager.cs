@@ -35,12 +35,31 @@ namespace MonsterMart.Core
         public bool Owns(string id) { return _owned.Contains(id); }
         public int OwnedCount { get { return _owned.Count; } }
 
+        /// <summary>Что сейчас надето; во время примерки — примеряемая вещь.</summary>
         public CosmeticDefinition Selected(CosmeticKind kind)
         {
             string id;
-            return _selected.TryGetValue(kind, out id) ? _game.Database.Cosmetic(id) : null;
+            return _tried.TryGetValue(kind, out id) || _selected.TryGetValue(kind, out id) ? _game.Database.Cosmetic(id) : null;
         }
 
+        // Примерка: вещь видна в магазине, но не становится своей и не попадает в сохранение.
+        private readonly Dictionary<CosmeticKind, string> _tried = new Dictionary<CosmeticKind, string>();
+        public bool Trying { get { return _tried.Count > 0; } }
+
+        public void TryOn(IList<CosmeticDefinition> items)
+        {
+            StopTrying();
+            for (int i = 0; i < items.Count; i++) _tried[items[i].kind] = items[i].id;
+            for (int i = 0; i < items.Count; i++) if (Changed != null && _tried[items[i].kind] == items[i].id) Changed(items[i].kind);
+        }
+
+        public void StopTrying()
+        {
+            if (_tried.Count == 0) return;
+            var kinds = new List<CosmeticKind>(_tried.Keys);
+            _tried.Clear();
+            for (int i = 0; i < kinds.Count; i++) if (Changed != null) Changed(kinds[i]);
+        }
         public bool IsSelected(CosmeticDefinition c) { return _selected.ContainsKey(c.kind) && _selected[c.kind] == c.id; }
         /// <summary>Выбран обычный вид: магазин выглядит по своему уровню.</summary>
         public bool IsStandard(CosmeticKind kind)

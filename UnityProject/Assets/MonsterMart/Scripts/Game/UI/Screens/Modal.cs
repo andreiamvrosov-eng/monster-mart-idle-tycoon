@@ -45,6 +45,12 @@ namespace MonsterMart.Game
 
         public bool Visible { get { return _root.gameObject.activeSelf; } }
 
+        /// <summary>Окно открыто и не закрывается прямо сейчас.</summary>
+        public bool Active { get { return Visible && _group.blocksRaycasts; } }
+
+        /// <summary>Чем больше число, тем выше окно лежит в стопке.</summary>
+        public int Order { get { return _root.GetSiblingIndex(); } }
+
         protected void SetTitle(string text)
         {
             TitleText.Text = text;

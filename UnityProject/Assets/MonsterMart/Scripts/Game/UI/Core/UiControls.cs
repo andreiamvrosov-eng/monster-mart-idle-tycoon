@@ -188,6 +188,17 @@ namespace MonsterMart.Game
             Content.anchoredPosition = new Vector2(Content.anchoredPosition.x, 0f);
         }
 
+        /// <summary>На сколько прокручено вниз.</summary>
+        public float Position { get { return Content.anchoredPosition.y; } }
+
+        public void JumpTo(float top)
+        {
+            _scroll.StopMovement();
+            Tween.Kill(Content, 5);
+            float max = Mathf.Max(0f, Content.rect.height - View.rect.height);
+            Content.anchoredPosition = new Vector2(Content.anchoredPosition.x, Mathf.Clamp(top, 0f, max));
+        }
+
         /// <summary>Прокрутить так, чтобы строка оказалась у верхнего края.</summary>
         public void ScrollTo(float top)
         {
