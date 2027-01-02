@@ -288,6 +288,9 @@ const sys = {
 // ---------- снимок магазина ----------
 /** Просьба игры поделиться снимком. Картинку берём сразу после отрисовки кадра: позже браузер её уже сотрёт. */
 let wish = null;
+/** На личной странице Claude обычная ссылка файл не сохраняет, там это делает сама страница. В остальных местах её нет. */
+let saver = null;
+if (window.claude && claude.use) claude.use('downloads').then(x => { saver = x; }, () => { });
 function takePhoto() {
   const { bar, text } = wish, w = canvas.width, h = canvas.height, k = Math.max(1, 1080 / w), shot = document.createElement('canvas'); wish = null;
   // Слабый телефон рисует игру мельче, но снимок всегда чёткий: для него один кадр рисуется в полном размере.
@@ -307,6 +310,7 @@ async function sendPhoto(picture, text) {
     if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return 0; }
   } catch (e) { if (e.name === 'AbortError') return 2; if (app) return 3; }
   const url = URL.createObjectURL(picture); $('photoImage').src = $('photoSave').href = url; $('photo').hidden = false;
+  $('photoSave').onclick = e => { if (saver) { e.preventDefault(); saver.save({ filename: 'monster-mart.jpg', data: picture }).catch(() => { }); } };
   $('photoClose').onclick = () => { $('photo').hidden = true; $('photoImage').removeAttribute('src'); URL.revokeObjectURL(url); };
   return 0;
 }

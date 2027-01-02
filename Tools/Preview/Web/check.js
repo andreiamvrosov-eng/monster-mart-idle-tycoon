@@ -114,10 +114,16 @@ async function site(chromium) {
     const context = await chromium.launchPersistentContext(profile, PHONE);
     // Подменённое системное окно «Поделиться»: запоминает, что ему передали.
     await context.addInitScript(() => { navigator.canShare = d => !!d.files; navigator.share = async d => { window.shared = { type: d.files[0].type, size: d.files[0].size, text: d.text }; }; });
+    // Личная страница Claude сохраняет файлы по-своему.
+    await context.addInitScript(() => { window.claude = { use: async () => ({ save: async f => { window.kept = f.filename + ' ' + f.data.type; } }) }; });
     const game = { context, ...await start(context, `http://127.0.0.1:${server.address().port}/`) };
     game.extra = async () => {
       await photo(game, 'site', 0); const got = await game.page.evaluate(() => window.shared);
       expect('site', got && got.type === 'image/jpeg' && got.size > 20000 && /MONSTER MART/.test(got.text), `снимок уходит в окно «Поделиться»: ${got ? Math.round(got.size / 1024) + ' КБ, «' + got.text + '»' : 'нет'}`);
+      await game.page.evaluate(() => { navigator.canShare = () => false; }); await game.page.touchscreen.tap(206, PHONE.viewport.height - 46); await sleep(2000);
+      await game.page.click('#photoSave', { timeout: 4000 }).catch(() => null); await sleep(300);
+      expect('site', await game.page.evaluate(() => window.kept) === 'monster-mart.jpg image/jpeg', 'на личной странице Claude снимок сохраняет сама страница');
+      await game.page.click('#photoClose', { timeout: 4000 }).catch(() => null);
     };
     return game;
   }, stored, 0);
