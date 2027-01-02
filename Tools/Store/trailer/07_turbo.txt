@@ -1,0 +1,64 @@
+# TURBO: серия до ×5, золотой экран, первый миллиард.
+run 2.4
+skip
+seed 7
+noevents
+hush on
+setting quality High
+setting hints off
+crystals 4480
+profile 45
+shop 14
+shelves
+checkouts
+assort
+stock 200
+fill
+hire all
+travel 2
+calm
+run 4
+guests vampire night_cat slime robot bat skeleton witch little_alien goblin snowman werewolf alien
+run 9
+guests zombie mushroom_man little_ghost electric_slime stone_monster night_cat
+purse 0.9945e9
+run 5
+cam 6.6 3.9 12
+rec 07_turbo
+turbo
+click Scan
+beat 0.5
+click Scan
+beat 1
+click Scan
+beat 1.5
+click Scan
+beat 2
+click Scan
+beat 2.5
+click Scan
+beat 3
+lucky
+click Scan
+beat 3.5
+click Scan
+beat 4
+click Scan
+beat 4.5
+click Scan
+beat 5
+click Scan
+beat 5.5
+click Scan
+beat 6
+click Scan
+beat 6.5
+click Scan
+beat 7
+click Scan
+beat 7.5
+click Scan
+beat 8
+click Scan
+beat 8.5
+cut

@@ -117,12 +117,17 @@ def cut(folder, name, height, flip=False):
 CAST = 'sign_3=sign_3:0:3:1:0,hero=i_hero+i_load:186:10:1:0,zombie=zombie:200:8:1:0,ghost=little_ghost:190:8:1:0,dragon=dragon:206:8:1:0,slime=slime:196:10:1:0,robot=robot:196:8:1:0,cat=night_cat:186:8:1:0'
 
 
+def cast(folder):
+    """Портреты без фона: герой значка, гости, вывеска. Нужны большой картинке и последнему кадру ролика."""
+    subprocess.run([sys.executable, os.path.join(ART, 'hero.py'), os.path.join(folder, 'res/Models'), 'i_hero', 'i_load'], check=True, stdout=subprocess.DEVNULL)
+    run(VIEWER, CAST, '--out', folder, '--cell', '700', '--res', RES + ';' + os.path.join(folder, 'res'))
+
+
 def feature(raw):
     """Большая картинка: герой значка, гости и вывеска из игры на фоне магазина. Слов, кроме названия, нет."""
     folder = os.path.join(raw, 'feature')
-    subprocess.run([sys.executable, os.path.join(ART, 'hero.py'), os.path.join(folder, 'res/Models'), 'i_hero', 'i_load'], check=True, stdout=subprocess.DEVNULL)
+    cast(folder)
     run(STAND, '--out', folder, '--script', os.path.join(HERE, 'wide.txt'), '--size', '4096x2000', '--shrink', '2', '--safe', '0,0')
-    run(VIEWER, CAST, '--out', folder, '--cell', '700', '--res', RES + ';' + os.path.join(folder, 'res'))
     im = Image.open(os.path.join(folder, 'wide.png')).convert('RGBA').filter(ImageFilter.GaussianBlur(6))
     w, h = im.size
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)

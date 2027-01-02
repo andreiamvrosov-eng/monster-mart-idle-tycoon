@@ -260,6 +260,11 @@ namespace MonsterMart.Game
             Emit(at, new Burst { sprite = FxSprite.Coin, count = 1, speed = 0.2f, spread = 0.2f, gravity = 8f, life = 1.5f, size = 0.24f, sizeEnd = 0.18f, color = White, colorEnd = White });
         }
 
+        /// <summary>Плата великана: огромные монеты сыплются из руки, подпрыгивают и раскатываются. Видна и на слабом телефоне.</summary>
+        public static void GiantCoins(Vector3 at, int count)
+        {
+            Emit(at, new Burst { sprite = FxSprite.Coin, count = count, speed = 0.9f, spread = 1.5f, gravity = 9f, life = 1.7f, size = 0.56f, sizeEnd = 0.44f, radius = 0.6f, color = White, colorEnd = White, important = true });
+        }
         /// <summary>Клубок цветного тумана у пола.</summary>
         public static void Mist(Vector3 at, Color32 color)
         {

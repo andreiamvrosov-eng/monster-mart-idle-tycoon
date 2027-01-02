@@ -1,0 +1,68 @@
+# Первые продажи: палец пробивает товар в такт, монеты летят в счётчик, растёт серия.
+run 2.4
+skip
+seed 7
+noevents
+hush on
+setting quality High
+setting hints off
+stock 60
+fill
+calm
+guests zombie skeleton slime goblin little_ghost robot zombie mushroom_man
+run 17
+cam 3.55 2.15 6.4
+run .1
+rec 03_a
+click Scan
+beat 0.5
+click Scan
+beat 1
+click Scan
+beat 1.5
+click Scan
+beat 2
+click Scan
+beat 2.5
+click Scan
+beat 3
+click Scan
+beat 3.5
+click Scan
+beat 4
+click Scan
+beat 4.5
+cut
+shop 5
+shelves
+checkouts
+assort
+stock 60
+fill
+calm
+purse 4200
+guests vampire night_cat slime robot bat skeleton witch little_alien goblin
+run 16
+cam 4.9 2.5 7.4
+spam Scan 24
+rec 03_b
+click Scan
+beat 0.5
+click Scan
+beat 1
+lucky
+click Scan
+beat 1.5
+click Scan
+beat 2
+click Scan
+beat 2.5
+click Scan
+beat 3
+click Scan
+beat 3.5
+click Scan
+beat 4
+click Scan
+beat 4.5
+cut

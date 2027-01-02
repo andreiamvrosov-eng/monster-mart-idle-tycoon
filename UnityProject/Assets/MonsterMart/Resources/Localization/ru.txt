@@ -1075,6 +1075,7 @@ ui.collection.secrets_about = В магазине спрятано двадца�
 ui.collection.secret = Секрет № {0}
 ui.collection.card = Карточка гостя
 ui.collection.not_met = Вы ещё не знакомы. Он обязательно заглянет!
+ui.collection.secret_guest = Секретный гость. Кто это — узнаешь при встрече.
 ui.collection.all_stars = Все звёзды собраны!
 ui.collection.first_star = Первая звезда — за первый визит
 ui.collection.next_star = За следующую звезду: {0}
@@ -1152,7 +1153,7 @@ ui.product.returned = Поставщик забрал {0} шт.
 ui.product.return = Вернуть {0} шт. за {1}
 ui.goods.selling = На полках
 ui.goods.other = Можно продавать
-ui.goods.soon = Скоро откроется
+ui.goods.soon = Откроется позже
 
 # События
 ui.events.title = События

@@ -1,0 +1,32 @@
+# Огромный магазин в другом измерении.
+run 2.4
+skip
+seed 7
+noevents
+hush on
+setting quality High
+setting hints off
+crystals 4480
+profile 75
+shop 100
+shelves
+checkouts
+assort
+stock 90
+fill
+hire all
+look floor_marble
+look wall_gold
+look shelves_space
+look checkout_legend
+look light_warm
+decor all
+travel 9
+calm
+run 6
+bare on
+cam 5 5 7
+rec 11_final
+fly 5.5 5.5 19 2.4
+beat 4.4
+cut

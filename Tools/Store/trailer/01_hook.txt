@@ -1,0 +1,26 @@
+# Великан снимает крышу и заглядывает внутрь: первые две секунды ролика.
+run 2.4
+skip
+seed 7
+noevents
+hush on
+setting quality High
+setting hints off
+profile 20
+shop 4
+shelves
+assort
+stock 60
+fill
+hire all
+calm
+run 4
+bare on
+giant ancient_dragon
+run 2.75
+push .86 .9 .9 .05
+run .1
+rec 01_hook
+push .70 1.5 1.5 1.9
+beat 4.4
+cut

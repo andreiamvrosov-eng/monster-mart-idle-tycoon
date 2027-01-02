@@ -91,7 +91,7 @@ ui.collection.guests | Гости | Guests | Hosté | 客人
 ui.collection.sets | Наборы | Sets | Sady | 套组
 ui.collection.secrets | Секреты | Secrets | Tajemství | 秘密
 ui.collection.count | Собрано {0} из {1} | {0} of {1} collected | Nasbíráno {0} z {1} | 已收集 {0}/{1}
-ui.collection.soon | Скоро зайдёт | Coming soon | Brzy dorazí | 即将到来
+ui.collection.soon | Скоро зайдёт | On the way | Brzy dorazí | 正在路上
 ui.collection.sets_about | Познакомься со всеми гостями одной редкости. Каждый набор навсегда поднимает прибыль на {0}. | Meet every guest of one rarity. Each set raises profit by {0} forever. | Poznej všechny hosty jedné vzácnosti. Každá sada navždy zvýší zisk o {0}. | 认识同一稀有度的所有客人。每完成一套，利润永久提高{0}。
 ui.collection.set_bonus | Прибыль +{0} навсегда | Profit +{0} forever | Zisk +{0} navždy | 利润永久+{0}
 ui.collection.set_done | Набор собран! | Set complete! | Sada kompletní! | 套组完成！
@@ -100,6 +100,7 @@ ui.collection.secrets_about | В магазине спрятано двадца�
 ui.collection.secret | Секрет № {0} | Secret no. {0} | Tajemství č. {0} | 秘密 No.{0}
 ui.collection.card | Карточка гостя | Guest card | Karta hosta | 客人卡片
 ui.collection.not_met | Вы ещё не знакомы. Он обязательно заглянет! | You haven't met yet. They'll drop by for sure! | Ještě se neznáte. Určitě se zastaví! | 你们还没见过面。他一定会来的！
+ui.collection.secret_guest | Секретный гость. Кто это — узнаешь при встрече. | A secret guest. You'll find out who it is when you meet. | Tajný host. Kdo to je, zjistíš, až se potkáte. | 神秘客人。见面时你就知道是谁了。
 ui.collection.all_stars | Все звёзды собраны! | All stars collected! | Všechny hvězdy získány! | 已集齐所有星星！
 ui.collection.first_star | Первая звезда — за первый визит | The first star is for the first visit | První hvězda je za první návštěvu | 首次光临即得第一颗星
 ui.collection.next_star | За следующую звезду: {0} | For the next star: {0} | Za další hvězdu: {0} | 下一颗星：{0}
@@ -173,7 +174,7 @@ ui.product.returned | Поставщик забрал {0} шт. | The supplier t
 ui.product.return | Вернуть {0} шт. за {1} | Return {0} pcs for {1} | Vrátit {0} ks za {1} | 退回{0}件，得{1}
 ui.goods.selling | На полках | On shelves | Na regálech | 货架上
 ui.goods.other | Можно продавать | Ready to sell | Lze prodávat | 可以出售
-ui.goods.soon | Скоро откроется | Coming soon | Brzy se otevře | 即将解锁
+ui.goods.soon | Откроется позже | Unlocks later | Otevře se později | 稍后解锁
 # События
 ui.events.title | События | Events | Události | 事件
 ui.events.now | Сейчас в магазине | Happening now | Právě teď | 正在进行

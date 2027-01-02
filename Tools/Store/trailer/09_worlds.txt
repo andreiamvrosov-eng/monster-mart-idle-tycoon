@@ -1,0 +1,67 @@
+# Новые миры: по одному удару на мир.
+run 2.4
+skip
+seed 7
+noevents
+hush on
+setting quality High
+setting hints off
+profile 75
+bare on
+shop 36
+shelves
+checkouts
+assort
+stock 90
+fill
+hire all
+travel 5
+calm
+run 4
+cam 10 8.8 13.5
+run .05
+rec 09_a
+push .94 0 0 .55
+beat 1.4
+cut
+shop 46
+shelves
+checkouts
+assort
+stock 90
+fill
+hire all
+travel 6
+calm
+run 4
+cam 9 8 15
+run .05
+rec 09_b
+push .94 0 0 .55
+beat 1.4
+cut
+shop 88
+shelves
+checkouts
+assort
+stock 90
+fill
+hire all
+travel 7
+calm
+run 4
+cam 10 9 14
+run .05
+rec 09_c
+push .94 0 0 .55
+beat 1.4
+cut
+travel 8
+calm
+run 4
+cam 10.5 9.5 13
+run .05
+rec 09_d
+push .94 0 0 .55
+beat 1.4
+cut

@@ -1075,6 +1075,7 @@ ui.collection.secrets_about = V obchodě je ukryto dvacet tajemství. Za každé
 ui.collection.secret = Tajemství č. {0}
 ui.collection.card = Karta hosta
 ui.collection.not_met = Ještě se neznáte. Určitě se zastaví!
+ui.collection.secret_guest = Tajný host. Kdo to je, zjistíš, až se potkáte.
 ui.collection.all_stars = Všechny hvězdy získány!
 ui.collection.first_star = První hvězda je za první návštěvu
 ui.collection.next_star = Za další hvězdu: {0}
@@ -1152,7 +1153,7 @@ ui.product.returned = Dodavatel si vzal zpět {0} ks
 ui.product.return = Vrátit {0} ks za {1}
 ui.goods.selling = Na regálech
 ui.goods.other = Lze prodávat
-ui.goods.soon = Brzy se otevře
+ui.goods.soon = Otevře se později
 
 # События
 ui.events.title = Události

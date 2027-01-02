@@ -1,0 +1,36 @@
+# Великан: шаги, крыша, рука сыплет монеты.
+run 2.4
+skip
+seed 7
+noevents
+hush on
+setting quality High
+setting hints off
+profile 45
+shop 16
+shelves
+checkouts
+assort
+stock 60
+fill
+hire all
+look floor_checker
+travel 3
+calm
+run 4
+purse 3.4e7
+bare on
+giant slime_king
+run 1.145
+rec 08_a
+beat 3.6
+push .74 1.3 1.3 .7
+beat 6.4
+cut
+run 10.95
+cam 5.6 3.2 6.0
+run .05
+rec 08_b
+push .92 0 0 1.0
+beat 2.4
+cut

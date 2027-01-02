@@ -1066,7 +1066,7 @@ ui.collection.guests = Guests
 ui.collection.sets = Sets
 ui.collection.secrets = Secrets
 ui.collection.count = {0} of {1} collected
-ui.collection.soon = Coming soon
+ui.collection.soon = On the way
 ui.collection.sets_about = Meet every guest of one rarity. Each set raises profit by {0} forever.
 ui.collection.set_bonus = Profit +{0} forever
 ui.collection.set_done = Set complete!
@@ -1075,6 +1075,7 @@ ui.collection.secrets_about = Twenty secrets are hidden in the shop, each with i
 ui.collection.secret = Secret no. {0}
 ui.collection.card = Guest card
 ui.collection.not_met = You haven't met yet. They'll drop by for sure!
+ui.collection.secret_guest = A secret guest. You'll find out who it is when you meet.
 ui.collection.all_stars = All stars collected!
 ui.collection.first_star = The first star is for the first visit
 ui.collection.next_star = For the next star: {0}
@@ -1152,7 +1153,7 @@ ui.product.returned = The supplier took back {0} pcs
 ui.product.return = Return {0} pcs for {1}
 ui.goods.selling = On shelves
 ui.goods.other = Ready to sell
-ui.goods.soon = Coming soon
+ui.goods.soon = Unlocks later
 
 # События
 ui.events.title = Events

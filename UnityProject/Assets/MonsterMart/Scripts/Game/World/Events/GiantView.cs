@@ -233,8 +233,7 @@ namespace MonsterMart.Game
             _coins -= dt;
             if (k < 0.3f || k > 0.8f || _coins > 0f) return;
             _coins = 0.07f;
-            FxSystem.CoinRain(_handAt + new Vector3(Random.Range(-0.7f, 0.7f), -0.4f, Random.Range(-0.7f, 0.7f)));
-            FxSystem.CoinRain(_handAt + new Vector3(Random.Range(-0.7f, 0.7f), -0.4f, Random.Range(-0.7f, 0.7f)));
+            FxSystem.GiantCoins(_handAt + Vector3.down * 0.5f, 3);
             AudioManager.PlayRare("coin", 0.05f, 0.5f);
         }
 

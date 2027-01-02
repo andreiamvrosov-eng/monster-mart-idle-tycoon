@@ -1,0 +1,143 @@
+# Гараж растёт в огромный магазин: восемь размеров, каждый по одному удару.
+run 2.4
+skip
+seed 7
+noevents
+hush on
+setting quality High
+setting hints off
+bare on
+shop 1
+shelves
+checkouts
+assort
+stock 60
+fill
+hire all
+calm
+home
+run 2
+rec 04_grow1
+push .95 0 0 .5
+beat 1.4
+cut
+shop 4
+shelves
+checkouts
+assort
+stock 60
+fill
+hire all
+calm
+home
+run 2
+rec 04_grow2
+push .95 0 0 .5
+beat 1.4
+cut
+shop 9
+shelves
+checkouts
+assort
+stock 60
+fill
+hire all
+look floor_checker
+calm
+home
+run 2
+rec 04_grow3
+push .95 0 0 .5
+beat 1.4
+cut
+shop 18
+shelves
+checkouts
+assort
+stock 60
+fill
+hire all
+look wall_brick
+decor all
+calm
+home
+run 2
+rec 04_grow4
+push .95 0 0 .5
+beat 1.4
+cut
+shop 32
+shelves
+checkouts
+assort
+stock 60
+fill
+hire all
+look wall_mint
+look shelves_special
+decor all
+calm
+home
+run 2
+rec 04_grow5
+push .95 0 0 .5
+beat 1.4
+cut
+shop 50
+shelves
+checkouts
+assort
+stock 60
+fill
+hire all
+look floor_neon
+look wall_night
+look shelves_neon
+decor all
+calm
+home
+run 2
+rec 04_grow6
+push .95 0 0 .5
+beat 1.4
+cut
+shop 75
+shelves
+checkouts
+assort
+stock 60
+fill
+hire all
+look floor_stars
+look shelves_space
+decor all
+calm
+home
+run 2
+rec 04_grow7
+push .95 0 0 .5
+beat 1.4
+cut
+shop 100
+shelves
+checkouts
+assort
+stock 60
+fill
+hire all
+look floor_gold
+look wall_gold
+look shelves_golden
+look checkout_golden
+decor all
+calm
+home
+run 2
+# Здесь находится секрет «Ледяной король»: его окно закрываем.
+calm
+home
+run .5
+rec 04_grow8
+push .95 0 0 .5
+beat 1.4
+cut

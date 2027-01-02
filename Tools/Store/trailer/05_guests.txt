@@ -1,0 +1,72 @@
+# Чудные покупатели: четыре портрета и общий снимок.
+run 2.4
+skip
+seed 7
+freeze on
+noevents
+hush on
+setting quality High
+setting hints off
+shop 12
+shelves
+checkouts
+assort
+stock 60
+fill
+look floor_checker
+look wall_candy
+calm
+bare on
+actor zombie 1.9 8.0
+actor vampire 4.5 8.0
+actor night_cat 9.0 6.5
+actor little_ghost 9.0 3.6
+run .6
+cam 2.1 8.2 2.3
+run .05
+rec 05_a
+push .9 0 0 .6
+beat 1.4
+cut
+cam 4.7 8.2 2.3
+run .05
+rec 05_b
+push .9 0 0 .6
+beat 1.4
+cut
+cam 9.2 6.7 2.3
+run .05
+rec 05_c
+push .9 0 0 .6
+beat 1.4
+cut
+cam 9.2 3.8 2.3
+run .05
+rec 05_d
+push .9 0 0 .6
+beat 1.4
+cut
+actor clear
+actor vampire 5.01 6.57
+actor witch 5.79 5.79
+actor werewolf 6.57 5.01
+actor goblin 4.69 5.47
+actor little_ghost 5.47 4.69
+actor night_cat 3.60 5.15
+actor zombie 4.37 4.37
+actor mushroom_man 5.15 3.60
+actor skeleton 3.28 4.06
+actor robot 4.06 3.28
+actor slime 2.22 3.70
+actor little_alien 3.70 2.22
+run .5
+cam 5.0 5.0 3.75
+run .05
+rec 05_e
+pose Tada
+party 4 4 70
+push .88 0 0 2.0
+beat 2
+party 3 5 50
+beat 4.4
+cut

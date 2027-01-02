@@ -127,6 +127,15 @@ namespace MonsterMart.Preview
                 case "say": Game.World.Byte.Say(string.Join(' ', c.Skip(1)), ByteMood.Joy, 3f, 2); break;
                 case "mood": Game.World.Byte.Feel((ByteMood)Enum.Parse(typeof(ByteMood), c[1]), 3f); break;
                 case "cam": Game.Camera.Jump(new UnityEngine.Vector2((float)N(c[1]), (float)N(c[2])), (float)N(c[3])); break;
+                case "push": { var f = (UnityEngine.Vector2)typeof(CameraController).GetField("_focus", Hidden).GetValue(Game.Camera); float size = (float)typeof(CameraController).GetField("_size", Hidden).GetValue(Game.Camera); Game.Camera.Fly(f + new UnityEngine.Vector2((float)N(c[2]), (float)N(c[3])), size * (float)N(c[1]), (float)N(c[4])); break; }
+                case "where": { var f = (UnityEngine.Vector2)typeof(CameraController).GetField("_focus", Hidden).GetValue(Game.Camera); float size = (float)typeof(CameraController).GetField("_size", Hidden).GetValue(Game.Camera); Console.WriteLine($"  камера {f.x:0.00} {f.y:0.00}, ширина {size * 2f * UnityEngine.Screen.width / UnityEngine.Screen.height:0.00}; монет {Sim.Wallet.Coins.ToDouble():0.#####e+0}; зал {Game.World.Plan.Width:0.0}×{Game.World.Plan.Depth:0.0}" + (Sim.Events.Giant == null ? "" : $"; великан {Sim.Events.Giant.Phase} {Sim.Events.Giant.Phase01:0.00}")); break; }
+                // seed 7 — одни и те же случайности при каждом запуске: дубли ролика повторяются один в один.
+                case "seed": Sim.Random.State = (ulong)N(c[1]); UnityEngine.Random.InitState((int)N(c[1])); break;
+                case "tada": CharacterRig.Posing = Sim.Paused = c[1] == "on"; break;
+                case "freeze": Sim.Paused = c[1] == "on"; break;
+                case "actor": Actor(c); break;
+                case "party": FxSystem.Confetti(new UnityEngine.Vector3((float)N(c[1]), c.Length > 4 ? (float)N(c[4]) : 2.6f, (float)N(c[2])), (int)N(c[3])); break;
+                case "fly": Game.Camera.FlyWidth(new UnityEngine.Vector2((float)N(c[1]), (float)N(c[2])), (float)N(c[3]), (float)N(c[4])); break;
                 case "coinsover": Expect(Sim.Wallet.Coins >= N(c[1]), "монет " + Sim.Wallet.Coins + ", ожидалось не меньше " + c[1]); break;
                 case "served": Expect(Sim.Stats.CustomersServed >= N(c[1]), "обслужено " + Sim.Stats.CustomersServed + ", ожидалось не меньше " + c[1]); break;
                 case "counted": Expect(Sim.Stats.Value(c[1]) >= N(c[2]), c[1] + ": " + Sim.Stats.Value(c[1]) + ", ожидалось не меньше " + c[2]); break;
@@ -185,6 +194,18 @@ namespace MonsterMart.Preview
             float width = columns * step * 1.12f;
             Game.Camera.Jump(new UnityEngine.Vector2(0f, 0f), width);
             for (int i = 0; i < 10; i++) TickGallery(0.05f);
+        }
+
+        /// <summary>actor имя x z [поворот] [поза]: поставить персонажа прямо в магазин. actor clear убирает всех.</summary>
+        private static void Actor(string[] c)
+        {
+            if (c[1] == "clear") { foreach (CharacterRig r in s_Models) UnityEngine.Object.Destroy(r.Transform.gameObject); s_Models.Clear(); return; }
+            var rig = new CharacterRig(c[1], Game.World.Pool == null ? null : ((UnityEngine.Transform)typeof(ShopView).GetField("_root", Hidden).GetValue(Game.World)));
+            rig.Transform.localPosition = new UnityEngine.Vector3((float)N(c[2]), 0f, (float)N(c[3]));
+            float yaw = (c.Length > 4 ? (float)N(c[4]) : 225f) * UnityEngine.Mathf.Deg2Rad;
+            rig.FaceDirection(UnityEngine.Mathf.Sin(yaw), UnityEngine.Mathf.Cos(yaw), true);
+            if (c.Length > 5) rig.Pose = (Pose)Enum.Parse(typeof(Pose), c[5]);
+            s_Models.Add(rig);
         }
 
         internal static void TickGallery(float dt) {

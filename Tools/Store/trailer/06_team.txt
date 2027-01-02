@@ -1,0 +1,40 @@
+# Вся команда позирует.
+run 2.4
+skip
+seed 7
+freeze on
+noevents
+hush on
+setting quality High
+setting hints off
+shop 24
+shelves
+checkouts
+assort
+stock 60
+fill
+look floor_neon
+look wall_night
+calm
+bare on
+actor bobo 5.01 6.57
+actor octavia 5.79 5.79
+actor bubble 6.57 5.01
+actor owlbert 4.69 5.47
+actor ada 5.47 4.69
+actor madam_veil 3.60 5.15
+actor bip 4.37 4.37
+actor gaechka 5.15 3.60
+actor vjik 3.28 4.06
+actor dr_flask 4.06 3.28
+actor zhuzha 2.22 3.70
+actor phasik 3.70 2.22
+run .6
+cam 5.0 5.0 3.75
+run .05
+rec 06_b
+pose Tada
+party 4 4 70
+push .9 0 0 1.1
+beat 2.4
+cut

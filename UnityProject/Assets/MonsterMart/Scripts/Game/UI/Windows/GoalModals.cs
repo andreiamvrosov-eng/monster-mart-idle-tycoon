@@ -262,11 +262,12 @@ namespace MonsterMart.Game
             return () =>
             {
                 long visits = Sim.Stats.Visits(c.id);
-                bool met = visits > 0, open = c.requiredShopLevel <= Sim.Building.ShopLevel;
+                // Кто такой секретный гость, до встречи не говорим: виден только силуэт.
+                bool met = visits > 0, secret = c.rarity == Rarity.Secret, open = c.requiredShopLevel <= Sim.Building.ShopLevel;
                 tile.Paint(Art.Of(c.rarity), false, !met);
                 tile.Darken(!met);
-                tile.Name.Text = met || open ? L.Get(c.NameKey) : "???";
-                tile.SetFoot(ButtonLook.None, met ? "<star> " + Sim.Collections.Stars(c) + " / 5" : open ? L.Get("ui.collection.soon") : "<lock> <shop> " + c.requiredShopLevel);
+                tile.Name.Text = met || open && !secret ? L.Get(c.NameKey) : "???";
+                tile.SetFoot(ButtonLook.None, met ? "<star> " + Sim.Collections.Stars(c) + " / 5" : secret ? Art.NameOf(c.rarity) : open ? L.Get("ui.collection.soon") : "<lock> <shop> " + c.requiredShopLevel);
             };
         }
 
@@ -409,7 +410,7 @@ namespace MonsterMart.Game
             CustomerDefinition c = _guest;
             GameSimulation sim = Game.Sim;
             long visits = sim.Stats.Visits(c.id);
-            bool met = visits > 0;
+            bool met = visits > 0, secret = !met && c.rarity == Rarity.Secret;
             SetTitle(L.Get("ui.collection.card"));
             Color32 color = Art.Of(c.rarity);
             ShapeStyle s = UiTheme.CardGold();
@@ -420,8 +421,8 @@ namespace MonsterMart.Game
             _face.Icon = "customer_" + c.id;
             _face.Overlay = met ? UiTheme.Clear : UiTheme.Hex(0x160B33, 240);
             _rarity.Text = Art.NameOf(c.rarity);
-            _name.Text = L.Get(c.NameKey);
-            _text.Text = met ? L.Get(c.DescriptionKey) : c.requiredShopLevel <= sim.Building.ShopLevel ? L.Get("ui.collection.not_met") : L.Get("ui.unlock_at_shop", c.requiredShopLevel);
+            _name.Text = secret ? "???" : L.Get(c.NameKey);
+            _text.Text = met ? L.Get(c.DescriptionKey) : secret ? L.Get("ui.collection.secret_guest") : c.requiredShopLevel <= sim.Building.ShopLevel ? L.Get("ui.collection.not_met") : L.Get("ui.unlock_at_shop", c.requiredShopLevel);
             int stars = sim.Collections.Stars(c), goal = sim.Collections.NextGoal(c);
             for (int i = 0; i < _stars.Length; i++) { _stars[i].Grey = i < stars ? 0f : 1f; _stars[i].color = i < stars ? Color.white : new Color(1f, 1f, 1f, 0.35f); }
             _bar.Value = goal == 0 ? 1f : visits / (float)goal;

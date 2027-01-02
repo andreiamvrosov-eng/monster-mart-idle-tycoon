@@ -47,7 +47,7 @@ internal static class ContentList
                 T(db.customers.First(c => c.id == w.finale).NameKey));
 
         Table("События: " + db.events.Count, "№|Событие|С уровня магазина|Длится, секунд|Что происходит");
-        foreach (EventDefinition e in db.events) Row(e.number, T(e.NameKey), e.requiredShopLevel, e.duration, T(e.DescriptionKey));
+        foreach (EventDefinition e in db.events) Row(e.number, T(e.NameKey), e.requiredShopLevel, e.duration, e.id == EventManager.Zombies ? s_Texts.Get(e.DescriptionKey, "8") : T(e.DescriptionKey));
 
         Table("Уровни магазина: " + db.shopLevels.Count, "Уровень|Цена|Уровень|Цена|Уровень|Цена|Уровень|Цена");
         ShopLevelDefinition[] levels = db.shopLevels.Where(l => l.level > 1 && (l.level <= 10 || l.level % 5 == 0)).ToArray();

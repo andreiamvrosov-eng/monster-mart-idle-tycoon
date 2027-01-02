@@ -81,13 +81,21 @@ namespace MonsterMart.Game
                 int column = 0;
                 for (float x = 0.03f; x < right; x += step, column++)
                 {
-                    if (InPit(plan, x, z, x + size, z + size)) continue;
-                    float tone = 0.96f + (float)random.NextDouble() * 0.08f;
+                    float tone = 0.96f + (float)random.NextDouble() * 0.08f, bevel = style.Pattern == "plates" ? 0.035f : 0.016f;
                     Color c = (row + column) % 2 == 0 ? style.A : style.B;
                     kit.Paint(new Color(c.r * tone, c.g * tone, c.b * tone), style.Gloss);
-                    kit.Tile(floor, x, z, size, size, -0.05f, High, style.Pattern == "plates" ? 0.035f : 0.016f);
+                    if (!InPit(plan, x, z, x + size, z + size)) { Plate(kit, floor, x, z, x + size, z + size, bevel); continue; }
+                    // Плитку у подвала обрезаем по его краю, иначе вдоль него остаётся голая полоса.
+                    float front = plan.Front - 0.12f, side = plan.Width + 0.12f;
+                    Plate(kit, floor, x, z, x + size, Mathf.Min(z + size, front), bevel);
+                    Plate(kit, floor, Mathf.Max(x, side), Mathf.Max(z, front + 0.02f), x + size, z + size, bevel);
                 }
             }
+        }
+
+        private static void Plate(MeshKit kit, Surface floor, float x0, float z0, float x1, float z1, float bevel)
+        {
+            if (x1 - x0 > 0.1f && z1 - z0 > 0.1f) kit.Tile(floor, (x0 + x1) * 0.5f, (z0 + z1) * 0.5f, x1 - x0, z1 - z0, -0.05f, High, bevel);
         }
 
         private static void Lawn(MeshKit kit, ShopPlan plan, YardStyle style)
@@ -97,6 +105,9 @@ namespace MonsterMart.Game
             kit.Paint(style.Lawn, 0.1f);
             kit.Box(new Vector3((plan.Right + far) * 0.5f, -0.09f, plan.Back + 0.3f + far * 0.5f), new Vector3(plan.Right + far, 0.10f, far), 0.03f, 2.4f);
             kit.Box(new Vector3(plan.Right + 0.35f + far * 0.5f, -0.09f, plan.Back * 0.5f - 0.35f), new Vector3(far, 0.10f, plan.Back + 1.3f), 0.03f, 2.4f);
+            // Уголок между верхним залом и правым крылом: без него там виден голый тёмный квадрат.
+            float w = plan.Right - plan.Width, d = plan.Back - plan.Depth;
+            if (w > 0.1f && d > 0.1f) kit.Box(new Vector3(plan.Width + w * 0.5f + 0.2f, -0.09f, plan.Depth + d * 0.5f + 0.2f), new Vector3(w + 0.4f, 0.10f, d + 0.4f), 0.03f, 2.4f);
         }
 
         /// <summary>Дома, деревья, скалы за стенами магазина и через дорогу.</summary>

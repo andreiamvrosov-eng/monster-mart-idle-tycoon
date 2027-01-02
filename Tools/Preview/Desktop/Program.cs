@@ -120,6 +120,7 @@ namespace MonsterMart.Preview
                 case "shot": PreviewEngine.Render(); s_Gfx.SaveMain(Path.Combine(s_Out, c[1] + ".png"), c.Length > 2 ? int.Parse(c[2]) : s_Shrink); Console.WriteLine($"снимок {c[1]}: вызовов отрисовки {PreviewEngine.DrawCalls}, треугольников {PreviewEngine.Triangles}"); break;
                 case "rec": s_Rec?.Dispose(); s_Rec = new Recorder(Path.Combine(s_Out, c[1]), s_W, s_H, s_Dt, s_Host.Voices); break; // запись ролика: кадры и список звуков
                 case "cut": s_Rec?.Dispose(); s_Rec = null; break;
+                case "beat": { int to = (int)Math.Round(F(c[1]) * 60f / 128f / s_Dt); if (s_Rec == null) Fail("beat работает только во время записи"); while (s_Rec != null && s_Rec.Frames < to) Step(s_Dt); break; } // до удара музыки ролика: 128 в минуту
                 case "shared": // снимок, которым игрок решил поделиться
                     if (s_Host.ShareBar < 0) { Fail("игра не просила поделиться снимком"); break; }
                     PreviewEngine.Render(); s_Gfx.SaveMain(Path.Combine(s_Out, c[1] + ".png"), s_Shrink, s_Host.ShareBar); s_Host.ShareBar = -1; PreviewEngine.Shared(c.Length > 2 ? int.Parse(c[2]) : 0); break;
