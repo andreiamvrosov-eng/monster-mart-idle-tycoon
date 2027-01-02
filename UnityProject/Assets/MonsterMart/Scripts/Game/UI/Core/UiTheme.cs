@@ -29,6 +29,9 @@ namespace MonsterMart.Game
             return Hex(v);
         }
 
+        /// <summary>Силуэт гостя, которого игрок ещё не встретил: очертания видны, лицо — нет.</summary>
+        public static Color32 Silhouette(bool met) { return met ? Clear : Hex(0x7350D6, 246); }
+
         /// <summary>Большая панель: тёмно-фиолетовое стекло.</summary>
         public static ShapeStyle Panel(float radius = 44f)
         {

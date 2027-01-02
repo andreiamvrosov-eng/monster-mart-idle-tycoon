@@ -181,7 +181,7 @@ namespace MonsterMart.Game
             for (; n < 5; n++) _goods[n].Icon = "";
             n = 0;
             foreach (CustomerDefinition g in Sim.Database.customers)
-                if (g.world == w.number && n < 5) { _guests[n].Icon = "customer_" + g.id; _guests[n].Overlay = Sim.Stats.Visits(g.id) > 0 ? UiTheme.Clear : UiTheme.Hex(0x160B33, 235); n++; }
+                if (g.world == w.number && n < 5) { _guests[n].Icon = "customer_" + g.id; _guests[n].Overlay = UiTheme.Silhouette(Sim.Stats.Visits(g.id) > 0); n++; }
             for (; n < 5; n++) _guests[n].Icon = "";
         }
 

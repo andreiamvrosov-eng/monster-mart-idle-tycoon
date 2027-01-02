@@ -284,7 +284,7 @@ namespace UnityEngine
     public static class PreviewDevice
     {
         public static int Memory = 6000, Cores = 8;
-        public static string Version = "0.5.0";
+        public static string Version = "0.5.1";
         public static void Haptic(int kind) => PreviewEngine.Host.Haptic(kind);
         /// <summary>Напоминания: 0 — здесь их нет, 1 — телефон пока не разрешает, 2 — можно.</summary>
         public static int NoticeState() => PreviewEngine.Host.NoticeState;

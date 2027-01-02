@@ -522,7 +522,7 @@ namespace MonsterMart.Game
                 CustomerDefinition c = Game.Sim.Database.Customer(id);
                 if (c == null) continue;
                 _faces[n].Icon = "customer_" + id;
-                _faces[n].Overlay = Game.Sim.Stats.Visits(id) > 0 ? UiTheme.Clear : UiTheme.Hex(0x160B33, 240);
+                _faces[n].Overlay = UiTheme.Silhouette(Game.Sim.Stats.Visits(id) > 0);
                 n++;
             }
             _loves.Text = n > 0 ? L.Get("ui.product.fans") : "";

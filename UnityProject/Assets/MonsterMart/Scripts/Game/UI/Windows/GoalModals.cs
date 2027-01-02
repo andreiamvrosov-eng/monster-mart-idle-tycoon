@@ -265,7 +265,7 @@ namespace MonsterMart.Game
                 // Кто такой секретный гость, до встречи не говорим: виден только силуэт.
                 bool met = visits > 0, secret = c.rarity == Rarity.Secret, open = c.requiredShopLevel <= Sim.Building.ShopLevel;
                 tile.Paint(Art.Of(c.rarity), false, !met);
-                tile.Darken(!met);
+                tile.Conceal(!met);
                 tile.Name.Text = met || open && !secret ? L.Get(c.NameKey) : "???";
                 tile.SetFoot(ButtonLook.None, met ? "<star> " + Sim.Collections.Stars(c) + " / 5" : secret ? Art.NameOf(c.rarity) : open ? L.Get("ui.collection.soon") : "<lock> <shop> " + c.requiredShopLevel);
             };
@@ -419,7 +419,7 @@ namespace MonsterMart.Game
             _frame.Style = s;
             _badge.Style = UiTheme.Badge(Color32.Lerp(color, UiTheme.Ink, 0.3f));
             _face.Icon = "customer_" + c.id;
-            _face.Overlay = met ? UiTheme.Clear : UiTheme.Hex(0x160B33, 240);
+            _face.Overlay = met ? UiTheme.Clear : UiTheme.Hex(0x1A0D3C, 238);
             _rarity.Text = Art.NameOf(c.rarity);
             _name.Text = secret ? "???" : L.Get(c.NameKey);
             _text.Text = met ? L.Get(c.DescriptionKey) : secret ? L.Get("ui.collection.secret_guest") : c.requiredShopLevel <= sim.Building.ShopLevel ? L.Get("ui.collection.not_met") : L.Get("ui.unlock_at_shop", c.requiredShopLevel);
@@ -439,7 +439,7 @@ namespace MonsterMart.Game
             {
                 if (n >= _goods.Length || Array.IndexOf(p.lovedBy, c.id) < 0) continue;
                 _goods[n].Icon = "product_" + p.id;
-                _goods[n].Overlay = met ? UiTheme.Clear : UiTheme.Hex(0x160B33, 240);
+                _goods[n].Overlay = UiTheme.Silhouette(met);
                 n++;
             }
             _loves.Text = L.Get(n > 0 ? "ui.guest.loves" : "ui.guest.loves_all");

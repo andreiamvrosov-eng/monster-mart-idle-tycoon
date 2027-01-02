@@ -1,8 +1,10 @@
-# Кадр 8: магазин сотого уровня.
+# Кадр 8: магазин сотого уровня в Ночном городе.
 run 2.4
 skip
+seed 7
 noevents
 hush on
+setting quality High
 setting hints off
 crystals 4480
 profile 75
@@ -13,17 +15,19 @@ assort
 stock 90
 fill
 hire all
-look floor_marble
-look wall_gold
-look shelves_space
-look checkout_legend
-look light_warm
+look floor_neon
+look wall_night
+look shelves_neon
+look checkout_party
 decor all
-travel 9
+travel 2
 calm
-run 5
+guests dragon witch vampire werewolf ice_monster fire_monster space_pirate huge_robot electric_titan diamond_golem snowman alien mushroom_man zombie little_ghost robot
+run 7
+fill
+calm
 purse 8.9e24
-run 3
-cam 5 6 19
+run 1
+cam 5.4 5.9 19
 run .3
 shot empire

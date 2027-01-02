@@ -1,11 +1,38 @@
 # Кадры 1–2 для страницы игры в Google Play. Запускает Tools/Store/pictures.py отдельно для каждого языка.
+# Сначала очередь самых разных гостей у кассы и счастливая продажа.
 run 2.4
 skip
+seed 7
 noevents
 hush on
+setting quality High
 setting hints off
 crystals 1480
 profile 30
+shop 12
+shelves
+checkouts
+assort
+stock 60
+fill
+look floor_checker
+look wall_mint
+look light_warm
+decor all
+calm
+purse 918e6
+guests vampire witch werewolf zombie night_cat little_ghost robot mushroom_man goblin slime dragon snowman
+run 20
+calm
+home
+cam 5.2 2.8 7.6
+spam Scan 40
+lucky
+click Scan
+run .35
+shot customers
+# Тот же магазин подрос: полки, украшения, работники.
+home
 shop 22
 shelves
 checkouts
@@ -14,10 +41,8 @@ stock 60
 fill
 hire all
 look floor_marble
-look wall_mint
 look shelves_neon
 look checkout_violet
-look light_warm
 decor all
 calm
 guests zombie slime night_cat mushroom_man robot little_alien goblin electric_slime dragon witch
@@ -28,26 +53,3 @@ purse 3.62e9
 home
 run 3
 shot build
-# Очередь у кассы, режим TURBO.
-look floor_standard
-look wall_standard
-look shelves_standard
-look checkout_standard
-guests dragon witch snowman electric_slime vampire little_alien mushroom_man zombie
-run 6
-calm
-purse 918e6
-run 2
-turbo
-run 1.5
-at checkout 0
-run .2
-click Scan
-run .2
-click Scan
-run .2
-click Scan
-run .2
-click Scan
-run .25
-shot customers

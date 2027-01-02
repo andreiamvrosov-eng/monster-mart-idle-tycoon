@@ -94,7 +94,7 @@ namespace MonsterMart.Preview
                 case "store": Game.Ui.OpenStore((StorePage)Enum.Parse(typeof(StorePage), c[1])); break;
                 case "win": Window(c); break;
                 case "close": Game.Ui.CloseModals(); Game.Ui.CloseSheet(); break;
-                case "roll": Roll((float)N(c[1])); break;
+                case "roll": Roll((float)N(c[1]), c.Length > 2 ? (float)N(c[2]) : 0f); break;
                 // net 1799000000 — интернет есть и сервер показывает это время, net off — интернета нет.
                 case "net": Program.Net(c[1] == "off" ? 0d : N(c[1])); Sim.Network.CheckSoon(); break;
                 case "netis": Expect(Sim.Network.State.ToString() == c[1], "связь " + Sim.Network.State + ", ожидалась " + c[1]); break;
@@ -249,8 +249,8 @@ namespace MonsterMart.Preview
             else w.GetType().GetMethod("Open", Type.EmptyTypes).Invoke(w, null);
         }
 
-        /// <summary>Прокрутить открытое окно или панель до отметки.</summary>
-        private static void Roll(float to)
+        /// <summary>Прокрутить открытое окно или панель до отметки: сразу или плавно за столько секунд.</summary>
+        private static void Roll(float to, float seconds)
         {
             UIManager ui = Game.Ui;
             object top = null;
@@ -262,7 +262,10 @@ namespace MonsterMart.Preview
             {
                 var f = t.GetField("Scroll", Hidden | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly);
                 if (f == null) continue;
-                ((UiScroll)f.GetValue(top)).JumpTo(to);
+                var scroll = (UiScroll)f.GetValue(top);
+                float from = scroll.Content.anchoredPosition.y;
+                if (seconds <= 0f) scroll.JumpTo(to);
+                else Tween.Run(scroll.Content, 9, seconds, Ease.OutCubic, k => scroll.JumpTo(from + (to - from) * k));
                 return;
             }
         }

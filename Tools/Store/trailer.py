@@ -242,7 +242,8 @@ def scene(job):
         for sprite, y, since, until in lines:
             if since <= t < until:
                 left = (until - t) / .09
-                stamp(im, sprite, W / 2, y, pop(t - since + 1 / FPS) * (1 if left >= 1 else 1.12 - .12 * left), min(1, left))
+                size = pop(t - since + 1 / FPS) * (1 if left >= 1 else 1.12 - .12 * left)
+                stamp(im, sprite, W / 2, y, min(size, (W - 24) / sprite.width), min(1, left))      # и в прыжке не вылезает за край
         flash = (.8 if a in STRONG else .38) * np.exp(-15 * t) if a else 0
         if flash > .02:
             im = Image.blend(im, white, flash)

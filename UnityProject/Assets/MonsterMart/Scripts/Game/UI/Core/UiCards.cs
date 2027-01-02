@@ -216,11 +216,10 @@ namespace MonsterMart.Game
             Foot.Style = s;
         }
 
-        public void Darken(bool on)
-        {
-            Color32 want = on ? UiTheme.Hex(0x160B33, 240) : UiTheme.Clear;
-            if (Icon.Overlay.a != want.a) Icon.Overlay = want;
-        }
+        public void Darken(bool on) { Icon.Overlay = on ? UiTheme.Hex(0x160B33, 240) : UiTheme.Clear; }
+
+        /// <summary>Гость, которого игрок ещё не встретил, виден светящимся силуэтом.</summary>
+        public void Conceal(bool on) { Icon.Overlay = UiTheme.Silhouette(!on); }
 
         public void ShowMark(string icon, Color32 color)
         {

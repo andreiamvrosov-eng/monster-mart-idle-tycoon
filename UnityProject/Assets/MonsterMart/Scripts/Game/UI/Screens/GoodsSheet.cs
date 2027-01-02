@@ -232,7 +232,7 @@ namespace MonsterMart.Game
                 string shelf = room > 0 ? L.Get("ui.goods.on_shelf", onShelves, room) : "<#FFB3C0>" + L.Get("ui.goods.no_shelf") + "</>";
                 stock.Text = "<box> " + L.Get("ui.goods.stored", p.Stored) + "   " + shelf;
                 price.Show(p);
-                for (int i = 0; i < fanIcons.Length; i++) fanIcons[i].Overlay = Sim.Stats.Visits(p.Def.lovedBy[i]) > 0 ? UiTheme.Clear : UiTheme.Hex(0x160B33, 235);
+                for (int i = 0; i < fanIcons.Length; i++) fanIcons[i].Overlay = UiTheme.Silhouette(Sim.Stats.Visits(p.Def.lovedBy[i]) > 0);
 
                 DeliveryOrder first = null;
                 int incoming = 0;
