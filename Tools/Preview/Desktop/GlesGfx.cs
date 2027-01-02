@@ -181,9 +181,11 @@ namespace MonsterMart.Preview
         }
         private static void Resolve(Target t) { glBindFramebuffer(READ, t.fbo); glBindFramebuffer(DRAW, t.resolve); glBlitFramebuffer(0, 0, t.w, t.h, 0, 0, t.w, t.h, 0x4000, 0x2600); }
 
+        /// <summary>Готовый кадр целиком, строки снизу вверх.</summary>
+        public byte[] ReadMain() { Resolve(m_Main); glBindFramebuffer(FB, m_Main.resolve); byte[] px = Read(m_Main.w, m_Main.h); glBindFramebuffer(FB, m_Main.fbo); return px; }
         public void SaveMain(string path, int divide = 1, int skip = 0)
         {
-            Resolve(m_Main); glBindFramebuffer(FB, m_Main.resolve); byte[] px = Read(m_Main.w, m_Main.h); glBindFramebuffer(FB, m_Main.fbo);
+            byte[] px = ReadMain();
             if (skip > 0) px = px.AsSpan(skip * m_Main.w * 4).ToArray(); // без нижней полосы с кнопками
             Png.Save(path, px, m_Main.w, m_Main.h - skip, false, divide);
         }

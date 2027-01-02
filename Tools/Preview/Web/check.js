@@ -34,7 +34,10 @@ async function shop(game) {
 
 /** Пропускает вступление и немного нажимает, как игрок. */
 async function play(game, name, top) {
-  await shop(game); await sleep(5000); await game.page.touchscreen.tap(359, 85 + top); await sleep(2800);
+  await shop(game);
+  // Вступление длится по-разному, поэтому «Пропустить» нажимаем несколько раз: лишние касания попадают в пустое место.
+  for (let i = 0; i < 4; i++) { await sleep(1700); await game.page.touchscreen.tap(359, 85 + top); }
+  await sleep(2600);
   await game.page.screenshot({ path: path.join(OUT, name + '_0.png') });
   for (const [x, y] of [[206, 597], [206, 300], [330, 750], [330, 750], [330, 750], [330, 750]]) { await game.page.touchscreen.tap(x, y); await sleep(700); }
   await game.page.screenshot({ path: path.join(OUT, name + '_1.png') });
@@ -43,7 +46,7 @@ async function play(game, name, top) {
 /** Фоторежим: камера, затвор, «Поделиться». Координаты — кнопки первого уровня магазина на экране 412×892. */
 async function photo(game, name, top) {
   const tap = async (x, y, ms) => { await game.page.touchscreen.tap(x, y); await sleep(ms); };
-  await tap(385, top + 183, 900); await game.page.screenshot({ path: path.join(OUT, name + '_aim.png') });
+  await tap(383, top + 165, 900); await game.page.screenshot({ path: path.join(OUT, name + '_aim.png') });
   await tap(206, PHONE.viewport.height - 46 - (top ? 40 : 0), 2200); await game.page.screenshot({ path: path.join(OUT, name + '_photo.png') });
   await tap(206, PHONE.viewport.height - 46 - (top ? 40 : 0), 2500); await game.page.screenshot({ path: path.join(OUT, name + '_shared.png') });
 }

@@ -15,7 +15,7 @@ namespace MonsterMart.Preview
         private readonly Dictionary<string, byte[]> m_Res = new Dictionary<string, byte[]>();
         public readonly Dictionary<string, int> Played = new Dictionary<string, int>();
         public readonly List<string> Problems = new List<string>();
-        public Host(string root, IGfx gfx, string data, SystemLanguage lang) { Gfx = gfx; PersistentPath = data; Language = lang; foreach (string f in Directory.GetFiles(root, "*", SearchOption.AllDirectories)) if (!f.EndsWith(".meta")) m_Res[Path.GetRelativePath(root, f).Replace('\\', '/')] = File.ReadAllBytes(f); }
+        public Host(string root, IGfx gfx, string data, SystemLanguage lang) { Gfx = gfx; PersistentPath = data; Language = lang; foreach (string f in Directory.GetFiles(root, "*", SearchOption.AllDirectories)) if (!f.EndsWith(".meta")) m_Res[Path.GetRelativePath(root, f).Replace('\\', '/')] = File.ReadAllBytes(f); Voices = new Voices(m_Res); }
         public IReadOnlyDictionary<string, byte[]> Resources => m_Res;
         public IGfx Gfx { get; }
         public IAudioHost Audio => this;
@@ -41,13 +41,13 @@ namespace MonsterMart.Preview
         /// <summary>Просьба поделиться снимком: стенд сохраняет то, что ушло бы в другое приложение.</summary>
         public int ShareBar = -1;
         public void Share(int bar, string text) { ShareBar = bar; Console.WriteLine($"share ({bar}): {text}"); }
-        private int m_Voice; private readonly HashSet<int> m_On = new HashSet<int>();
-        public int Play(string p, float v, float pitch, bool loop) { Played.TryGetValue(p, out int n); Played[p] = n + 1; m_On.Add(++m_Voice); return m_Voice; }
-        public void Stop(int v) => m_On.Remove(v);
-        public void SetVolume(int v, float x) { }
-        public void SetPitch(int v, float x) { }
-        public bool IsPlaying(int v) => m_On.Contains(v);
-        public float Length(string p) => 1f;
+        public readonly Voices Voices;
+        public int Play(string p, float v, float pitch, bool loop) { Played.TryGetValue(p, out int n); Played[p] = n + 1; return Voices.Play(p, v, pitch, loop); }
+        public void Stop(int v) => Voices.Stop(v);
+        public void SetVolume(int v, float x) => Voices.Volume(v, x);
+        public void SetPitch(int v, float x) => Voices.Pitch(v, x);
+        public bool IsPlaying(int v) => Voices.On(v);
+        public float Length(string p) => Voices.Length(p);
     }
 
     /// <summary>Какие типы чаще всего выделяются в куче: помогает искать мусор, создаваемый каждый кадр.</summary>
@@ -104,11 +104,13 @@ namespace MonsterMart.Preview
         internal static void Step(float seconds)
         {
             int n = Math.Max(1, (int)Math.Round(seconds / s_Dt)); var w = new Stopwatch();
-            for (int i = 0; i < n; i++) { long before = GC.GetAllocatedBytesForCurrentThread(); w.Restart(); PreviewEngine.Frame(s_Dt); GameCommands.TickGallery(s_Dt); s_Bytes += GC.GetAllocatedBytesForCurrentThread() - before; s_ByteFrames++; double ms = w.Elapsed.TotalMilliseconds; if (s_Frames > 5) s_WorstMs = Math.Max(s_WorstMs, ms); s_SumMs += ms; s_Frames++; }
+            for (int i = 0; i < n; i++) { long before = GC.GetAllocatedBytesForCurrentThread(); w.Restart(); PreviewEngine.Frame(s_Dt); GameCommands.TickGallery(s_Dt); s_Bytes += GC.GetAllocatedBytesForCurrentThread() - before; s_ByteFrames++; double ms = w.Elapsed.TotalMilliseconds; if (s_Frames > 5) s_WorstMs = Math.Max(s_WorstMs, ms); s_SumMs += ms; s_Frames++; s_Host.Voices.Time += s_Dt; if (s_Rec != null) { PreviewEngine.Render(); s_Rec.Frame(s_Gfx.ReadMain()); } }
         }
+        private static Recorder s_Rec;
+        private static void Touch(int finger, int phase, float x, float y) { UnityEngine.Input.PreviewTouch(finger, phase, x, y); s_Rec?.Note($"touch {finger} {phase} {Voices.N(x / s_W)} {Voices.N(1f - y / s_H)}"); }
         private static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
         public static void TapWorld(Vector3 at) { Vector3 p = Camera.main.WorldToScreenPoint(at); Tap(p.x, p.y); }
-        private static void Tap(float x, float y, float hold = 0f) { UnityEngine.Input.PreviewTouch(0, 0, x, y); Step(Math.Max(s_Dt * 2, hold)); UnityEngine.Input.PreviewTouch(0, 2, x, y); Step(s_Dt * 2); }
+        private static void Tap(float x, float y, float hold = 0f) { Touch(0, 0, x, y); Step(Math.Max(s_Dt * 2, hold)); Touch(0, 2, x, y); Step(s_Dt * 2); }
 
         private static void Execute(string[] c)
         {
@@ -116,24 +118,26 @@ namespace MonsterMart.Preview
             {
                 case "run": Step(F(c[1])); break;
                 case "shot": PreviewEngine.Render(); s_Gfx.SaveMain(Path.Combine(s_Out, c[1] + ".png"), c.Length > 2 ? int.Parse(c[2]) : s_Shrink); Console.WriteLine($"снимок {c[1]}: вызовов отрисовки {PreviewEngine.DrawCalls}, треугольников {PreviewEngine.Triangles}"); break;
+                case "rec": s_Rec?.Dispose(); s_Rec = new Recorder(Path.Combine(s_Out, c[1]), s_W, s_H, s_Dt, s_Host.Voices); break; // запись ролика: кадры и список звуков
+                case "cut": s_Rec?.Dispose(); s_Rec = null; break;
                 case "shared": // снимок, которым игрок решил поделиться
                     if (s_Host.ShareBar < 0) { Fail("игра не просила поделиться снимком"); break; }
                     PreviewEngine.Render(); s_Gfx.SaveMain(Path.Combine(s_Out, c[1] + ".png"), s_Shrink, s_Host.ShareBar); s_Host.ShareBar = -1; PreviewEngine.Shared(c.Length > 2 ? int.Parse(c[2]) : 0); break;
                 case "tap": Tap(F(c[1]) * s_W, (1f - F(c[2])) * s_H); break;
                 case "click": { Vector2 p = Find(c[1]); Tap(p.x, p.y); break; }
                 case "hold": { Vector2 p = Find(c[1]); Tap(p.x, p.y, F(c[2])); break; }
-                case "spam": { Vector2 p = Find(c[1]); int n = int.Parse(c[2]); for (int i = 0; i < n; i++) { UnityEngine.Input.PreviewTouch(0, 0, p.x, p.y); Step(s_Dt); UnityEngine.Input.PreviewTouch(0, 2, p.x, p.y); Step(s_Dt * 2); } break; }
+                case "spam": { Vector2 p = Find(c[1]); int n = int.Parse(c[2]); for (int i = 0; i < n; i++) { Touch(0, 0, p.x, p.y); Step(s_Dt); Touch(0, 2, p.x, p.y); Step(s_Dt * 2); } break; }
                 case "world": { Vector3 p = Camera.main.WorldToScreenPoint(new Vector3(F(c[1]), F(c[2]), F(c[3]))); Tap(p.x, p.y, c.Length > 4 ? F(c[4]) : 0f); break; }
                 case "drag":
                     {
-                        float x0 = F(c[1]) * s_W, y0 = (1 - F(c[2])) * s_H, x1 = F(c[3]) * s_W, y1 = (1 - F(c[4])) * s_H; int n = Math.Max(2, (int)(F(c[5]) / s_Dt)); UnityEngine.Input.PreviewTouch(0, 0, x0, y0); Step(s_Dt);
-                        for (int i = 1; i <= n; i++) { float t = (float)i / n; UnityEngine.Input.PreviewTouch(0, 1, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t); Step(s_Dt); }
-                        UnityEngine.Input.PreviewTouch(0, 2, x1, y1); Step(s_Dt); break;
+                        float x0 = F(c[1]) * s_W, y0 = (1 - F(c[2])) * s_H, x1 = F(c[3]) * s_W, y1 = (1 - F(c[4])) * s_H; int n = Math.Max(2, (int)(F(c[5]) / s_Dt)); Touch(0, 0, x0, y0); Step(s_Dt);
+                        for (int i = 1; i <= n; i++) { float t = (float)i / n; Touch(0, 1, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t); Step(s_Dt); }
+                        Touch(0, 2, x1, y1); Step(s_Dt); break;
                     }
                 case "pinch":
                     {
-                        float a = F(c[1]) * s_W, b = F(c[2]) * s_W, cx = s_W / 2f, cy = s_H / 2f; int n = 12; for (int i = 0; i <= n; i++) { float r = (a + (b - a) * i / n) / 2; UnityEngine.Input.PreviewTouch(0, i == 0 ? 0 : 1, cx - r, cy); UnityEngine.Input.PreviewTouch(1, i == 0 ? 0 : 1, cx + r, cy); Step(s_Dt); }
-                        UnityEngine.Input.PreviewTouch(0, 2, cx - b / 2, cy); UnityEngine.Input.PreviewTouch(1, 2, cx + b / 2, cy); Step(s_Dt); break;
+                        float a = F(c[1]) * s_W, b = F(c[2]) * s_W, cx = s_W / 2f, cy = s_H / 2f; int n = 12; for (int i = 0; i <= n; i++) { float r = (a + (b - a) * i / n) / 2; Touch(0, i == 0 ? 0 : 1, cx - r, cy); Touch(1, i == 0 ? 0 : 1, cx + r, cy); Step(s_Dt); }
+                        Touch(0, 2, cx - b / 2, cy); Touch(1, 2, cx + b / 2, cy); Step(s_Dt); break;
                     }
                 case "memory": Console.WriteLine($"  выделено памяти за кадр в среднем {s_Bytes / Math.Max(1, s_ByteFrames)} байт ({s_ByteFrames} кадров), всего занято {GC.GetTotalMemory(true) / 1048576} МБ, объектов {PreviewEngine.ObjectCount}"); s_Bytes = s_ByteFrames = 0; break;
                 case "alloc": using (var l = new AllocationWatch()) { Step(F(c[1])); System.Threading.Thread.Sleep(300); l.Print(); } break;
