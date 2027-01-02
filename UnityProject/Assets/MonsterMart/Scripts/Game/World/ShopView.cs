@@ -16,6 +16,7 @@ namespace MonsterMart.Game
         private readonly GameSimulation _game;
         private readonly Transform _root, _actors, _shell;
         private readonly Prop _room, _sign, _door, _lounge;
+        private readonly HiddenButton _secret;
         private readonly List<Prop> _lamps = new List<Prop>();
         private readonly List<CustomerView> _customers = new List<CustomerView>();
         private readonly Stack<CustomerView> _freeViews = new Stack<CustomerView>();
@@ -61,6 +62,7 @@ namespace MonsterMart.Game
             _marks = new GroundMarks(_root);
             _fx = new FxSystem(_root);
             Street = new StreetView(game, _root);
+            _secret = new HiddenButton(game, _root);
             _room = new Prop("Room", _shell, Vector3.zero, 0);
             _sign = new Prop("Sign", _root, Plan.Sign, 0);
             _door = new Prop("Door", _root, new Vector3(0f, 0f, game.Building.Layout.DoorCenter), 270);
@@ -393,6 +395,12 @@ namespace MonsterMart.Game
                 if (Coins.Touch(ray)) return WorldTarget.Coin;
                 if (TouchCat(ray)) return WorldTarget.Decoration;
             }
+            // Кнопка спрятана вплотную к кассе, поэтому проверяется раньше неё: иначе касание пробило бы товар.
+            if (_secret.Hit(ray))
+            {
+                if (act) _secret.Press();
+                return WorldTarget.Decoration;
+            }
             if (Byte.Visible && WorldMath.Hit(ray, Byte.Position + Vector3.up * 0.38f, new Vector3(0.38f, 0.45f, 0.38f)) >= 0f) return WorldTarget.Byte;
 
             WorldTarget best = WorldTarget.None;
@@ -474,6 +482,7 @@ namespace MonsterMart.Game
             foreach (CheckoutController c in Checkouts) c.Tick(dt);
             Storage.Tick(dt);
             Street.Tick(dt);
+            _secret.Tick(Checkouts[0], dt);
             Events.Tick(dt, _marks);
             Flights.Tick(dt);
             TickCat(dt);

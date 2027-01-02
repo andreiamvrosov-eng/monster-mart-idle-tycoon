@@ -8,7 +8,7 @@ namespace MonsterMart.Core
     {
         private static readonly string[] Suffixes =
         {
-            "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"
+            "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc", "UDc", "DDc", "TDc", "QaDc", "QiDc", "SxDc", "SpDc", "OcDc", "NoDc", "Vg"
         };
 
         /// <summary>Десятичный разделитель текущего языка. Меняет его LocalizationManager.</summary>

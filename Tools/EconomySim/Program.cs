@@ -41,6 +41,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        if (args.Length == 3 && args[0] == "content") return ContentList.Write(args[1], args[2]);
         float minutes = args.Length > 0 ? float.Parse(args[0]) : 60f;
         int seeds = args.Length > 1 ? int.Parse(args[1]) : 8;
         int days = args.Length > 2 ? int.Parse(args[2]) : 0;

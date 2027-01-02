@@ -2,7 +2,7 @@ run 2.4
 ready
 state
 tutorial Finished
-shopis 10
+shopis 12
 coinsover 1
 served 1
 run 1

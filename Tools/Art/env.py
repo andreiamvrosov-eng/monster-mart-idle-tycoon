@@ -550,11 +550,15 @@ def street_lamp(m):
     m.add(ball(.115, 14, 10).move(.62, 3.03, 0).color('#FFE9B0').emit(1.5).noao(), ball(.52, 14, 10).move(.62, 3.0, 0).color('#FFC96B').halo(.42))
     for y in (.55, .62):
         m.add(cyl(.066, .02, .006, 12).move(0, y, 0).color(TEAL).gloss(.6))
-    # Коробочка с красной кнопкой: кто заметит и нажмёт, найдёт секрет.
-    m.add(rbox(.11, .15, .07, .015, 1).rot('y', 45).move(-.055, .95, -.055).color('#2A1F45').gloss(.5), cyl(.032, .035, .012, 14).rot('x', 90).rot('y', 45).move(-.085, .965, -.085).color(RED).emit(.55).gloss(.9).noao())
     m.socket('light', 'root', (.62, 2.9, 0))
 
 
+def hidden_button(m):
+    """Тайная кнопка у пола под первой кассой, лицом к -Z. Колпачок — отдельная кость: он вдавливается."""
+    m.bone('cap', 'root', (0, .11, -.03))
+    m.add(rbox(.21, .21, .05, .022, 2).move(0, .11, 0).color('#2A1F45').gloss(.6), cyl(.078, .03, .008, 20).rot('x', 90).move(0, .11, -.03).color(GOLD).gloss(.9))
+    m.add(ball(.058, 18, 12).scale(1, 1, .75).move(0, .11, -.046).color(RED).emit(1).gloss(.9).noao().bone('cap'))
+    m.add(ball(.19, 14, 10).move(0, .11, -.06).color(RED).halo(.55).bone('cap'))
 def trash(m):
     """Мусорный бак, в котором живёт кто-то глазастый."""
     m.bone('lid', 'root', (0, .74, -.24)).bone('eyes', 'root', (0, .74, .02))
@@ -740,6 +744,9 @@ for i in range(3):
 for fn, yaw in ((junk_a, 180), (junk_b, 270), (street_lamp, 0), (trash, 0), (hydrant, 0), (plant, 0), (bench, 270)):
     simple(fn.__name__, fn, shadow=(yaw,), ao=.45, ground=True)
 simple('drone', drone, ao=.2)
+simple('hidden_button', hidden_button, ao=.3)
+
+
 def build(name):
     ALL[name]()
 

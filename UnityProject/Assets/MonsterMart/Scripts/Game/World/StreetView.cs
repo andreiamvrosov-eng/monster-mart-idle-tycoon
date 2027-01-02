@@ -78,15 +78,6 @@ namespace MonsterMart.Game
                 AudioManager.PlayVaried("door", 0.4f, 0.1f);
                 return true;
             }
-            // Маленькая красная кнопка на фонарном столбе: одна из пасхалок.
-            Vector3 button = _lamp.Holder.position + new Vector3(-0.08f, 0.95f, -0.08f);
-            if (WorldMath.Hit(ray, button, new Vector3(0.16f, 0.2f, 0.16f)) >= 0f)
-            {
-                FxSystem.Sparkle(button, new Color32(255, 90, 110, 255), 12, 0.2f);
-                AudioManager.Play("button", 0.8f, 0.7f);
-                _game.Eggs.PressHiddenButton();
-                return true;
-            }
             return false;
         }
 

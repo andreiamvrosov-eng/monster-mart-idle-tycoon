@@ -77,7 +77,10 @@ namespace MonsterMart.Tests
         [TestCase(1e27, "1Oc")]
         [TestCase(1e30, "1No")]
         [TestCase(1e33, "1Dc")]
-        [TestCase(1.5e36, "1.5e36")]
+        [TestCase(1.5e36, "1.5UDc")]
+        [TestCase(4e39, "4DDc")]
+        [TestCase(1e63, "1Vg")]
+        [TestCase(1.5e66, "1.5e66")]
         [TestCase(-1500, "-1.5K")]
         public void ShortFormat(double value, string expected)
         {

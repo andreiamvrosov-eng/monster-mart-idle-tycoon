@@ -13,5 +13,8 @@ fill
 hire
 calm
 bot 20
+shop 12
+run 1
+calm
 state
 save
