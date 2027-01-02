@@ -14,8 +14,6 @@ ui.level_short | Ур. {0} | Lv. {0} | Úr. {0}
 ui.level_up | Уровень {0}! | Level {0}! | Úroveň {0}!
 ui.tip | чаевые +{0}$ | tip +{0}$ | spropitné +{0}$
 ui.skip | Пропустить | Skip | Přeskočit
-ui.photo_hint | Коснись экрана, чтобы вернуться | Tap the screen to go back | Klepni na obrazovku a vrátíš se
-
 # Общие подписи
 ui.cancel | Отмена | Cancel | Zrušit
 ui.great | Отлично! | Awesome! | Paráda!
@@ -69,7 +67,7 @@ ui.visits.few | {0} визита | {0} visits | {0} návštěvy
 ui.visits.many | {0} визитов | {0} visits | {0} návštěv
 
 # Стройка
-ui.build.title | Стройка | Construction | Stavba
+ui.build.title | Стройка | Build | Stavba
 ui.build.opens | Откроется: | Unlocks: | Odemkne se:
 ui.build.expand | Расширить | Expand | Rozšířit
 ui.build.full | Империя монстров достроена!\nВыше только звёзды. | The monster empire is complete!\nOnly the stars are higher. | Říše monster je hotová!\nVýš už jsou jen hvězdy.
@@ -280,13 +278,13 @@ rank.nova_god | Бог NOVA | NOVA God | Bůh NOVA
 
 # Политика конфиденциальности. Из этих же строк собирается страница для Google Play: Tools/Store/privacy.py
 privacy.title | Политика конфиденциальности | Privacy policy | Zásady ochrany osobních údajů
-privacy.date | Действует с 1 января 2027 года | Effective 1 January 2027 | Platí od 1. ledna 2027
+privacy.date | Действует со 2 января 2027 года | Effective 2 January 2027 | Platí od 2. ledna 2027
 privacy.1.head | Коротко | In short | Stručně
 privacy.1.text | Monster Mart: Idle Tycoon — игра студии NOVA Games. Она не собирает, не передаёт и не продаёт личные данные. Регистрация не нужна. | Monster Mart: Idle Tycoon is a game by NOVA Games. It does not collect, share or sell personal data. No account is needed. | Monster Mart: Idle Tycoon je hra studia NOVA Games. Neshromažďuje, nesdílí ani neprodává osobní údaje. Registrace není potřeba.
 privacy.2.head | Что хранится на телефоне | What stays on your phone | Co zůstává v telefonu
 privacy.2.text | Прогресс игры и настройки. Они лежат только на этом телефоне, студия их не получает. | Your game progress and settings. They are stored only on this phone, and the studio never receives them. | Herní postup a nastavení. Jsou uložené jen v tomto telefonu, studio je nedostává.
 privacy.3.head | Интернет и разрешения | Internet and permissions | Internet a oprávnění
-privacy.3.text | Играть можно без интернета. Связь нужна только для ежедневного подарка: игра спрашивает точное время у сервера Google, а в браузере — у сайта игры или сервера Cloudflare. Ничего об игре и о вас она не отправляет, но, как при любом подключении, сервер видит сетевой адрес устройства. Напоминания о подарке приходят, только если вы сами их включите, и выключаются там же, в настройках. Реклама здесь только своя, от NOVA Games: она лежит внутри игры и показывается, когда вы сами её открываете. Рекламных сетей и сбора статистики нет. | You can play without the internet. A connection is needed only for the daily gift: the game asks a Google server for the exact time, or, in a browser, the game’s own site or a Cloudflare server. It sends nothing about the game or about you, but, as with any connection, the server sees the network address of your device. Gift reminders arrive only if you turn them on yourself, and you can turn them off in the same settings. The only ads here are NOVA Games’ own: they are stored inside the game and shown when you open them yourself. There are no ad networks and no analytics. | Hrát můžete bez internetu. Připojení je potřeba jen pro denní dárek: hra se ptá na přesný čas serveru Google, v prohlížeči stránky hry nebo serveru Cloudflare. Neposílá nic o hře ani o vás, ale jako při každém připojení server vidí síťovou adresu zařízení. Připomínky dárku chodí, jen když si je sami zapnete, a vypnete je na stejném místě v nastavení. Reklamy jsou jen vlastní, od NOVA Games: jsou uložené ve hře a zobrazí se, když je sami otevřete. Nejsou tu reklamní sítě ani sběr statistik.
+privacy.3.text | Играть можно без интернета. Связь нужна только для ежедневного подарка: игра спрашивает точное время у сервера Google, а в браузере — у сайта игры или сервера Cloudflare. Ничего об игре и о вас она не отправляет, но, как при любом подключении, сервер видит сетевой адрес устройства. Напоминания о подарке приходят, только если вы сами их включите, и выключаются там же, в настройках. Реклама здесь только своя, от NOVA Games: она лежит внутри игры и показывается, когда вы сами её открываете. Рекламных сетей и сбора статистики нет. Снимком магазина вы делитесь сами: игра передаёт его только тому приложению, которое вы выберете, и не просит доступ к галерее и контактам. | You can play without the internet. A connection is needed only for the daily gift: the game asks a Google server for the exact time, or, in a browser, the game’s own site or a Cloudflare server. It sends nothing about the game or about you, but, as with any connection, the server sees the network address of your device. Gift reminders arrive only if you turn them on yourself, and you can turn them off in the same settings. The only ads here are NOVA Games’ own: they are stored inside the game and shown when you open them yourself. There are no ad networks and no analytics. You decide whether to share a photo of your shop: the game hands it only to the app you choose, and never asks for access to your gallery or contacts. | Hrát můžete bez internetu. Připojení je potřeba jen pro denní dárek: hra se ptá na přesný čas serveru Google, v prohlížeči stránky hry nebo serveru Cloudflare. Neposílá nic o hře ani o vás, ale jako při každém připojení server vidí síťovou adresu zařízení. Připomínky dárku chodí, jen když si je sami zapnete, a vypnete je na stejném místě v nastavení. Reklamy jsou jen vlastní, od NOVA Games: jsou uložené ve hře a zobrazí se, když je sami otevřete. Nejsou tu reklamní sítě ani sběr statistik. Fotku obchodu sdílíte jen vy sami: hra ji předá pouze aplikaci, kterou si vyberete, a nežádá o přístup ke galerii ani ke kontaktům.
 privacy.4.head | Резервная копия | Backup | Záloha
 privacy.4.text | Если на телефоне включено резервное копирование Android, система может сохранить копию прогресса в вашем аккаунте Google. Это включается и выключается в настройках телефона. | If Android backup is turned on, the system may keep a copy of your progress in your Google account. You can turn this on or off in the phone settings. | Pokud máte v telefonu zapnuté zálohování Androidu, systém může uložit kopii postupu do vašeho účtu Google. Zapnout nebo vypnout to můžete v nastavení telefonu.
 privacy.5.head | Google Play | Google Play | Google Play

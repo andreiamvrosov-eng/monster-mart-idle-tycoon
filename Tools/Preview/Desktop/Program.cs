@@ -37,6 +37,10 @@ namespace MonsterMart.Preview
         public int NoticeState { get; private set; } = 1;
         public void NoticeAsk() { NoticeState = 2; Console.WriteLine("notice ask"); }
         public void Notice(double seconds, string title, string text) { if (seconds > 0) Console.WriteLine($"notice in {seconds:0} s: {title} {text}"); }
+        public bool CanShare => true;
+        /// <summary>Просьба поделиться снимком: стенд сохраняет то, что ушло бы в другое приложение.</summary>
+        public int ShareBar = -1;
+        public void Share(int bar, string text) { ShareBar = bar; Console.WriteLine($"share ({bar}): {text}"); }
         private int m_Voice; private readonly HashSet<int> m_On = new HashSet<int>();
         public int Play(string p, float v, float pitch, bool loop) { Played.TryGetValue(p, out int n); Played[p] = n + 1; m_On.Add(++m_Voice); return m_Voice; }
         public void Stop(int v) => m_On.Remove(v);
@@ -86,7 +90,7 @@ namespace MonsterMart.Preview
                 }
             Directory.CreateDirectory(s_Out); bool temp = data == null; if (temp) data = Path.Combine(Path.GetTempPath(), "mm-stand-" + Environment.ProcessId); Directory.CreateDirectory(data);
             s_Gfx = new GlesGfx(s_W, s_H); s_Host = new Host(root, s_Gfx, data, lang) { Quiet = quiet };
-            if (chosen != null && s_Host.LoadPrefs().Length == 0) s_Host.SavePrefs("set.language=" + chosen + "\n");
+            if (chosen != null && s_Host.LoadPrefs().Length == 0) s_Host.SavePrefs("set.version=1\nset.language=" + chosen + "\n");
             if (script != null) lines.AddRange(File.ReadAllLines(script));
             var watch = Stopwatch.StartNew();
             PreviewEngine.Start(s_Host, new[] { typeof(MonsterMart.Game.GameManager).Assembly }, s_W, s_H, 420f * s_W / 1080f, new Rect(0, safeBottom, s_W, s_H - safeTop - safeBottom));
@@ -112,6 +116,9 @@ namespace MonsterMart.Preview
             {
                 case "run": Step(F(c[1])); break;
                 case "shot": PreviewEngine.Render(); s_Gfx.SaveMain(Path.Combine(s_Out, c[1] + ".png"), c.Length > 2 ? int.Parse(c[2]) : s_Shrink); Console.WriteLine($"снимок {c[1]}: вызовов отрисовки {PreviewEngine.DrawCalls}, треугольников {PreviewEngine.Triangles}"); break;
+                case "shared": // снимок, которым игрок решил поделиться
+                    if (s_Host.ShareBar < 0) { Fail("игра не просила поделиться снимком"); break; }
+                    PreviewEngine.Render(); s_Gfx.SaveMain(Path.Combine(s_Out, c[1] + ".png"), s_Shrink, s_Host.ShareBar); s_Host.ShareBar = -1; PreviewEngine.Shared(c.Length > 2 ? int.Parse(c[2]) : 0); break;
                 case "tap": Tap(F(c[1]) * s_W, (1f - F(c[2])) * s_H); break;
                 case "click": { Vector2 p = Find(c[1]); Tap(p.x, p.y); break; }
                 case "hold": { Vector2 p = Find(c[1]); Tap(p.x, p.y, F(c[2])); break; }

@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
@@ -16,6 +17,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.util.Base64;
 import android.view.DisplayCutout;
 import android.view.Gravity;
 import android.view.View;
@@ -339,6 +341,22 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public void notice(int seconds, String title, String text) { GiftReminder.set(MainActivity.this, seconds, title, text); }
+
+        /** Открывает системное окно «Поделиться» со снимком магазина. Кому его отправить, выбирает игрок; сама игра ничего не публикует. */
+        @JavascriptInterface
+        public boolean share(String picture, String text) {
+            Uri photo;
+            try {
+                photo = PhotoProvider.save(MainActivity.this, Base64.decode(picture, Base64.DEFAULT));
+            } catch (IOException | IllegalArgumentException noSpace) {
+                return false;
+            }
+            Intent send = new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, photo).putExtra(Intent.EXTRA_TEXT, text)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            send.setClipData(ClipData.newUri(getContentResolver(), getString(R.string.app_name), photo));
+            runOnUiThread(() -> startActivity(Intent.createChooser(send, null)));
+            return true;
+        }
 
         @JavascriptInterface
         public void quit() {

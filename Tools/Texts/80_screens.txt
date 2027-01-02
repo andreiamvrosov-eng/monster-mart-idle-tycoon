@@ -516,3 +516,16 @@ byte.bus | Полный автобус гостей! Разминай пальц
 ui.giant.peek | Кто это такой огромный?! | Who is that huge guy?! | Kdo je ten obr?! | 那个大家伙是谁？！
 byte.giant.peek | Босс… За магазином кто-то стоит. Кто-то ОЧЕНЬ большой. | Boss… Someone's standing behind the shop. Someone VERY big. | Šéfe… Za obchodem někdo stojí. Někdo HODNĚ velký. | 老板……店后面站着一个人。一个非常非常大的人。
 byte.giant.promise | Он вернётся за покупками, когда магазин дорастёт до {0} уровня! | He'll come back to shop when we reach shop level {0}! | Vrátí se nakupovat, až obchod dosáhne úrovně {0}! | 等商店升到{0}级，他会回来买东西！
+# Фоторежим: рамки, подписи к снимку, текст для системного окна «Поделиться»
+ui.photo.aim | Двигай, приближай и жми на камеру | Drag, zoom, then tap the camera | Posouvej, přibliž a klepni na foťák | 拖动、缩放，然后点相机
+ui.photo.pose | Все улыбаемся! | Everybody smile! | Všichni se smějte! | 大家笑一个！
+ui.photo.share | Поделиться | Share | Sdílet | 分享
+ui.photo.saved | Снимок сохранён | Photo saved | Fotka je uložená | 照片已保存
+ui.photo.screenshot | Чтобы сохранить кадр, сделай снимок экрана | Take a screenshot to keep this one | Fotku si ulož snímkem obrazovky | 请用截屏保存这张照片
+ui.photo.words | Мой магазин для монстров в MONSTER MART: IDLE TYCOON! Уровень {0}. | My monster shop in MONSTER MART: IDLE TYCOON! Level {0}. | Můj obchod pro příšery v MONSTER MART: IDLE TYCOON! Úroveň {0}. | 我在 MONSTER MART: IDLE TYCOON 里的怪物超市！{0}级。
+ui.photo.place | {0}, магазин {1} ур. | {0}, shop level {1} | {0}, obchod úrovně {1} | {0}，商店{1}级
+ui.photo.paper | МОНСТР-НОВОСТИ | MONSTER NEWS | MONSTER NOVINY | 怪物日报
+ui.photo.news_first | Открылся магазин для монстров! | A shop for monsters opens! | Otevřel se obchod pro příšery! | 怪物超市开张啦！
+ui.photo.news | Уже {0} сытых монстров! | {0} monsters fed so far! | Už {0} nasycených příšer! | 已经喂饱{0}位怪物！
+ui.photo.news_giant | В магазин заглянул великан! | Giant raids local shop! | Do obchodu nakoukl obr! | 巨人光临本店！
+ui.photo.quote | «Никого не съели», — хвастается хозяин | “Nobody got eaten,” says the owner | „Nikoho nesnědli,“ chlubí se majitel | 店主得意地说：“一个都没被吃掉。”

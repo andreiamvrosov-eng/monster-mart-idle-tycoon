@@ -13,7 +13,7 @@ namespace MonsterMart.Core
         public const string Litter = "litter", Repairs = "repairs", Restocks = "restocks", Deliveries = "deliveries", FiveStars = "five_stars";
         public const string Upgrades = "upgrades", ShelfUpgrades = "shelf_upgrades", ShopUpgrades = "shop_upgrades", MaxShelf = "max_shelf";
         public const string Quests = "quests", Eggs = "eggs", Looks = "looks", DecorPlaced = "decor", Prestiges = "prestiges", DailyGifts = "daily_gifts";
-        public const string PlayHours = "play_hours", SpecialSold = "special_sold", FloorCoins = "floor_coins", Lucky = "lucky", Buses = "buses";
+        public const string PlayHours = "play_hours", SpecialSold = "special_sold", FloorCoins = "floor_coins", Lucky = "lucky", Buses = "buses", Photos = "photos";
     }
 
     /// <summary>Счётчики для статистики, заданий, достижений и коллекции покупателей.</summary>

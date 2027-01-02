@@ -129,6 +129,7 @@ namespace MonsterMart.Preview
                 case "cam": Game.Camera.Jump(new UnityEngine.Vector2((float)N(c[1]), (float)N(c[2])), (float)N(c[3])); break;
                 case "coinsover": Expect(Sim.Wallet.Coins >= N(c[1]), "монет " + Sim.Wallet.Coins + ", ожидалось не меньше " + c[1]); break;
                 case "served": Expect(Sim.Stats.CustomersServed >= N(c[1]), "обслужено " + Sim.Stats.CustomersServed + ", ожидалось не меньше " + c[1]); break;
+                case "counted": Expect(Sim.Stats.Value(c[1]) >= N(c[2]), c[1] + ": " + Sim.Stats.Value(c[1]) + ", ожидалось не меньше " + c[2]); break;
                 case "shopis": Expect(Sim.Building.ShopLevel == (int)N(c[1]), "уровень магазина " + Sim.Building.ShopLevel + ", ожидался " + c[1]); break;
                 default: throw new Exception("неизвестная команда " + c[0]);
             }

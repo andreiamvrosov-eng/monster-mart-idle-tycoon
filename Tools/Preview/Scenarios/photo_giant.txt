@@ -1,0 +1,46 @@
+# Большой магазин и великан в фоторежиме: газета с его портретом, после съёмки камера возвращается к великану.
+run 7
+skip
+run 1.5
+calm
+noevents
+shop 30
+assort
+shelves
+hire all
+stock 3000
+fill
+checkouts
+guests zombie skeleton slime little_ghost robot witch dragon
+run 12
+calm
+run 4
+calm
+event giant_customer
+run 8.5
+calm
+shot g1_hud
+click Photo
+run 1
+shot g2_aim
+click Shutter
+run 1.6
+click Share
+shared g3_clean
+click Again
+click Frame
+click Frame
+run 0.2
+click Frame
+run 0.3
+click Shutter
+run 1.6
+click Share
+shared g4_news
+back
+back
+run 2.5
+missing Shutter
+exists Scan
+shot g5_back
+counted photos 2

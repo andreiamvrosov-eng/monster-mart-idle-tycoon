@@ -31,7 +31,7 @@ namespace MonsterMart.Game
 
         public ProductCluster(Transform parent)
         {
-            _root = new GameObject("Goods").transform;
+            _root = new GameObject("Products").transform;
             _root.SetParent(parent, false);
             for (int i = 0; i < Slots; i++)
             {

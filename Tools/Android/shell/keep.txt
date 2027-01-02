@@ -1,6 +1,6 @@
 # Имена, которые вызывает страница игры, менять нельзя. Остальное сжимается.
+# Части приложения из AndroidManifest.xml (экран, напоминание, снимок) защищают правила, которые составляет aapt2.
 -keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
--keep class com.novagames.monstermart.MainActivity { <init>(); }
 -keepattributes RuntimeVisibleAnnotations,LineNumberTable
 -renamesourcefileattribute SourceFile
 -dontwarn **

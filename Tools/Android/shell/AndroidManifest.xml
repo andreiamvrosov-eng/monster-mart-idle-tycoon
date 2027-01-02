@@ -29,6 +29,8 @@
             </intent-filter>
         </activity>
         <receiver android:name=".GiftReminder" android:exported="false" />
+        <!-- Снимок магазина: его прочитает только приложение, которое игрок сам выбрал в окне «Поделиться». -->
+        <provider android:name=".PhotoProvider" android:authorities="com.novagames.monstermart.photos" android:exported="false" android:grantUriPermissions="true" />
         <!-- Системный браузер, внутри которого идёт игра, не отправляет статистику и не проверяет адреса в сети. -->
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
         <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />

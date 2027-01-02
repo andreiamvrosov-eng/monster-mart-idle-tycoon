@@ -71,7 +71,7 @@ namespace MonsterMart.Game
         private Rect _safe;
         private int _width, _height;
         private float _scale;
-        private bool _photo, _hidden;
+        private bool _hidden;
 
         public readonly UiLayer WorldLayer, HudLayer, SheetLayer, EffectLayer, ModalLayer, TopLayer;
         public readonly TouchPad Pad;
@@ -111,7 +111,7 @@ namespace MonsterMart.Game
         public readonly TryOnBar TryOn;
         public readonly FurnitureEditor Furniture;
         public readonly PortalCurtain Portal;
-        private readonly PhotoFrame _photoFrame;
+        public readonly PhotoMode Photo;
 
         public UIManager(GameManager game, Transform parent)
         {
@@ -176,7 +176,7 @@ namespace MonsterMart.Game
             _modals.Add(Confirm = new ConfirmModal(game, ModalLayer));
             TryOn = new TryOnBar(game, TopLayer);
             Furniture = new FurnitureEditor(game, TopLayer);
-            _photoFrame = new PhotoFrame(game, TopLayer);
+            Photo = new PhotoMode(game, TopLayer);
             Portal = new PortalCurtain(TopLayer);
         }
 
@@ -191,7 +191,7 @@ namespace MonsterMart.Game
 
         public SheetKind Opened { get; private set; }
         public Sheet OpenedSheet { get { return Opened == SheetKind.None ? null : _sheets[Opened]; } }
-        public bool PhotoMode { get { return _photo; } }
+        public bool PhotoMode { get { return Photo.Active; } }
 
         public bool ModalOpen
         {
@@ -263,25 +263,24 @@ namespace MonsterMart.Game
         }
 
         /// <summary>Идёт примерка, расстановка мебели или съёмка: игра не показывает окна сама.</summary>
-        public bool Busy { get { return _photo || _hidden || TryOn.Active || Furniture.Active || Portal.Playing; } }
+        public bool Busy { get { return Photo.Active || _hidden || TryOn.Active || Furniture.Active || Portal.Playing; } }
 
         /// <summary>Спрятать интерфейс ради красивого снимка экрана.</summary>
         public void SetPhotoMode(bool on)
         {
-            if (_photo == on) return;
-            _photo = on;
-            if (on) { CloseSheet(); AudioManager.Play("shutter"); }
+            if (Photo.Active == on) return;
+            if (on) CloseSheet();
             Ui.Show(HudLayer.Canvas, !on);
             Badges.SetVisible(!on);
             Floats.SetVisible(!on);
             Ui.Show(EffectLayer.Canvas, !on);
-            _photoFrame.Show(on);
+            if (on) Photo.Begin(); else Photo.End();
         }
 
         /// <summary>Кнопка «Назад»: закрывает верхнее окно. false — закрывать нечего.</summary>
         public bool Back()
         {
-            if (_photo) { SetPhotoMode(false); return true; }
+            if (Photo.Active) { if (!Photo.Back()) SetPhotoMode(false); return true; }
             Modal top = null;
             for (int i = 0; i < _modals.Count; i++)
                 if (_modals[i].Active && (top == null || _modals[i].Order > top.Order)) top = _modals[i];
@@ -329,6 +328,7 @@ namespace MonsterMart.Game
             Toasts.Tick(dt);
             Flight.Tick(dt);
             Portal.Tick(dt);
+            Photo.Tick(dt);
         }
     }
 }

@@ -520,6 +520,7 @@ namespace MonsterMart.Core
             A(l, Metric.Prestiges, 1, 3, 10);
             A(l, Metric.DailyGifts, 1, 7, 30, 100);
             A(l, Metric.PlayHours, 1, 10, 50, 100);
+            A(l, Metric.Photos, 1, 10, 50);
         }
 
         private static void A(List<AchievementDefinition> l, string metric, params double[] targets)

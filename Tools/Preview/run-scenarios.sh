@@ -26,10 +26,11 @@ job() {
     saves) saves ;;
     lowfps) run lowfps lowfps --fps 4 ;;
     layout) run layout layout; run layout_small layout --size 720x1280 --lang cs; run layout_tablet layout --size 1600x2176 --lang en ;;
+    photo) run photo photo; run photo_giant photo_giant --lang ru ;;
     *) run "$1" "$1" ;;
   esac
 }
 export -f run saves job; export out
-names=("$@"); [ ${#names[@]} = 0 ] && names=(session growth saves panels layout tutorial quality cloud lowfps privacy skip)
+names=("$@"); [ ${#names[@]} = 0 ] && names=(session growth saves panels street photo layout tutorial quality cloud lowfps privacy skip)
 printf '%s\n' "${names[@]}" | xargs -P 3 -I{} bash -c 'job {}' | tee "$out/total.txt"
 ! grep -q ОШИБКИ "$out/total.txt"

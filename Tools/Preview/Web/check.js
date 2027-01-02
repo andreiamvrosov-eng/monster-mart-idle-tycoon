@@ -34,9 +34,25 @@ async function shop(game) {
 
 /** Пропускает вступление и немного нажимает, как игрок. */
 async function play(game, name, top) {
-  await shop(game); await sleep(1500); await game.page.touchscreen.tap(359, 85 + top); await sleep(2500);
-  for (const [x, y] of [[290, 560], [206, 300], [330, 750], [330, 750], [330, 750], [330, 750]]) { await game.page.touchscreen.tap(x, y); await sleep(700); }
+  await shop(game); await sleep(5000); await game.page.touchscreen.tap(359, 85 + top); await sleep(2800);
+  await game.page.screenshot({ path: path.join(OUT, name + '_0.png') });
+  for (const [x, y] of [[206, 597], [206, 300], [330, 750], [330, 750], [330, 750], [330, 750]]) { await game.page.touchscreen.tap(x, y); await sleep(700); }
   await game.page.screenshot({ path: path.join(OUT, name + '_1.png') });
+}
+
+/** Фоторежим: камера, затвор, «Поделиться». Координаты — кнопки первого уровня магазина на экране 412×892. */
+async function photo(game, name, top) {
+  const tap = async (x, y, ms) => { await game.page.touchscreen.tap(x, y); await sleep(ms); };
+  await tap(385, top + 183, 900); await game.page.screenshot({ path: path.join(OUT, name + '_aim.png') });
+  await tap(206, PHONE.viewport.height - 46 - (top ? 40 : 0), 2200); await game.page.screenshot({ path: path.join(OUT, name + '_photo.png') });
+  await tap(206, PHONE.viewport.height - 46 - (top ? 40 : 0), 2500); await game.page.screenshot({ path: path.join(OUT, name + '_shared.png') });
+}
+
+/** Размер картинки JPEG, если это она. */
+function jpeg(data) {
+  if (!data || data.length < 1000 || data[0] !== 0xff || data[1] !== 0xd8) return null;
+  for (let at = 2; at < data.length - 9;) { const size = data.readUInt16BE(at + 2); if (data[at + 1] >= 0xc0 && data[at + 1] <= 0xc2) return { h: data.readUInt16BE(at + 5), w: data.readUInt16BE(at + 7) }; at += 2 + size; }
+  return null;
 }
 
 /** Читает сохранение и возвращает время игры и число запусков: по ним видно, что прогресс продолжился. */
@@ -66,7 +82,17 @@ async function file(chromium) {
   await twice('file', async () => {
     const context = await chromium.launchPersistentContext(profile, { ...PHONE, offline: true });
     context.on('request', r => { if (/^(https?|wss?):/.test(r.url())) outside.push(r.url()); });
-    return { context, ...await start(context, 'file://' + path.join(DIST, 'MonsterMart.html')) };
+    const game = { context, ...await start(context, 'file://' + path.join(DIST, 'MonsterMart.html')) };
+    // Системного окна «Поделиться» нет: игра показывает снимок и кнопку «Сохранить».
+    game.extra = async () => {
+      await game.page.evaluate(() => { delete Navigator.prototype.canShare; delete Navigator.prototype.share; }); await photo(game, 'file', 0);
+      const [save] = await Promise.all([game.page.waitForEvent('download', { timeout: 8000 }).catch(() => null), game.page.click('#photoSave', { timeout: 4000 }).catch(() => null)]);
+      const size = save && jpeg(fs.readFileSync(await save.path()));
+      expect('file', size && size.w === 1080 && size.h > 1800 && save.suggestedFilename() === 'monster-mart.jpg', `снимок сохраняется на устройство: ${size ? size.w + '×' + size.h : 'нет'}`);
+      await game.page.click('#photoClose', { timeout: 4000 }).catch(() => null);
+      expect('file', await game.page.evaluate(() => document.getElementById('photo').hidden), 'после снимка игра продолжается');
+    };
+    return game;
   }, stored, 0);
   const unknown = outside.filter(u => !u.startsWith('https://1.1.1.1/cdn-cgi/trace'));
   expect('file', !unknown.length, 'никаких адресов, кроме точного времени: ' + (unknown[0] || 'верно'));
@@ -83,7 +109,14 @@ async function site(chromium) {
   const profile = fs.mkdtempSync(path.join(OUT, 'site-'));
   await twice('site', async () => {
     const context = await chromium.launchPersistentContext(profile, PHONE);
-    return { context, ...await start(context, `http://127.0.0.1:${server.address().port}/`) };
+    // Подменённое системное окно «Поделиться»: запоминает, что ему передали.
+    await context.addInitScript(() => { navigator.canShare = d => !!d.files; navigator.share = async d => { window.shared = { type: d.files[0].type, size: d.files[0].size, text: d.text }; }; });
+    const game = { context, ...await start(context, `http://127.0.0.1:${server.address().port}/`) };
+    game.extra = async () => {
+      await photo(game, 'site', 0); const got = await game.page.evaluate(() => window.shared);
+      expect('site', got && got.type === 'image/jpeg' && got.size > 20000 && /MONSTER MART/.test(got.text), `снимок уходит в окно «Поделиться»: ${got ? Math.round(got.size / 1024) + ' КБ, «' + got.text + '»' : 'нет'}`);
+    };
+    return game;
   }, stored, 0);
   server.close();
   const parts = fs.readdirSync(dir).filter(n => /^game\d*\.txt$/.test(n));
@@ -112,11 +145,15 @@ async function app(chromium) {
         write: (k, v) => { d[k] = v; nodeWrite(k, v); }, remove: k => { delete d[k]; nodeWrite(k, null); },
         haptic: k => nodeTell('haptic', k), quit: () => nodeTell('quit', 0),
         time: id => { nodeTell('time', id); setTimeout(() => window.monsterMart && monsterMart.time(id, 204, Math.floor(Date.now() / 1000)), 300); },
-        noticeState: () => allowed, noticeAsk: () => { allowed = 2; nodeTell('ask', 0); }, notice: (s, title, text) => nodeTell('notice', s + ' ' + title + ' ' + text)
+        noticeState: () => allowed, share: (picture, text) => { nodeTell('share', { picture, text }); return true; }, noticeAsk: () => { allowed = 2; nodeTell('ask', 0); }, notice: (s, title, text) => nodeTell('notice', s + ' ' + title + ' ' + text)
       };
     }, { ...disk });
     const game = { context, ...await start(context, 'https://appassets.androidplatform.net/index.html') };
     game.extra = async () => {
+      await photo(game, 'app', 90); const sent = told.find(t => t[0] === 'share'), data = sent && Buffer.from(sent[1].picture, 'base64'), size = jpeg(data);
+      if (data) fs.writeFileSync(path.join(OUT, 'app_shared.jpg'), data);
+      expect('app', size && size.w === 1080 && size.h > 1700 && /MONSTER MART/.test(sent[1].text), `снимок уходит телефону: ${size ? `${size.w}×${size.h}, ${Math.round(data.length / 1024)} КБ` : 'нет'}`);
+      for (let i = 0; i < 2; i++) { await game.page.evaluate(() => monsterMart.back()); await sleep(900); }
       expect('app', await game.page.evaluate(() => monsterMart.back()), 'кнопка «Назад» доходит до игры');
       await sleep(1200); await game.page.screenshot({ path: path.join(OUT, 'app_back.png') });
       for (const y of [520, 540, 560, 580, 600]) { if (told.some(t => t[0] === 'quit')) break; await game.page.touchscreen.tap(290, y); await sleep(700); }

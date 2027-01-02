@@ -31,6 +31,10 @@ namespace UnityEngine
         int NoticeState { get; }
         void NoticeAsk();
         void Notice(double seconds, string title, string text);
+        /// <summary>Умеет ли устройство отдать картинку другому приложению.</summary>
+        bool CanShare { get; }
+        /// <summary>Снять следующий кадр выше нижней полосы (высота в точках) и предложить отправить. Ответ приходит в PreviewEngine.Shared.</summary>
+        void Share(int bar, string text);
     }
     public interface IAudioHost
     {
@@ -58,6 +62,8 @@ namespace UnityEngine
         public static void Focus(bool focused) => PlayerLoop.Send(Message.OnApplicationFocus, focused);
         /// <summary>Ответ на запрос: код (0 — связи нет) и время сервера в секундах с 1970 года.</summary>
         public static void Respond(int id, int code, double unixSeconds) => Networking.UnityWebRequest.Answer(id, code, unixSeconds);
+        /// <summary>Чем закончилась отправка снимка: 0 — окно открыто, 1 — снимок сохранён, 2 — игрок передумал, 3 — не вышло.</summary>
+        public static void Shared(int code) => PreviewDevice.EndShare(code);
         public static int DrawCalls => FrameRenderer.DrawCalls;
         public static int Triangles => FrameRenderer.Triangles;
         public static int ErrorCount => Debug.Errors;
@@ -278,13 +284,17 @@ namespace UnityEngine
     public static class PreviewDevice
     {
         public static int Memory = 6000, Cores = 8;
-        public static string Version = "0.4.0";
+        public static string Version = "0.5.0";
         public static void Haptic(int kind) => PreviewEngine.Host.Haptic(kind);
         /// <summary>Напоминания: 0 — здесь их нет, 1 — телефон пока не разрешает, 2 — можно.</summary>
         public static int NoticeState() => PreviewEngine.Host.NoticeState;
         public static void NoticeAsk() => PreviewEngine.Host.NoticeAsk();
         /// <summary>Напомнить через столько секунд; ноль — отменить.</summary>
         public static void Notice(double seconds, string title, string text) => PreviewEngine.Host.Notice(seconds, title, text);
+        private static Action<int> s_Shared;
+        public static bool CanShare => PreviewEngine.Host.CanShare;
+        public static void Share(int bar, string text, Action<int> done) { s_Shared = done; PreviewEngine.Host.Share(bar, text); }
+        internal static void EndShare(int code) { Action<int> done = s_Shared; s_Shared = null; done?.Invoke(code); }
     }
     public static class SystemInfo
     {

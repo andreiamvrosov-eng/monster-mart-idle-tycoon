@@ -163,6 +163,7 @@ namespace MonsterMart.Game
                 case Metric.PlayHours: return "moon";
                 case Metric.SpecialSold: return "gift";
                 case Metric.FloorCoins: return "coins";
+                case Metric.Photos: return "camera";
                 default: return "star";
             }
         }

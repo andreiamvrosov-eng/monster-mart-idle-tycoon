@@ -127,7 +127,7 @@ def player():
   allowFullscreenSwitch: 1
   fullscreenMode: 3
   loadStoreDebugModeEnabled: 0
-  bundleVersion: 0.4.0
+  bundleVersion: 0.5.0
   preloadedAssets: []
   enableFrameTimingStats: 0
   allowHDRDisplaySupport: 0
@@ -144,7 +144,7 @@ def player():
     Standalone: com.novagames.monstermart
   buildNumber: {{}}
   overrideDefaultApplicationIdentifier: 1
-  AndroidBundleVersionCode: 2
+  AndroidBundleVersionCode: 3
   AndroidMinSdkVersion: 26
   AndroidTargetSdkVersion: 36
   AndroidPreferredInstallLocation: 0
@@ -524,6 +524,7 @@ def others():
     "com.unity.ugui": "2.0.0",
     "com.unity.modules.androidjni": "1.0.0",
     "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
     "com.unity.modules.imgui": "1.0.0",
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.ui": "1.0.0",

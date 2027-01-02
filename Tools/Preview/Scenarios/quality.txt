@@ -40,6 +40,11 @@ shot k5_far
 click Photo
 run 0.8
 shot k6_photo
+missing Settings
 tap 0.5 0.5
 run 0.6
+exists Shutter
+click Bar/Exit
+run 0.6
+missing Shutter
 exists Settings

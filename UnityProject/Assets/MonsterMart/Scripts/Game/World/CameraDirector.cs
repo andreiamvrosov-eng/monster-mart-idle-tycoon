@@ -35,11 +35,15 @@ namespace MonsterMart.Game
             bool now = giant.Active;
             if (now == _giant) return;
             _giant = now;
-            if (now)
-            {
-                _game.Ui.CloseSheet();
-                _camera.Frame(giant.View, 0.225f, 0.12f, 0.03f, 1.6f);
-            }
+            if (now) _game.Ui.CloseSheet();
+            // Игрок сам выбирает кадр в фоторежиме: уход великана камеру не дёргает.
+            if (now || !_game.Ui.PhotoMode) Return();
+        }
+
+        /// <summary>Вернуть обычный вид: весь магазин, а если в гостях великан, то вместе с ним.</summary>
+        public void Return()
+        {
+            if (_giant) _camera.Frame(_world.Events.Giant.View, 0.225f, 0.12f, 0.03f, 1.6f);
             else _camera.GoHome();
         }
     }

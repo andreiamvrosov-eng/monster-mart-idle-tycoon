@@ -340,37 +340,4 @@ namespace MonsterMart.Game
             }
         }
     }
-
-    /// <summary>Режим снимка: рамка с логотипом, касание возвращает интерфейс.</summary>
-    public sealed class PhotoFrame
-    {
-        private readonly RectTransform _root;
-        private readonly CanvasGroup _hint;
-        private readonly GameText _hintText;
-
-        public PhotoFrame(GameManager game, UiLayer layer)
-        {
-            _root = Ui.Node("Photo", layer.Safe).Stretch();
-            UiTouchArea area = Ui.Area("Exit", _root).Stretch();
-            area.gameObject.AddComponent<UiClick>().Clicked = () => game.Ui.SetPhotoMode(false);
-            RectTransform brand = Ui.Node("Brand", _root).Place(Ui.Bottom, 0f, 40f, 620f, 130f);
-            Ui.Icon("Logo", brand, "logo").Place(Ui.Left, 0f, 0f, 124f, 124f);
-            Ui.Title("Name", brand, "MONSTER MART", 56f, UiTheme.White, TextAnchor.LowerLeft).Place(Ui.TopLeft, 138f, -8f, 480f, 66f).Gradient(UiTheme.White, UiTheme.Green);
-            Ui.Label("Studio", brand, "NOVA Games", 28f, UiTheme.Muted, TextAnchor.UpperLeft).Place(Ui.TopLeft, 140f, -76f, 460f, 40f);
-            UiShape plate = Ui.Panel("Hint", _root, UiTheme.Pill()).Place(Ui.Top, 0f, -40f, 640f, 76f);
-            _hintText = Ui.Label("Text", plate.transform, "", 30f, UiTheme.White, TextAnchor.MiddleCenter).Stretch(20f, 0f, 20f, 0f);
-            _hintText.Shrink = true;
-            _hint = Ui.Group(plate);
-            Ui.Show(_root, false);
-        }
-
-        public void Show(bool on)
-        {
-            Ui.Show(_root, on);
-            if (!on) return;
-            _hintText.Text = L.Get("ui.photo_hint");
-            _hint.alpha = 1f;
-            Tween.After(_hint, 1.6f, () => Tween.Fade(_hint, 0f, 0.5f));
-        }
-    }
 }

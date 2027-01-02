@@ -30,6 +30,8 @@ namespace MonsterMart.Preview
         [JSImport("sys.noticeState", "mm")] private static partial int JsNoticeState();
         [JSImport("sys.noticeAsk", "mm")] private static partial void JsNoticeAsk();
         [JSImport("sys.notice", "mm")] private static partial void JsNotice(double seconds, string title, string text);
+        [JSImport("sys.canShare", "mm")] private static partial bool JsCanShare();
+        [JSImport("sys.share", "mm")] private static partial void JsShare(int bar, string text);
         private readonly Dictionary<string, byte[]> _files = new Dictionary<string, byte[]>();
         public WebHost(string data, SystemLanguage language) { PersistentPath = data; Language = language; }
         public void Add(string path, byte[] data) => _files[path] = data;
@@ -52,6 +54,8 @@ namespace MonsterMart.Preview
         public int NoticeState => JsNoticeState();
         public void NoticeAsk() => JsNoticeAsk();
         public void Notice(double seconds, string title, string text) => JsNotice(seconds, title, text);
+        public bool CanShare => JsCanShare();
+        public void Share(int bar, string text) => JsShare(bar, text);
         public int Play(string path, float volume, float pitch, bool loop) => JsPlay(path, volume, pitch, loop);
         public void Stop(int voice) => JsStop(voice);
         public void SetVolume(int voice, float volume) => JsVolume(voice, volume);
@@ -102,6 +106,7 @@ namespace MonsterMart.Preview
         [JSExport] internal static void Back(bool down) => UnityEngine.Input.PreviewKey(KeyCode.Escape, down);
         [JSExport] internal static void Pause(bool paused) { PreviewEngine.Pause(paused); if (paused) StoreFiles(); }
         [JSExport] internal static void Time(int id, int code, double unixSeconds) => PreviewEngine.Respond(id, code, unixSeconds);
+        [JSExport] internal static void Shared(int code) => PreviewEngine.Shared(code);
         [JSExport] internal static string Stats() => $"{PreviewEngine.DrawCalls};{PreviewEngine.Triangles};{PreviewEngine.ErrorCount};{PreviewEngine.ObjectCount};{GC.GetTotalMemory(false) / 1048576}";
 
         // Файлы сохранения живут в памяти страницы, поэтому их копия всегда лежит в хранилище браузера или на диске телефона.

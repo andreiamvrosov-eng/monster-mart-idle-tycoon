@@ -673,6 +673,8 @@ namespace MonsterMart.Game
             _medals.SetDot(_sim.Achievements.Ready, null, UiTheme.Green);
             _gift.SetDot(_sim.Daily.CanClaim ? 1 : 0, "!", UiTheme.Green);
             _events.SetDot(_sim.Seasons.Ready, null, UiTheme.Green);
+            // Великан в магазине — лучший повод для снимка.
+            _photo.SetDot(_game.World.Events.Giant.Active ? 1 : 0, "!", UiTheme.Gold);
             Ui.Show(_avatarDot, !calm && _sim.LevelRoad.Ready > 0);
             SeasonDefinition season = _sim.Seasons.Current;
             _events.Icon.Icon = season != null ? Art.Season(season.id) : "party";

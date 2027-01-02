@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MonsterMart.Game
 {
-    public enum Pose { Idle, Browse, Carry, Cheer, Angry, Work, Wave, Sleep, Sweep, Fix, Think }
+    public enum Pose { Idle, Browse, Carry, Cheer, Angry, Work, Wave, Sleep, Sweep, Fix, Think, Tada }
     /// <summary>
     /// Процедурная анимация персонажа: походка, дыхание, моргание, жесты. Каждый вид движется по-своему —
     /// зомби шаркает, скелет частит, слизень прыгает, призрак плывёт, робот катится, голем топает, паук перебирает лапами.
@@ -11,6 +11,10 @@ namespace MonsterMart.Game
     public sealed class CharacterRig
     {
         private enum Gait { Shuffle, Brisk, Hop, Float, Roll, Tentacles, Hover, Waddle, Stomp, Crawl, Flap, HandStand }
+        /// <summary>Общий снимок: все, кто в кадре, бросают дела, поворачиваются к камере и позируют.</summary>
+        public static bool Posing;
+        private const float ToCamera = 225f;
+
         public readonly ModelInstance Model;
         public readonly string Kind;
         public Pose Pose = Pose.Idle;
@@ -189,11 +193,22 @@ namespace MonsterMart.Game
 
         public void Tick(float dt)
         {
+            Pose pose = Pose;
+            float speed = Speed, wanted = _targetYaw, squint = Squint;
+            Vector2 look = Look;
+            if (Posing)
+            {
+                // Кто с коробкой, тот её и показывает.
+                if (pose != Pose.Carry) pose = Pose.Tada;
+                wanted = ToCamera + (_seed - 5f) * 3.2f;
+                speed = squint = 0f;
+                look = new Vector2(0f, 14f);
+            }
             _time += dt;
-            _walk = To(_walk, Speed > 0.05f ? 1f : 0f, 1f - Mathf.Exp(-dt * 10f));
+            _walk = To(_walk, speed > 0.05f ? 1f : 0f, 1f - Mathf.Exp(-dt * 10f));
             float cadence = _gait == Gait.Shuffle ? 5.2f : _gait == Gait.Hop ? 5.6f : _gait == Gait.Stomp ? 4.0f : _gait == Gait.Waddle ? 5.8f : 5f;
-            _phase += dt * Speed * cadence;
-            float turn = Mathf.DeltaAngle(_yaw, _targetYaw);
+            _phase += dt * speed * cadence;
+            float turn = Mathf.DeltaAngle(_yaw, wanted);
             _yaw += turn * (1f - Mathf.Exp(-dt * 9f));
             Transform.localRotation = Quaternion.Euler(0f, _yaw, 0f);
 
@@ -202,11 +217,11 @@ namespace MonsterMart.Game
             float jolt = _jolt.Value;
 
             float t = _time, s = Mathf.Sin(_phase), c = Mathf.Cos(_phase), breath = Mathf.Sin(t * 1.9f);
-            float armRx = -4f + breath * 2f, armLx = -4f - breath * 2f, armRz = 7f + breath, armLz = -7f - breath, handX = -8f, handLx = Pose == Pose.Cheer ? -8f : -10f;
-            float bodyX = 0f, bodyZ = 0f, headX = 0f, headY = Look.x, headZ = Mathf.Sin(t * 0.7f) * 2f, hop = 0f, lid = Squint;
-            headX -= Look.y;
+            float armRx = -4f + breath * 2f, armLx = -4f - breath * 2f, armRz = 7f + breath, armLz = -7f - breath, handX = -8f, handLx = pose == Pose.Cheer ? -8f : -10f;
+            float bodyX = 0f, bodyZ = 0f, headX = 0f, headY = look.x, headZ = Mathf.Sin(t * 0.7f) * 2f, hop = 0f, lid = squint;
+            headX -= look.y;
 
-            switch (Pose)
+            switch (pose)
             {
                 case Pose.Browse:
                 {
@@ -259,6 +274,24 @@ namespace MonsterMart.Game
                     headZ = Mathf.Sin(t * 6f) * 6f;
                     headX = -6f;
                     break;
+                case Pose.Tada:
+                {
+                    // «Та-дам!» У каждого по-своему: прыжок с поднятыми руками, рука на поясе, наклон. Руки в стороны: за большой головой их не видно.
+                    int style = (int)(_seed * 7f) % 3;
+                    float beat = Mathf.Sin(t * 9f) * 9f;
+                    armRx = armLx = -14f;
+                    armRz = 134f + beat;
+                    armLz = style == 1 ? -46f : -134f + beat;
+                    handX = 0f;
+                    handLx = style == 1 ? -74f : 0f;
+                    hop = style == 0 ? 0.08f + Mathf.Abs(Mathf.Sin(t * 7f)) * 0.24f : 0f;
+                    headX = -7f;
+                    headZ = style == 0 ? 0f : style == 1 ? -11f : 11f;
+                    bodyX = -3f;
+                    bodyZ = style == 2 ? 7f : style == 1 ? -5f : 0f;
+                    lid = 0f;
+                    break;
+                }
                 case Pose.Carry:
                     // Несёт коробку перед собой двумя руками.
                     armRx = -62f + s * 3f * _walk; armLx = -62f - s * 3f * _walk;
@@ -310,7 +343,7 @@ namespace MonsterMart.Game
                     armRx = armLx = -8f;
                     break;
             }
-            if (Holding && Pose != Pose.Cheer && Pose != Pose.Wave && Pose != Pose.Browse)
+            if (Holding && pose != Pose.Cheer && pose != Pose.Wave && pose != Pose.Browse && pose != Pose.Tada)
             {
                 float arm = -46f + s * 4f * _walk;
                 if (_leftHold) { armLx = arm; armLz = -3f; handLx = -34f; }
@@ -324,7 +357,7 @@ namespace MonsterMart.Game
             _handLx = To(_handLx, handLx, k);
             _bodyX = To(_bodyX, bodyX, k); _bodyZ = To(_bodyZ, bodyZ, k);
             _headX = To(_headX, headX, k); _headY = To(_headY, headY, k); _headZ = To(_headZ, headZ, k);
-            _hop = To(_hop, hop, Pose == Pose.Cheer ? 1f : k);
+            _hop = To(_hop, hop, pose == Pose.Cheer || pose == Pose.Tada ? 1f : k);
 
             float swing = _walk * 26f, lift = 0f, roll = 0f, lean = 0f, squash = breath * 0.010f + jolt;
             float legR = 0f, legL = 0f, addR = 0f, addL = 0f;
@@ -364,7 +397,7 @@ namespace MonsterMart.Game
                     addL = -18f - Mathf.Sin(t * 3.1f + 1f) * 16f;
                     break;
                 case Gait.Roll:
-                    if (_wheel != null) _wheel.localRotation *= Quaternion.Euler(Speed * dt * 440f, 0f, 0f);
+                    if (_wheel != null) _wheel.localRotation *= Quaternion.Euler(speed * dt * 440f, 0f, 0f);
                     lean = 7f * _walk + Mathf.Sin(t * 2.2f) * 1.6f;
                     roll = Mathf.Sin(t * 1.6f) * 1.6f;
                     lift = Mathf.Sin(_phase * 2f) * 0.008f * _walk;
@@ -485,13 +518,13 @@ namespace MonsterMart.Game
                 _flame.localScale = new Vector3(2f - f, f, 2f - f);
             }
             if (_toolBone != null) _toolBone.localScale = Vector3.one * Mathf.Max(0.001f, Tool);
-            float chat = Pose == Pose.Cheer || _faceHold > 0f ? Mathf.Abs(Mathf.Sin(t * 14f)) * 13f : Mathf.Max(0f, Mathf.Sin(t * 0.9f + _seed) - 0.93f) * 90f;
+            float chat = pose == Pose.Cheer || _faceHold > 0f ? Mathf.Abs(Mathf.Sin(t * 14f)) * 13f : Mathf.Max(0f, Mathf.Sin(t * 0.9f + _seed) - 0.93f) * 90f;
             Rot(_jaw, chat, 0f, 0f);
 
-            TickEyes(dt, lid);
+            TickEyes(dt, lid, look);
         }
 
-        private void TickEyes(float dt, float lid)
+        private void TickEyes(float dt, float lid, Vector2 look)
         {
             _blinkAt -= dt;
             if (_blinkAt <= 0f) { _blink = 0.17f; _blinkAt = Random.Range(1.6f, 4.8f); }
@@ -501,7 +534,7 @@ namespace MonsterMart.Game
             float angle = Mathf.Max(close, _lid) * 74f;
             Rot(_lidR, angle, 0f, 0f);
             Rot(_lidL, angle, 0f, 0f);
-            float px = Mathf.Clamp(Look.x * 0.35f + Mathf.Sin(_time * 0.6f + _seed) * 6f, -15f, 15f), py = Mathf.Clamp(-Look.y * 0.35f, -10f, 10f);
+            float px = Mathf.Clamp(look.x * 0.35f + Mathf.Sin(_time * 0.6f + _seed) * 6f, -15f, 15f), py = Mathf.Clamp(-look.y * 0.35f, -10f, 10f);
             Rot(_pupilR, py, px, 0f);
             Rot(_pupilL, py, px, 0f);
             if (!_hasScreen) return;

@@ -181,7 +181,12 @@ namespace MonsterMart.Preview
         }
         private static void Resolve(Target t) { glBindFramebuffer(READ, t.fbo); glBindFramebuffer(DRAW, t.resolve); glBlitFramebuffer(0, 0, t.w, t.h, 0, 0, t.w, t.h, 0x4000, 0x2600); }
 
-        public void SaveMain(string path, int divide = 1) { Resolve(m_Main); glBindFramebuffer(FB, m_Main.resolve); byte[] px = Read(m_Main.w, m_Main.h); glBindFramebuffer(FB, m_Main.fbo); Png.Save(path, px, m_Main.w, m_Main.h, false, divide); }
+        public void SaveMain(string path, int divide = 1, int skip = 0)
+        {
+            Resolve(m_Main); glBindFramebuffer(FB, m_Main.resolve); byte[] px = Read(m_Main.w, m_Main.h); glBindFramebuffer(FB, m_Main.fbo);
+            if (skip > 0) px = px.AsSpan(skip * m_Main.w * 4).ToArray(); // без нижней полосы с кнопками
+            Png.Save(path, px, m_Main.w, m_Main.h - skip, false, divide);
+        }
         public void SaveTarget(string path, int target) { Target t = m_Target[target]; glBindFramebuffer(FB, t.resolve); byte[] px = Read(t.w, t.h); glBindFramebuffer(FB, m_Main.fbo); Png.Save(path, px, t.w, t.h, true, 1); }
         private static byte[] Read(int w, int h) { var px = new byte[w * h * 4]; fixed (byte* p = px) glReadPixels(0, 0, w, h, 0x1908, 0x1401, p); return px; }
     }

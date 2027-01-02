@@ -18,7 +18,6 @@ ui.level_short = Úr. {0}
 ui.level_up = Úroveň {0}!
 ui.tip = spropitné +{0}$
 ui.skip = Přeskočit
-ui.photo_hint = Klepni na obrazovku a vrátíš se
 
 # Общие подписи
 ui.cancel = Zrušit
@@ -284,13 +283,13 @@ rank.nova_god = Bůh NOVA
 
 # Политика конфиденциальности. Из этих же строк собирается страница для Google Play: Tools/Store/privacy.py
 privacy.title = Zásady ochrany osobních údajů
-privacy.date = Platí od 1. ledna 2027
+privacy.date = Platí od 2. ledna 2027
 privacy.1.head = Stručně
 privacy.1.text = Monster Mart: Idle Tycoon je hra studia NOVA Games. Neshromažďuje, nesdílí ani neprodává osobní údaje. Registrace není potřeba.
 privacy.2.head = Co zůstává v telefonu
 privacy.2.text = Herní postup a nastavení. Jsou uložené jen v tomto telefonu, studio je nedostává.
 privacy.3.head = Internet a oprávnění
-privacy.3.text = Hrát můžete bez internetu. Připojení je potřeba jen pro denní dárek: hra se ptá na přesný čas serveru Google, v prohlížeči stránky hry nebo serveru Cloudflare. Neposílá nic o hře ani o vás, ale jako při každém připojení server vidí síťovou adresu zařízení. Připomínky dárku chodí, jen když si je sami zapnete, a vypnete je na stejném místě v nastavení. Reklamy jsou jen vlastní, od NOVA Games: jsou uložené ve hře a zobrazí se, když je sami otevřete. Nejsou tu reklamní sítě ani sběr statistik.
+privacy.3.text = Hrát můžete bez internetu. Připojení je potřeba jen pro denní dárek: hra se ptá na přesný čas serveru Google, v prohlížeči stránky hry nebo serveru Cloudflare. Neposílá nic o hře ani o vás, ale jako při každém připojení server vidí síťovou adresu zařízení. Připomínky dárku chodí, jen když si je sami zapnete, a vypnete je na stejném místě v nastavení. Reklamy jsou jen vlastní, od NOVA Games: jsou uložené ve hře a zobrazí se, když je sami otevřete. Nejsou tu reklamní sítě ani sběr statistik. Fotku obchodu sdílíte jen vy sami: hra ji předá pouze aplikaci, kterou si vyberete, a nežádá o přístup ke galerii ani ke kontaktům.
 privacy.4.head = Záloha
 privacy.4.text = Pokud máte v telefonu zapnuté zálohování Androidu, systém může uložit kopii postupu do vašeho účtu Google. Zapnout nebo vypnout to můžete v nastavení telefonu.
 privacy.5.head = Google Play
@@ -744,6 +743,8 @@ achievement.prestiges.name = Znovu a znovu
 achievement.prestiges.desc = Znovuzrození: {0}
 achievement.daily_gifts.name = Každý den
 achievement.daily_gifts.desc = Denních dárků: {0}
+achievement.photos.name = Úsměv, prosím!
+achievement.photos.desc = Vyfocených snímků: {0}
 achievement.play_hours.name = Štamgast
 achievement.play_hours.desc = Hodin ve hře: {0}
 
@@ -1509,3 +1510,17 @@ byte.bus = Plný autobus hostů! Rozcvič si prsty, šéfe!
 ui.giant.peek = Kdo je ten obr?!
 byte.giant.peek = Šéfe… Za obchodem někdo stojí. Někdo HODNĚ velký.
 byte.giant.promise = Vrátí se nakupovat, až obchod dosáhne úrovně {0}!
+
+# Фоторежим: рамки, подписи к снимку, текст для системного окна «Поделиться»
+ui.photo.aim = Posouvej, přibliž a klepni na foťák
+ui.photo.pose = Všichni se smějte!
+ui.photo.share = Sdílet
+ui.photo.saved = Fotka je uložená
+ui.photo.screenshot = Fotku si ulož snímkem obrazovky
+ui.photo.words = Můj obchod pro příšery v MONSTER MART: IDLE TYCOON! Úroveň {0}.
+ui.photo.place = {0}, obchod úrovně {1}
+ui.photo.paper = MONSTER NOVINY
+ui.photo.news_first = Otevřel se obchod pro příšery!
+ui.photo.news = Už {0} nasycených příšer!
+ui.photo.news_giant = Do obchodu nakoukl obr!
+ui.photo.quote = „Nikoho nesnědli,“ chlubí se majitel

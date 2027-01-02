@@ -18,7 +18,8 @@ const TEXTS = {
     bye: 'Магазин закрыт', byeText: 'Прогресс сохранён, вкладку можно закрыть.',
     noSaves: 'Здесь прогресс не сохранится: браузер запретил этой странице хранить данные.',
     controls: 'Управление', click: 'Клик', clickText: 'монеты, полки, касса, кнопки', drag: 'Перетаскивание', dragText: 'осмотреть магазин', wheel: 'Колесо', wheelText: 'приблизить, отдалить, листать списки', escText: 'назад',
-    saves: 'Это ранняя версия игры. Прогресс сохраняется сам и только в этом браузере.'
+    saves: 'Это ранняя версия игры. Прогресс сохраняется сам и только в этом браузере.',
+    photoSave: 'Сохранить', photoClose: 'Вернуться в игру', photoText: 'Чтобы сохранить снимок, нажмите «Сохранить» или задержите на нём палец.'
   },
   cs: {
     loading: 'Načítáme obchod…', opening: 'Otevíráme obchod…', again: 'Načíst znovu', play: 'Hrát dál',
@@ -29,7 +30,8 @@ const TEXTS = {
     bye: 'Obchod je zavřený', byeText: 'Postup je uložený, kartu můžete zavřít.',
     noSaves: 'Tady se postup neuloží: prohlížeč této stránce nedovolil ukládat data.',
     controls: 'Ovládání', click: 'Klik', clickText: 'mince, regály, pokladna, tlačítka', drag: 'Tažení', dragText: 'prohlédnout obchod', wheel: 'Kolečko', wheelText: 'přiblížit, oddálit, posouvat seznamy', escText: 'zpět',
-    saves: 'Toto je raná verze hry. Postup se ukládá sám a jen v tomto prohlížeči.'
+    saves: 'Toto je raná verze hry. Postup se ukládá sám a jen v tomto prohlížeči.',
+    photoSave: 'Uložit', photoClose: 'Zpět do hry', photoText: 'Fotku uložíte tlačítkem „Uložit“ nebo podržením prstu na obrázku.'
   },
   en: {
     loading: 'Loading the shop…', opening: 'Opening the shop…', again: 'Reload', play: 'Keep playing',
@@ -40,7 +42,8 @@ const TEXTS = {
     bye: 'The shop is closed', byeText: 'Your progress is saved. You can close this tab.',
     noSaves: 'Progress will not be saved here: the browser does not let this page store data.',
     controls: 'Controls', click: 'Click', clickText: 'coins, shelves, checkout, buttons', drag: 'Drag', dragText: 'look around the shop', wheel: 'Wheel', wheelText: 'zoom in and out, scroll lists', escText: 'back',
-    saves: 'This is an early version of the game. Progress is saved automatically, in this browser only.'
+    saves: 'This is an early version of the game. Progress is saved automatically, in this browser only.',
+    photoSave: 'Save', photoClose: 'Back to the game', photoText: 'To keep the photo, press “Save” or press and hold the picture.'
   }
 };
 function savedPrefs() { try { return (app ? app.read('prefs') : localStorage.getItem('monster-mart/prefs')) || ''; } catch { return ''; } }
@@ -263,6 +266,8 @@ const sys = {
   noticeState: () => app ? app.noticeState() : 0,
   noticeAsk() { if (app) app.noticeAsk(); },
   notice(seconds, title, text) { if (app) app.notice(Math.round(seconds), title, text); },
+  canShare: () => true,
+  share(bar, text) { wish = { bar, text }; },
   /** Точное время для ежедневного подарка. Приложение спрашивает сервер само, сайт — свой же сервер, файл — открытый сервер времени. Данные игрока не передаются. */
   async time(id) {
     if (app) return app.time(id);
@@ -280,6 +285,32 @@ const sys = {
   }
 };
 
+// ---------- снимок магазина ----------
+/** Просьба игры поделиться снимком. Картинку берём сразу после отрисовки кадра: позже браузер её уже сотрёт. */
+let wish = null;
+function takePhoto() {
+  const { bar, text } = wish, w = canvas.width, h = canvas.height, k = Math.max(1, 1080 / w), shot = document.createElement('canvas'); wish = null;
+  // Слабый телефон рисует игру мельче, но снимок всегда чёткий: для него один кадр рисуется в полном размере.
+  if (k > 1) redraw(1080, Math.round(h * k));
+  shot.width = canvas.width; shot.height = Math.max(16, canvas.height - Math.round(bar * k)); shot.getContext('2d').drawImage(canvas, 0, 0);
+  if (k > 1) redraw(w, h);
+  shot.toBlob(async picture => { const code = picture ? await sendPhoto(picture, text) : 3; if (running) game.Shared(code); }, 'image/jpeg', 0.92);
+}
+/** Отдаёт снимок системному окну «Поделиться». Где его нет, показывает картинку, чтобы её можно было сохранить. Никуда сама не отправляет. */
+async function sendPhoto(picture, text) {
+  try {
+    if (app) {
+      const reader = new FileReader(); await new Promise((done, failed) => { reader.onload = done; reader.onerror = failed; reader.readAsDataURL(picture); });
+      return app.share(reader.result.slice(reader.result.indexOf(',') + 1), text) ? 0 : 3;
+    }
+    const file = new File([picture], 'monster-mart.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return 0; }
+  } catch (e) { if (e.name === 'AbortError') return 2; if (app) return 3; }
+  const url = URL.createObjectURL(picture); $('photoImage').src = $('photoSave').href = url; $('photo').hidden = false;
+  $('photoClose').onclick = () => { $('photo').hidden = true; $('photoImage').removeAttribute('src'); URL.revokeObjectURL(url); };
+  return 0;
+}
+
 // ---------- экран ----------
 function layout() {
   const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
@@ -291,6 +322,8 @@ function layout() {
   if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
   if (game && layout.started) game.Resize(pw, ph, ...edges);
 }
+/** Один кадр в другом размере. */
+function redraw(w, h) { canvas.width = w; canvas.height = h; game.Resize(w, h, ...safe(w / box.clientWidth)); game.Frame(0.05); }
 /** Отступы слева, сверху, справа и снизу в точках картинки: туда игра не ставит кнопки. */
 function safe(scale) {
   if (insets) return insets.map(x => Math.round(x / (window.devicePixelRatio || 1) * scale));
@@ -400,7 +433,7 @@ async function start(state) {
     requestAnimationFrame(frame);
     if (paused) { last = now; return; }
     const begin = performance.now();
-    try { game.Frame(Math.max(0, now - last) / 1000); } catch (e) { running = false; console.error(e); return fail(T.stopped, T.stoppedText); }
+    try { game.Frame(Math.max(0, now - last) / 1000); if (wish) takePhoto(); } catch (e) { running = false; console.error(e); return fail(T.stopped, T.stoppedText); }
     last = now; const ms = performance.now() - begin; spent += ms; worst = Math.max(worst, ms); frames++;
     if (!shown) { shown = true; $('loading').classList.add('gone'); setTimeout(() => { $('loading').hidden = true; }, 400); if (!store.works) warn(T.noSaves); }
   };

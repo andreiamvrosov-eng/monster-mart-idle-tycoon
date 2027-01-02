@@ -83,5 +83,7 @@ achievement.prestiges.name | Снова и снова | Again and Again | Znovu 
 achievement.prestiges.desc | Перерождений: {0} | Rebirths: {0} | Znovuzrození: {0} | 重生次数：{0}
 achievement.daily_gifts.name | Каждый день | Every Day | Každý den | 天天见
 achievement.daily_gifts.desc | Ежедневных подарков: {0} | Daily gifts: {0} | Denních dárků: {0} | 每日礼物：{0}
+achievement.photos.name | Улыбочку! | Say Cheese! | Úsměv, prosím! | 笑一个！
+achievement.photos.desc | Снимков магазина: {0} | Photos taken: {0} | Vyfocených snímků: {0} | 拍摄照片：{0}张
 achievement.play_hours.name | Свой человек | One of Us | Štamgast | 老朋友
 achievement.play_hours.desc | Часов в игре: {0} | Hours played: {0} | Hodin ve hře: {0} | 游戏时长（小时）：{0}

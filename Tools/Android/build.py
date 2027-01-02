@@ -126,7 +126,7 @@ def code(work):
     dex.mkdir()
     sources = sorted((work / 'java').rglob('*.java')) + sorted((SHELL / 'src').rglob('*.java'))
     run('javac', '-encoding', 'UTF-8', '-source', '8', '-target', '8', '-Xlint:-options', '-Xlint:deprecation', '-nowarn', '-cp', TOOLS / 'android-36.jar', '-d', classes, *sources)
-    run('java', '-cp', TOOLS / 'r8.jar', 'com.android.tools.r8.R8', '--release', '--min-api', OLDEST, '--lib', TOOLS / 'android-36.jar', '--pg-conf', SHELL / 'keep.txt',
+    run('java', '-cp', TOOLS / 'r8.jar', 'com.android.tools.r8.R8', '--release', '--min-api', OLDEST, '--lib', TOOLS / 'android-36.jar', '--pg-conf', SHELL / 'keep.txt', '--pg-conf', work / 'manifest_keep.txt',
         '--output', dex, *sorted(classes.rglob('*.class')))
     return dex / 'classes.dex'
 
@@ -164,6 +164,18 @@ def inspect(file, developer):
     return len(names)
 
 
+def components(apk, dex):
+    """Телефон ищет части приложения по именам из манифеста. Если при сжатии кода имя потерялось, часть просто не сработает."""
+    tree = run(TOOLS / 'aapt2', 'dump', 'xmltree', '--file', 'AndroidManifest.xml', apk)
+    names = re.findall(r'E: (activity|receiver|provider|service) [^\n]*\n(?:\s+A: [^\n]*\n)*?\s+A: [^\n]*:name\([^)]*\)="([^"]+)"', tree)
+    if len(names) != len(re.findall(r'E: (?:activity|receiver|provider|service) ', tree)) or not names:
+        sys.exit('Не удалось разобрать части приложения в манифесте')
+    lost = [name for _, name in names if b'L' + name.replace('.', '/').encode() + b';' not in dex]
+    if lost:
+        sys.exit('В коде нет частей приложения из манифеста: ' + ', '.join(lost))
+    return [name.rsplit('.', 1)[1] for _, name in names]
+
+
 def main():
     options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     options.add_argument('--key')
@@ -185,10 +197,14 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         work = pathlib.Path(folder)
         run(TOOLS / 'aapt2', 'compile', '--dir', resources(work, o.developer), '-o', work / 'res.zip')
-        link = [TOOLS / 'aapt2', 'link', '-I', TOOLS / 'android-36.jar', '--manifest', SHELL / 'AndroidManifest.xml', '--min-sdk-version', OLDEST, '--target-sdk-version', TARGET,
+        # У версии для разработчика свой адрес снимков: иначе телефон не даст поставить обе версии сразу.
+        manifest = (SHELL / 'AndroidManifest.xml').read_text(encoding='utf-8')
+        assert manifest.count(f'"{PACKAGE}.photos"') == 1
+        (work / 'AndroidManifest.xml').write_text(manifest.replace(f'"{PACKAGE}.photos"', f'"{package}.photos"'), encoding='utf-8')
+        link = [TOOLS / 'aapt2', 'link', '-I', TOOLS / 'android-36.jar', '--manifest', work / 'AndroidManifest.xml', '--min-sdk-version', OLDEST, '--target-sdk-version', TARGET,
                 '--version-code', number, '--version-name', version, '--rename-manifest-package', package, '--no-version-vectors', work / 'res.zip']
         (work / 'java').mkdir()
-        run(*link, '--java', work / 'java', '-o', work / 'base.apk')
+        run(*link, '--java', work / 'java', '--proguard', work / 'manifest_keep.txt', '-o', work / 'base.apk')
         run(*link, '--proto-format', '-o', work / 'proto.apk')
         dex = code(work).read_bytes()
         assets = [(f'assets/game/{f.relative_to(content).as_posix()}', f.read_bytes()) for f in sorted(content.rglob('*')) if f.is_file()]
@@ -213,6 +229,7 @@ def main():
         run('java', '-jar', TOOLS / 'bundletool.jar', 'validate', f'--bundle={aab}')
 
         aligned(apk)
+        print('Части приложения на месте:', ', '.join(components(apk, dex)))
         print(run(*sign, 'verify', apk, OLDEST).strip())
         about = run(TOOLS / 'aapt2', 'dump', 'badging', apk)
         asked = re.findall(r"uses-permission: name='([^']+)'", about)

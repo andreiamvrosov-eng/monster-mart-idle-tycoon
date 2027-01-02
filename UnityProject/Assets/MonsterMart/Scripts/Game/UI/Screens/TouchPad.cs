@@ -40,6 +40,7 @@ namespace MonsterMart.Game
             _from = e.position;
             _held = 0f;
             _dragging = _longDone = _onCheckout = _onFurniture = _onByte = _hugged = false;
+            if (_game.Ui.PhotoMode) return;
             if (Editing)
             {
                 _onFurniture = _game.Ui.Furniture.Active && _game.Ui.Furniture.Press(e.position);
@@ -67,6 +68,7 @@ namespace MonsterMart.Game
             if (e.pointerId != _pointer) return;
             _pointer = int.MinValue;
             if (_onFurniture) { _onFurniture = false; _game.Ui.Furniture.Lift(); return; }
+            if (_game.Ui.PhotoMode) { if (!_dragging && _pinch <= 0f) _game.Ui.Photo.Tap(e.position); return; }
             if (!Ready || Editing || _dragging || _onCheckout || _longDone || _pinch > 0f) { _onCheckout = false; return; }
             Select(e.position, false);
         }
@@ -144,7 +146,7 @@ namespace MonsterMart.Game
                         _game.TapRegister(_station);
                     }
                 }
-                else if (!Editing && !_longDone && _held > 0.5f && Input.touchCount < 2)
+                else if (!Editing && !_game.Ui.PhotoMode && !_longDone && _held > 0.5f && Input.touchCount < 2)
                 {
                     _longDone = true;
                     Select(_from, true);

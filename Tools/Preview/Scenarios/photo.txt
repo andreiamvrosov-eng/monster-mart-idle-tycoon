@@ -1,0 +1,50 @@
+# Фоторежим: рамки, общая поза, замерший кадр, снимок для другого приложения, возврат в игру.
+run 7
+skip
+run 1.5
+calm
+noevents
+stock 300
+fill
+guests zombie skeleton slime little_ghost robot witch
+run 12
+click Photo
+run 0.6
+shot f1_aim
+drag 0.5 0.4 0.56 0.44 0.3
+pinch 0.3 0.42
+click Frame
+run 0.4
+shot f2_card
+click Shutter
+run 0.5
+shot f3_pose
+run 1
+shot f4_shot
+click Share
+shared f5_shared
+missing Scan
+run 3
+shot f6_frozen
+click Again
+run 0.3
+click Frame
+run 0.3
+click Shutter
+run 1.6
+click Share
+shared f7_neon
+click Again
+click Frame
+click Shutter
+run 1.6
+click Share
+shared f8_news
+back
+run 0.5
+exists Shutter
+back
+run 1
+missing Shutter
+exists Scan
+counted photos 3

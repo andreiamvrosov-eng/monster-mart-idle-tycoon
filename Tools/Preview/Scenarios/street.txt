@@ -1,0 +1,33 @@
+# Живая улица: машины, автобус с гостями, звонок у пустой кассы, пополнение полки большой кнопкой, счастливая продажа, великан за магазином.
+run 7
+skip
+run 1.5
+calm
+noevents
+stock 300
+fill
+run 9
+shot u1_cars
+bus
+run 4
+shot u2_bus
+run 1.4
+shot u3_jump
+run 9
+counted buses 1
+guests zombie skeleton slime
+run 14
+lucky
+spam Scan 3
+run 0.3
+shot u4_lucky
+counted lucky 1
+run 20
+click Scan
+run 0.4
+shot u5_bell
+run 3
+peek
+run 4.5
+shot u6_peek
+run 9

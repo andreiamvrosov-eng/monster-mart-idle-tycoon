@@ -20,7 +20,6 @@ namespace MonsterMart.Game
         private SplashScreen _splash;
         private SaveManager _saves;
         private TutorialDirector _director;
-        private CameraDirector _lens;
         private GameFeedback _feedback;
         private EventFeedback _events;
         private NetworkLink _link;
@@ -38,6 +37,7 @@ namespace MonsterMart.Game
         public PerformanceManager Performance { get; private set; }
         public GameSimulation Sim { get; private set; }
         public CameraController Camera { get; private set; }
+        public CameraDirector Lens { get; private set; }
         public ShopView World { get; private set; }
         public UIManager Ui { get; private set; }
         public CloudSyncManager Cloud { get; private set; }
@@ -120,7 +120,7 @@ namespace MonsterMart.Game
                     _feedback.Later = _events.Later;
                     _link = new NetworkLink(Sim);
                     _director = new TutorialDirector(this);
-                    _lens = new CameraDirector(this);
+                    Lens = new CameraDirector(this);
                     WarmUp();
                     World.Tick(0.01f, Camera.Transform);
                     break;
@@ -188,15 +188,15 @@ namespace MonsterMart.Game
             if (_begun)
             {
                 if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) OnBack();
-                Sim.Tick(Mathf.Min(real, 0.5f));
+                if (!Ui.Photo.Still) Sim.Tick(Mathf.Min(real, 0.5f));
                 _link.Tick(real);
                 Cloud.Tick(real, Sim.Network.IsOnline);
             }
             _director.Tick(dt);
-            _lens.Tick();
+            Lens.Tick();
             Tween.Tick(dt);
             Camera.Tick(dt);
-            World.Tick(dt, Camera.Transform);
+            if (!Ui.Photo.Frozen) World.Tick(dt, Camera.Transform);
             _feedback.Tick(dt);
             _events.Tick(dt);
             if (_begun) Audio.SetWorld(Sim.Worlds.Definition.id);
@@ -385,7 +385,7 @@ namespace MonsterMart.Game
             Prop.ClearCache();
             ProductCluster.ClearCache();
             _director = null;
-            _lens = null;
+            Lens = null;
             _feedback = null;
             _events = null;
             if (_link != null) _link.Dispose();
