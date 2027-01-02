@@ -19,7 +19,8 @@ namespace MonsterMart.Game
         private float _speed, _angry, _joy, _basketSwing, _appear, _footstep, _size = 1f, _float, _time, _glitter;
         private int _shownGoods;
         private bool _basketOnHead;
-
+        private Vector3 _leapFrom;
+        private float _leap;
         public CustomerAI AI { get; private set; }
         public CharacterRig Rig { get { return _rig; } }
         public Vector3 Position { get { return _position; } }
@@ -48,8 +49,17 @@ namespace MonsterMart.Game
             }
             _rig.Transform.localPosition = _position;
             _rig.FaceDirection(ai.Facing.x, ai.Facing.z, true);
-            _speed = _angry = _joy = _basketSwing = _appear = 0f;
+            _speed = _angry = _joy = _basketSwing = _appear = _leap = 0f;
             _shownGoods = 0;
+        }
+
+        /// <summary>Спрыгнуть с автобуса: из этой точки к своему месту на тротуаре.</summary>
+        public void LeapFrom(Vector3 from)
+        {
+            _leapFrom = from;
+            _leap = 1f;
+            _appear = 0.74f;
+            _rig.Transform.localPosition = from;
         }
 
         private Vector3 Ground(Vec2 p) { return WorldMath.At(p, _game.Building.Layout.HeightAt(p)); }
@@ -172,7 +182,19 @@ namespace MonsterMart.Game
             float lift = events.Is(EventManager.Gravity) ? 0.34f + Mathf.Sin(_time * 1.6f) * 0.16f : 0f;
             _float = Mathf.Lerp(_float, lift, 1f - Mathf.Exp(-dt * 2.5f));
             _size = Mathf.Lerp(_size, events.Is(EventManager.GiantsShop) ? 1.5f : 1f, 1f - Mathf.Exp(-dt * 3f));
-            _rig.Transform.localPosition = _position + Vector3.up * _float;
+            Vector3 shown = _position;
+            if (_leap > 0f)
+            {
+                _leap = Mathf.Max(0f, _leap - dt * 1.75f);
+                float k = 1f - _leap;
+                shown = Vector3.Lerp(_leapFrom, _position, k) + Vector3.up * (k * (1f - k) * 4.6f);
+                if (_leap <= 0f)
+                {
+                    _rig.Bump(-2.4f);
+                    FxSystem.Dust(_position, 4, 0.2f);
+                }
+            }
+            _rig.Transform.localPosition = shown + Vector3.up * _float;
             _rig.Speed = _speed < 0.08f ? 0f : _speed;
             float back = events.Is(EventManager.Reverse) ? -1f : 1f;
             _rig.FaceDirection(AI.Facing.x * back, AI.Facing.z * back);
@@ -207,7 +229,7 @@ namespace MonsterMart.Game
                     if (_position.x > 0f) AudioManager.PlayRare("step", 0.13f, 0.12f);
                 }
             }
-            marks.Shadow(_position, 0.44f * _size, _rig.Lift + _float, _position.y);
+            marks.Shadow(shown, 0.44f * _size, _rig.Lift + _float + Mathf.Max(0f, shown.y - _position.y), _position.y);
         }
 
         /// <summary>У края улицы покупатель плавно исчезает.</summary>

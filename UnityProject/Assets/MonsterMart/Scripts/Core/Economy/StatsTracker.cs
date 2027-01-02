@@ -13,7 +13,7 @@ namespace MonsterMart.Core
         public const string Litter = "litter", Repairs = "repairs", Restocks = "restocks", Deliveries = "deliveries", FiveStars = "five_stars";
         public const string Upgrades = "upgrades", ShelfUpgrades = "shelf_upgrades", ShopUpgrades = "shop_upgrades", MaxShelf = "max_shelf";
         public const string Quests = "quests", Eggs = "eggs", Looks = "looks", DecorPlaced = "decor", Prestiges = "prestiges", DailyGifts = "daily_gifts";
-        public const string PlayHours = "play_hours", SpecialSold = "special_sold", FloorCoins = "floor_coins";
+        public const string PlayHours = "play_hours", SpecialSold = "special_sold", FloorCoins = "floor_coins", Lucky = "lucky", Buses = "buses";
     }
 
     /// <summary>Счётчики для статистики, заданий, достижений и коллекции покупателей.</summary>
@@ -28,6 +28,8 @@ namespace MonsterMart.Core
         public long Taps;
         public int BestCombo;
         public int TurboCount;
+        /// <summary>Сколько товаров игрок пробил сам после последней счастливой продажи.</summary>
+        public int SinceLucky;
         /// <summary>Заработано за всё время.</summary>
         public BigNumber TotalEarned;
         /// <summary>Заработано с последнего перерождения.</summary>
@@ -113,6 +115,7 @@ namespace MonsterMart.Core
                 .Set("taps", Taps)
                 .Set("bestCombo", BestCombo)
                 .Set("turbo", TurboCount)
+                .Set("sinceLucky", SinceLucky)
                 .Set("earned", TotalEarned)
                 .Set("runEarned", RunEarned)
                 .Set("bestReceipt", BestReceipt)
@@ -132,6 +135,7 @@ namespace MonsterMart.Core
             Taps = Math.Max(0L, n["taps"].AsLong());
             BestCombo = Math.Max(0, n["bestCombo"].AsInt());
             TurboCount = Math.Max(0, n["turbo"].AsInt());
+            SinceLucky = Math.Max(0, n["sinceLucky"].AsInt());
             TotalEarned = n["earned"].AsBig();
             RunEarned = n.Has("runEarned") ? n["runEarned"].AsBig() : TotalEarned;
             BestReceipt = n["bestReceipt"].AsBig();

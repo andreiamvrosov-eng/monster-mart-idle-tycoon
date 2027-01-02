@@ -11,6 +11,7 @@ namespace MonsterMart.Core
         private readonly List<float> _weights = new List<float>();
         private readonly List<ProductStock> _onShelves = new List<ProductStock>();
         private float _spawnTimer = 1.5f;
+        private float _hurry;
         private int _nextId = 1;
 
         public event Action<CustomerAI> Spawned;
@@ -62,6 +63,7 @@ namespace MonsterMart.Core
         {
             Mood = (float)(_game.Upgrades.Effect(UpgradeEffect.Comfort) + _game.Decor.Comfort + _game.Employees.AdminBonus) - _game.Litter.Penalty;
             float walk = (float)_game.Upgrades.Effect(UpgradeEffect.WalkSpeed) * _game.Events.WalkFactor, wait = 1f, haste = 1f;
+            if (Hurrying) walk *= _game.Config.clicker.bellWalk;
             for (int i = 0; i < _active.Count; i++)
             {
                 CustomerAI c = _active[i];
@@ -106,8 +108,14 @@ namespace MonsterMart.Core
             return n;
         }
 
-        // ---------- приглашённые гости ----------
+        // ---------- звонок ----------
 
+        /// <summary>Звенит колокольчик у пустой кассы: покупатели заходят чаще и шагают быстрее.</summary>
+        public bool Hurrying { get { return _hurry > 0f; } }
+
+        internal void Hurry() { _hurry = _game.Config.clicker.bellSeconds; }
+
+        // ---------- приглашённые гости ----------
         private readonly List<string> _invited = new List<string>();
         private float _inviteTimer;
 
@@ -132,9 +140,10 @@ namespace MonsterMart.Core
         {
             UpdateFactors();
             TickInvited(dt);
+            _hurry = Math.Max(0f, _hurry - dt);
             if (AutoSpawn)
             {
-                _spawnTimer -= dt;
+                _spawnTimer -= Hurrying ? dt * _game.Config.clicker.bellFlow : dt;
                 if (_spawnTimer <= 0f)
                 {
                     float jitter = _game.Config.customers.spawnJitter;
@@ -158,6 +167,12 @@ namespace MonsterMart.Core
         /// <summary>Случайный покупатель из открытых на текущем уровне магазина.</summary>
         public CustomerAI SpawnRandom()
         {
+            CustomerDefinition def = RandomGuest();
+            return def == null ? null : Spawn(def, false);
+        }
+
+        internal CustomerDefinition RandomGuest()
+        {
             List<CustomerDefinition> all = _game.Database.customers;
             _weights.Clear();
             for (int i = 0; i < all.Count; i++)
@@ -167,7 +182,7 @@ namespace MonsterMart.Core
             }
 
             int index = _game.Random.WeightedIndex(_weights);
-            return index < 0 ? null : Spawn(all[index], false);
+            return index < 0 ? null : all[index];
         }
 
         private float WeightOf(CustomerDefinition def)
@@ -201,6 +216,16 @@ namespace MonsterMart.Core
             // В обучении первый покупатель появляется ближе: всё должно случиться в первые секунды.
             if (scripted) spawn = new Vec2(spawn.x, _game.Building.Layout.DoorCenter + 5.2f);
             var customer = new CustomerAI(_game, _nextId++, def, spawn, points[to]) { Scripted = scripted };
+            _active.Add(customer);
+            if (Spawned != null) Spawned(customer);
+            return customer;
+        }
+
+        /// <summary>Покупатель выходит из автобуса рядом со входом.</summary>
+        internal CustomerAI SpawnFromBus(CustomerDefinition def, Vec2 door)
+        {
+            List<Vec2> points = _game.Building.Layout.SpawnPoints;
+            var customer = new CustomerAI(_game, _nextId++, def, door, points[_game.Random.Range(0, points.Count)]);
             _active.Add(customer);
             if (Spawned != null) Spawned(customer);
             return customer;

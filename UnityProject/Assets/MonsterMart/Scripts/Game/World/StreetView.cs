@@ -11,13 +11,18 @@ namespace MonsterMart.Game
     {
         private readonly GameSimulation _game;
         private readonly Transform _root;
-        private readonly Prop _plant, _trash, _lamp, _lampFar, _lampBack, _hydrant, _bench;
+        private readonly Prop _plant, _trash, _lamp, _lampFar, _lampBack, _hydrant, _bench, _stop;
         private ModelInstance _road;
         private GameObject _yard, _scenery;
         private string _shown;
-        private float _time, _peek, _peekTarget, _peekAt = 6f, _snap;
+        private float _time, _peek, _peekTarget, _peekAt = 6f, _snap, _ring;
 
-        public StreetView(GameSimulation game, Transform parent)
+        /// <summary>Машины на дороге и автобус.</summary>
+        public readonly TrafficView Traffic;
+        /// <summary>Игрок коснулся знака остановки: хочет знать, скоро ли автобус.</summary>
+        public event System.Action StopTouched;
+
+        public StreetView(GameSimulation game, GameSettings settings, ObjectPoolManager pool, Transform parent)
         {
             _game = game;
             _root = new GameObject("Street").transform;
@@ -29,6 +34,8 @@ namespace MonsterMart.Game
             _trash = Place("trash", new Vector3(-0.62f, 0f, 7.0f), 0);
             _hydrant = Place("hydrant", new Vector3(-2.55f, 0f, 0.55f), 0);
             _plant = Place("plant", new Vector3(-0.58f, 0f, 1.05f), 0);
+            _stop = Place("bus_stop", new Vector3(-2.72f, 0f, -2.5f), 225);
+            Traffic = new TrafficView(game, settings, pool, _root);
         }
 
         private Prop Place(string model, Vector3 at, int yaw)
@@ -57,6 +64,7 @@ namespace MonsterMart.Game
             _hydrant.Holder.gameObject.SetActive(city);
             _bench.Holder.gameObject.SetActive(world != 7);
             _lampBack.Holder.gameObject.SetActive(plan.Back > 9f);
+            Traffic.Fit(id);
         }
 
         public Vector3 LampLight { get { return _lamp.Model.Socket("light"); } }
@@ -78,12 +86,22 @@ namespace MonsterMart.Game
                 AudioManager.PlayVaried("door", 0.4f, 0.1f);
                 return true;
             }
-            return false;
+            if (WorldMath.Hit(ray, _stop.Holder.position + Vector3.up * 1.3f, new Vector3(0.42f, 1.25f, 0.42f)) >= 0f)
+            {
+                _ring = 1f;
+                AudioManager.PlayVaried("bell", 0.5f, 0.05f);
+                if (StopTouched != null) StopTouched();
+                return true;
+            }
+            return Traffic.Touch(ray);
         }
 
         public void Tick(float dt)
         {
             _time += dt;
+            Traffic.Tick(dt);
+            _ring = Mathf.Max(0f, _ring - dt * 1.4f);
+            Set(_stop, "sign", 0f, Mathf.Sin(_time * 1.1f) * 4f, Mathf.Sin(_time * 1.4f) * 2f + Mathf.Sin(_ring * 30f) * 14f * _ring);
             float a = Mathf.Sin(_time * 1.3f), b = Mathf.Sin(_time * 1.7f + 1f);
             _snap = Mathf.Max(0f, _snap - dt * 1.6f);
             Set(_plant, "s0", a * 5f + Mathf.Sin(_snap * 18f) * 14f * _snap, 0f, b * 5f);

@@ -24,7 +24,7 @@ UI3D = dict(
     checkout_0=('checkout_0', 28, 26, 1, 0, 128), checkout_1=('checkout_1', 28, 26, 1, 0, 128), checkout_2=('checkout_2', 28, 26, 1, 0, 128), checkout_3=('checkout_3', 28, 26, 1, 0, 128),
     storage=('storage_0', 28, 28, 1, 0, 160), drone=('drone', 208, 20, 1, 0, 128), basket=('basket', 208, 24, 1, 0, 128), box=('box', 208, 26, 1, 0, 160),
     sign=('sign_1', 14, 6, 1, 0, 160), portal=('portal', 205, 10, 1, 0, 128), saucer=('saucer', 205, 12, 1, 0, 128), black_hole=('black_hole', 205, 14, 1, 0, 128),
-    giant_hand=('giant_hand', 200, 14, 1, 0, 128), litter=('litter_3', 200, 24, 1, 0, 128),
+    bus=('car_bus', 212, 16, 1, 0, 160), giant_hand=('giant_hand', 200, 14, 1, 0, 128), litter=('litter_3', 200, 24, 1, 0, 128),
     world_2=('scene_night_city_s', 205, 10, 1, 0, 128), world_3=('scene_monster_forest_t', 205, 12, 1, 0, 128), world_4=('scene_underground_s', 215, 12, 1, 0, 128),
     world_5=('scene_ice_planet_t', 200, 8, 1, 0, 128), world_6=('scene_volcano_city_t', 200, 8, 'p', 0, 128), world_7=('scene_underwater_t', 205, 16, 1, 0, 128),
     world_8=('scene_space_station_d', 215, 16, 1, 0, 128), world_9=('scene_crystal_galaxy_s', 205, 12, 1, 0, 128), world_10=('scene_infinity_b', 185, 8, 1, 0, 128))
@@ -36,7 +36,8 @@ ICON = {k: (v[0], v[1], v[2], 1, 0, v[3]) for k, v in dict(
     planet=('i_planet', 14, 10, 128), bag=('i_bag', 24, 14, 128), coins=('i_coins', 14, 16, 160), chest=('i_chest', 24, 16, 192), advert=('i_advert', 18, 8, 128), road=('i_road', 20, 14, 128),
     core=('i_core', 12, 8, 128), ticket=('i_ticket', 14, 8, 128), car=('i_car', 200, 14, 128), pad=('i_pad', 14, 16, 128), cog=('i_cog', 20, 10, 128), chip=('i_chip', 22, 20, 128),
     chart=('i_chart', 22, 14, 128), moon=('i_moon', 14, 6, 128), party=('i_party', 14, 8, 128), crystals2=('i_crystals2', 16, 8, 128), crystals3=('i_crystals3', 16, 14, 160),
-    bucket=('i_bucket', 16, 14, 128), nova=('i_nova', 14, 6, 128), loop=('i_loop', 14, 8, 128), scanner=('i_scanner', 18, 10, 128), calendar=('i_calendar', 20, 12, 128)).items()}
+    bucket=('i_bucket', 16, 14, 128), nova=('i_nova', 14, 6, 128), loop=('i_loop', 14, 8, 128), scanner=('i_scanner', 18, 10, 128), calendar=('i_calendar', 20, 12, 128),
+    callbell=('i_callbell', 14, 14, 176)).items()}
 
 # Наряды, под которыми антенна Байта прячется. Тот же список — в ByteLooks.cs.
 NO_ANTENNA = 'cap chef detective party pirate wizard crest crown santa pumpkin aerial crystals rainbow tophat'.split()

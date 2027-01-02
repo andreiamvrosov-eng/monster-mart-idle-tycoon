@@ -6,23 +6,27 @@ using UnityEngine;
 namespace MonsterMart.Game
 {
     /// <summary>
-    /// Магазин: одна длинная витрина с разделами. Состав каждого набора и цена видны заранее,
-    /// подарки и реклама — только по желанию игрока, коды — в самом низу.
+    /// Магазин: короткая витрина. В каждом разделе видно только несколько подходящих вещей, всё остальное
+    /// открывает кнопка «Показать все». Состав и цена видны заранее, подарки и реклама — только по желанию
+    /// игрока, коды — в самом низу.
     /// </summary>
     public sealed class StoreSheet : Sheet
     {
         private const int Columns = 4;
         private const float TileHeight = 268f;
-        private static readonly string[] Icons = { "star", "crown", "coins", "chest", "crystal", "byte", "bucket", "register", "ticket", "gift", "advert", "key" };
+        /// <summary>Сколько наборов видно, пока список свёрнут.</summary>
+        private const int FewSets = 3;
+        private static readonly string[] Icons = { "star", "crown", "crystal", "byte", "bucket", "ticket", "gift", "key" };
         private static readonly CosmeticKind[] Decoration =
         {
-            CosmeticKind.Floor, CosmeticKind.Wall, CosmeticKind.Lighting, CosmeticKind.Sign, CosmeticKind.Furniture,
+            CosmeticKind.Floor, CosmeticKind.Wall, CosmeticKind.Lighting, CosmeticKind.Sign, CosmeticKind.Checkout, CosmeticKind.Furniture,
             CosmeticKind.SaleEffect, CosmeticKind.Frame, CosmeticKind.Title, CosmeticKind.Cart, CosmeticKind.Sticker
         };
 
         private readonly UiFlow _flow;
         private readonly UiStrip _strip;
         private readonly UiFlow.Block[] _pages = new UiFlow.Block[Icons.Length];
+        private readonly bool[] _all = new bool[Icons.Length];
         private float _hold, _slow;
         private bool _dirty;
 
@@ -55,6 +59,8 @@ namespace MonsterMart.Game
         {
             _strip.Select(0);
             _hold = 0.3f;
+            for (int i = 0; i < _all.Length; i++) _all[i] = false;
+            _dirty = true;
         }
 
         private void Fill()
@@ -63,15 +69,11 @@ namespace MonsterMart.Game
             _flow.Clear();
             News();
             Vip();
-            Multipliers();
-            Bundles();
             Crystals();
             ByteLooks();
             DecorationPage();
-            CheckoutPage();
             Limited();
             Free();
-            Ads();
             Codes();
             _flow.Layout();
         }
@@ -124,6 +126,32 @@ namespace MonsterMart.Game
         private void SubHeading(string text)
         {
             _flow.Heading(text, UiTheme.Hex(0xD9C4FF));
+        }
+
+        private bool Whole(StorePage page) { return _all[(int)page]; }
+
+        /// <summary>Кнопка под коротким разделом: показать всё или свернуть обратно.</summary>
+        private void More(StorePage page, int count)
+        {
+            bool whole = Whole(page);
+            _flow.Add("More" + page, 92f, root =>
+            {
+                UiButton b = Ui.TextButton("Button", root, UiTheme.Radius(UiTheme.ButtonGrey(), 30f), whole ? L.Get("ui.store.less") : L.Get("ui.store.all", count), 33f, () => Toggle(page));
+                ((RectTransform)b.transform).Stretch(150f, 2f, 150f, 2f);
+                b.Label.Shrink = true;
+                return null;
+            });
+        }
+
+        private void Toggle(StorePage page)
+        {
+            bool whole = _all[(int)page] = !_all[(int)page];
+            float at = Scroll.Position;
+            Fill();
+            _hold = 0.4f;
+            // Развёрнутый раздел продолжается с того же места, свёрнутый показывается сначала.
+            if (whole) { Scroll.JumpTo(at); _flow.Tick(true); }
+            else _flow.JumpTo(_pages[(int)page]);
         }
 
         /// <summary>Широкая витрина: цвета набора, большая картинка, содержимое и цена.</summary>
@@ -199,22 +227,21 @@ namespace MonsterMart.Game
             });
         }
 
-        private void ItemsOf(StoreSection section)
-        {
-            foreach (StoreItemDefinition s in Sim.Database.store) if (s.section == section) Item(s);
-        }
-
         private void Item(string id)
         {
             StoreItemDefinition s = Sim.Database.StoreItem(id);
             if (s != null) Item(s);
         }
 
-        /// <summary>Сетка вещей одного вида.</summary>
-        private void Looks(CosmeticKind kind)
+        private List<CosmeticDefinition> OfKind(CosmeticKind kind)
         {
             var list = new List<CosmeticDefinition>();
             foreach (CosmeticDefinition c in Sim.Database.cosmetics) if (c.kind == kind) list.Add(c);
+            return list;
+        }
+
+        private void Looks(List<CosmeticDefinition> list)
+        {
             for (int i = 0; i < list.Count; i += Columns)
             {
                 int from = i;
@@ -225,6 +252,24 @@ namespace MonsterMart.Game
                     return all;
                 });
             }
+        }
+
+        /// <summary>Чем ближе вещь к покупке, тем меньше число: сначала доступные сейчас, от дешёвых к дорогим.</summary>
+        private double Distance(CosmeticDefinition c)
+        {
+            double d = c.crystals > 0 ? c.crystals : c.units * 0.01d;
+            if (c.requiredShopLevel > Sim.Building.ShopLevel) d += 1e5d + c.requiredShopLevel;
+            if (!Shopping.ForSale(c)) d += 1e6d;
+            if (Sim.Cosmetics.Owns(c.id)) d += 1e7d;
+            return d;
+        }
+
+        private List<CosmeticDefinition> Nearest(List<CosmeticDefinition> from, int count)
+        {
+            var list = new List<CosmeticDefinition>(from);
+            list.Sort((a, b) => { int by = Distance(a).CompareTo(Distance(b)); return by != 0 ? by : string.CompareOrdinal(a.id, b.id); });
+            if (list.Count > count) list.RemoveRange(count, list.Count - count);
+            return list;
         }
 
         private Action LookTile(RectTransform root, int column, CosmeticDefinition c)
@@ -256,17 +301,19 @@ namespace MonsterMart.Game
         private void News()
         {
             Page(StorePage.News);
-            bool any = false;
             long day = Sim.Clock.Day;
             SeasonDefinition season = Sim.Seasons.Current;
+            PackDefinition pack = null;
             var packs = new List<PackDefinition>();
             foreach (PackDefinition p in Sim.Database.packs)
             {
                 if (Sim.LimitedShop.Owns(p)) continue;
                 if (p.season.Length == 0) packs.Add(p);
-                else if (season != null && p.season == season.id) { PackShow(p); any = true; }
+                else if (pack == null && season != null && p.season == season.id) pack = p;
             }
-            if (packs.Count > 0) { PackShow(packs[(int)(Math.Abs(day) % packs.Count)]); any = true; }
+            if (pack == null && packs.Count > 0) pack = packs[(int)(Math.Abs(day) % packs.Count)];
+            bool any = pack != null;
+            if (any) PackShow(pack);
             var looks = new List<CosmeticDefinition>();
             foreach (CosmeticDefinition c in Sim.Database.cosmetics)
                 if (Shopping.ForSale(c) && c.crystals > 0 && c.kind == CosmeticKind.ByteLook && !Sim.Cosmetics.Owns(c.id)) looks.Add(c);
@@ -281,13 +328,14 @@ namespace MonsterMart.Game
             if (!any) _flow.Note(L.Get("ui.store.all_owned"));
         }
 
-        /// <summary>Большая золотая карточка VIP: каждое преимущество — отдельной картинкой.</summary>
+        /// <summary>Золотая карточка VIP с главными преимуществами (все — по касанию), под ней множители и наборы.</summary>
         private void Vip()
         {
             Page(StorePage.Vip);
             StoreItemDefinition vip = Sim.Database.StoreItem("vip_permanent");
-            string[] icons = { "coins", "star", "crown", "logo", "look_sign_vip", "look_byte_vip", "coin", "decor_golden_cart" };
-            _flow.Add("Vip", 640f, root =>
+            string[] icons = { "coins", "star", "look_byte_vip", "decor_golden_cart" };
+            int[] perks = { 1, 2, 6, 8 };
+            _flow.Add("Vip", 474f, root =>
             {
                 UiButton card = Ui.Button("Card", root, new ShapeStyle { top = UiTheme.Hex(0x8A5A12), bottom = UiTheme.Hex(0x2B1547), line = UiTheme.Gold, radius = 40f, border = 6f, shadow = UiTheme.Hex(0xFFD447, 90), shadowBlur = 26f, dots = 50f, dotColor = UiTheme.Hex(0xFFE9A0, 22) }, () => Game.Ui.Set.Open(vip));
                 ((RectTransform)card.transform).Stretch();
@@ -303,14 +351,13 @@ namespace MonsterMart.Game
                 for (int i = 0; i < icons.Length; i++)
                 {
                     RectTransform cell = Ui.Panel("Perk" + i, t, UiTheme.Radius(UiTheme.Slot(), 24f)).rectTransform;
-                    cell.anchorMin = new Vector2((i % 4) * 0.25f, 1f);
-                    cell.anchorMax = new Vector2((i % 4) * 0.25f + 0.25f, 1f);
+                    cell.anchorMin = new Vector2(i * 0.25f, 1f);
+                    cell.anchorMax = new Vector2(i * 0.25f + 0.25f, 1f);
                     cell.pivot = Ui.Top;
-                    float y = -184f - i / 4 * 164f;
-                    cell.offsetMin = new Vector2(i % 4 == 0 ? 22f : 7f, y - 152f);
-                    cell.offsetMax = new Vector2(i % 4 == 3 ? -22f : -7f, y);
+                    cell.offsetMin = new Vector2(i == 0 ? 22f : 7f, -336f);
+                    cell.offsetMax = new Vector2(i == 3 ? -22f : -7f, -184f);
                     Ui.Icon("Icon", cell, icons[i]).Place(Ui.Top, 0f, -4f, 92f, 92f);
-                    GameText label = Ui.Label("Text", cell, L.Get("ui.store.perk" + (i + 1)), 24f, UiTheme.White, TextAnchor.MiddleCenter).Row(6f, 92f, 6f, 56f);
+                    GameText label = Ui.Label("Text", cell, L.Get("ui.store.perk" + perks[i]), 24f, UiTheme.White, TextAnchor.MiddleCenter).Row(6f, 92f, 6f, 56f);
                     label.Wrap = true;
                     label.Shrink = true;
                     label.LineSpacing = 1f;
@@ -328,39 +375,32 @@ namespace MonsterMart.Game
                     button.Style = now == 1 ? UiTheme.ButtonGreen() : UiTheme.ButtonGrey();
                 };
             });
+            var items = new List<StoreItemDefinition>();
+            foreach (StoreItemDefinition s in Sim.Database.store)
+                if (s != vip && (s.section == StoreSection.Permanent || s.section == StoreSection.Bundles)) items.Add(s);
+            Purchases("Boosts", items, 286f, s => L.Get(s.NameKey), 27f);
+            _flow.Note(L.Get("ui.store.multiply"));
             if (!Sim.Purchases.Backend.Ready) _flow.Note(L.Get("ui.store.soon_text"));
             else if (Sim.Purchases.Backend.IsTest) _flow.Note(L.Get("ui.store.test"), 27f, UiTheme.Gold);
         }
 
-        private void Multipliers()
+        /// <summary>Покупки за деньги одним рядом плиток.</summary>
+        private void Purchases(string name, List<StoreItemDefinition> list, float height, Func<StoreItemDefinition, string> title, float size)
         {
-            Page(StorePage.Multipliers);
-            Item("double_money_permanent");
-            Item("double_xp_permanent");
-            _flow.Note(L.Get("ui.store.multiply"));
-            _flow.Add("Totals", 104f, root =>
+            _flow.Add(name, height, root =>
             {
-                UiButton b = Ui.Button("Button", root, UiTheme.Card(), () => Game.Ui.Bonus.Open());
-                ((RectTransform)b.transform).Stretch();
-                b.Content.Stretch();
-                Ui.Icon("Icon", b.Content, "info").Place(Ui.Left, Ui.Centre, 58f, 0f, 58f, 58f);
-                GameText t = Ui.Title("Text", b.Content, "", 34f, UiTheme.White, TextAnchor.MiddleLeft).Stretch(110f, 0f, 90f, 0f);
-                t.Shrink = true;
-                Ui.Icon("Next", b.Content, "next").Place(Ui.Right, Ui.Centre, -48f, 0f, 44f, 44f);
-                return () => t.Text = L.Get("ui.store.total", NumberFormatter.Multiplier(Sim.Multipliers.Total(BonusKind.Money)), NumberFormatter.Multiplier(Sim.Multipliers.Total(BonusKind.Experience)));
+                Action all = null;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    StoreItemDefinition s = list[i];
+                    var tile = new Tile(root, i, list.Count, height, Art.Store(s.id), () => Game.Ui.Set.Open(s));
+                    tile.Name.Text = title(s);
+                    tile.Name.Size = size;
+                    tile.Paint(s.section == StoreSection.Crystals ? UiTheme.Blue : UiTheme.Gold, false, false);
+                    all += () => tile.SetFoot(Sim.Purchases.Owns(s) ? ButtonLook.Done : ItemLive(s) ? ButtonLook.Green : ButtonLook.Grey, ItemPrice(s));
+                }
+                return all;
             });
-        }
-
-        private void Bundles()
-        {
-            Page(StorePage.Bundles);
-            foreach (StoreItemDefinition s in Sim.Database.store)
-            {
-                if (s.section != StoreSection.Bundles) continue;
-                StoreItemDefinition item = s;
-                Showcase(L.Get(item.NameKey), L.Get(item.DescriptionKey), Art.Store(item.id), UiTheme.Hex(0xFFB020), UiTheme.Hex(0x8B2FC9), item.rewards,
-                    () => ItemPrice(item), () => ItemLive(item), () => Game.Ui.Set.Open(item));
-            }
         }
 
         private void Crystals()
@@ -368,56 +408,64 @@ namespace MonsterMart.Game
             Page(StorePage.Crystals);
             var list = new List<StoreItemDefinition>();
             foreach (StoreItemDefinition s in Sim.Database.store) if (s.section == StoreSection.Crystals) list.Add(s);
-            _flow.Add("Crystals", 306f, root =>
-            {
-                Action all = null;
-                for (int i = 0; i < list.Count; i++)
-                {
-                    StoreItemDefinition s = list[i];
-                    var tile = new Tile(root, i, list.Count, 306f, Art.Store(s.id), () => Game.Ui.Set.Open(s));
-                    tile.Name.Text = "<crystal> " + L.Num(s.rewards[0].amount);
-                    tile.Name.Size = 34f;
-                    tile.Paint(UiTheme.Blue, false, false);
-                    all += () => tile.SetFoot(ItemLive(s) ? ButtonLook.Green : ButtonLook.Grey, ItemPrice(s));
-                }
-                return all;
-            });
+            Purchases("Crystals", list, 290f, s => "<crystal> " + L.Num(s.rewards[0].amount), 34f);
             _flow.Note(L.Get("ui.store.crystals_free"));
         }
 
         private void ByteLooks()
         {
             Page(StorePage.ByteLooks);
-            Item("cyber_byte");
-            Looks(CosmeticKind.ByteLook);
+            List<CosmeticDefinition> all = OfKind(CosmeticKind.ByteLook);
+            if (Whole(StorePage.ByteLooks))
+            {
+                Item("cyber_byte");
+                Looks(all);
+            }
+            else Looks(Nearest(all, Columns));
+            More(StorePage.ByteLooks, all.Count);
         }
 
         private void DecorationPage()
         {
             Page(StorePage.Decoration);
-            Item("neon_furniture");
-            Item("galaxy_decoration");
-            Item("vip_design");
-            foreach (CosmeticKind kind in Decoration)
+            int count = 0;
+            foreach (CosmeticKind kind in Decoration) count += OfKind(kind).Count;
+            if (Whole(StorePage.Decoration))
             {
-                SubHeading(L.Get("ui.store.kind." + kind.ToString().ToLowerInvariant()));
-                Looks(kind);
+                Item("golden_checkout");
+                Item("neon_furniture");
+                Item("galaxy_decoration");
+                Item("vip_design");
+                foreach (CosmeticKind kind in Decoration)
+                {
+                    SubHeading(L.Get("ui.store.kind." + kind.ToString().ToLowerInvariant()));
+                    Looks(OfKind(kind));
+                }
+                _flow.Note(L.Get("ui.look.cosmetic_only"));
             }
-        }
-
-        private void CheckoutPage()
-        {
-            Page(StorePage.Checkouts);
-            Item("golden_checkout");
-            Looks(CosmeticKind.Checkout);
-            _flow.Note(L.Get("ui.look.cosmetic_only"));
+            else
+            {
+                // По одной ближайшей вещи разных видов; каждый день первым идёт другой вид.
+                var few = new List<CosmeticDefinition>();
+                int from = (int)(Math.Abs(Sim.Clock.Day) % Decoration.Length);
+                for (int i = 0; i < Decoration.Length; i++) few.AddRange(Nearest(OfKind(Decoration[(from + i) % Decoration.Length]), 1));
+                few.RemoveAll(c => Sim.Cosmetics.Owns(c.id) || !Shopping.ForSale(c) || c.requiredShopLevel > Sim.Building.ShopLevel + 5);
+                if (few.Count > Columns) few.RemoveRange(Columns, few.Count - Columns);
+                if (few.Count > 0) Looks(few);
+                else _flow.Note(L.Get("ui.store.all_owned"));
+            }
+            More(StorePage.Decoration, count);
         }
 
         private void Limited()
         {
             Page(StorePage.Limited);
-            _flow.Note(L.Get("ui.store.limited_about"));
+            bool whole = Whole(StorePage.Limited);
+            if (whole) _flow.Note(L.Get("ui.store.limited_about"));
+            var packs = new List<PackDefinition>();
             foreach (PackDefinition pack in Sim.Database.packs)
+                if (whole || packs.Count < FewSets && !Sim.LimitedShop.Owns(pack) && Sim.LimitedShop.IsAvailable(pack)) packs.Add(pack);
+            foreach (PackDefinition pack in packs)
             {
                 PackDefinition p = pack;
                 _flow.Add("Pack_" + p.id, 178f, root =>
@@ -438,6 +486,8 @@ namespace MonsterMart.Game
                     };
                 });
             }
+            if (packs.Count == 0) _flow.Note(L.Get("ui.store.all_owned"));
+            More(StorePage.Limited, Sim.Database.packs.Count);
         }
 
         private static ShapeStyle Tinted(Color32 a, Color32 b)
@@ -449,61 +499,73 @@ namespace MonsterMart.Game
             return s;
         }
 
-        private void Gift(string icon, string name, Func<string> text, Func<bool> ready, Func<string> action, Action click)
+        /// <summary>Подарок плиткой: зелёная кнопка — можно забрать, серая — время или остаток.</summary>
+        private Action Gift(RectTransform root, int column, string icon, string name, Func<bool> ready, Func<string> foot, Action click)
         {
-            _flow.Add("Gift", 158f, root =>
+            var tile = new Tile(root, column, 3, 286f, icon, click);
+            tile.Name.Text = name;
+            tile.Name.Size = 28f;
+            return () =>
             {
-                var card = new RowCard(root, 158f, icon, 270f, click);
-                card.Name.Text = name;
-                return () =>
-                {
-                    card.Text.Text = text();
-                    card.SetButton(ready() ? ButtonLook.Green : ButtonLook.Violet, "", action());
-                };
-            });
+                bool on = ready();
+                tile.Paint(on ? UiTheme.Green : UiTheme.Violet, false, false);
+                tile.SetFoot(on ? ButtonLook.Green : ButtonLook.Grey, foot());
+            };
         }
+
+        private static string Clock(double seconds) { return NumberFormatter.Time(Math.Ceiling(seconds)); }
 
         private void Free()
         {
             Page(StorePage.Free);
-            Gift("gift", L.Get("ui.daily.title"), () => Sim.Daily.CanClaim ? L.Get("ui.store.gift_ready") : Sim.Daily.NeedsInternet ? L.Get("ui.daily.offline") : L.Get("ui.daily.wait", NumberFormatter.Time(Math.Ceiling(Sim.Daily.SecondsLeft))),
-                () => Sim.Daily.CanClaim, () => L.Get("ui.open"), () => Game.Ui.Daily.Open());
-            Gift("road", L.Get("ui.road.title"), () => L.Get("ui.store.rewards", Sim.LevelRoad.Ready), () => Sim.LevelRoad.Ready > 0, () => L.Get("ui.open"), () => Game.Ui.Road.Open());
-            Gift("nova", L.Get("ui.house.title"), () => Sim.HouseAds.LeftToday <= 0 ? L.Get("ui.store.tomorrow") : Sim.HouseAds.SecondsLeft > 0d ? L.Get("ui.store.next_in", NumberFormatter.Time(Math.Ceiling(Sim.HouseAds.SecondsLeft))) : L.Get("ui.store.left", Sim.HouseAds.LeftToday),
-                () => Sim.HouseAds.CanShow, () => L.Get("ui.store.watch"), () =>
-                {
-                    if (!Game.Ui.HouseAd.Open()) Game.Ui.Toasts.Hint("clock", Sim.HouseAds.LeftToday <= 0 ? L.Get("ui.store.tomorrow") : L.Get("ui.store.next_in", NumberFormatter.Time(Math.Ceiling(Sim.HouseAds.SecondsLeft))));
-                });
-            _flow.Note(L.Get("ui.store.house_about"));
+            _flow.Add("Gifts", 286f, root =>
+                Gift(root, 0, "gift", L.Get("ui.daily.title"), () => Sim.Daily.CanClaim,
+                    () => Sim.Daily.CanClaim || Sim.Daily.NeedsInternet ? L.Get("ui.open") : Clock(Sim.Daily.SecondsLeft), () => Game.Ui.Daily.Open())
+                + Gift(root, 1, "road", L.Get("ui.road.title"), () => Sim.LevelRoad.Ready > 0,
+                    () => Sim.LevelRoad.Ready > 0 ? L.Get("ui.store.rewards", Sim.LevelRoad.Ready) : L.Get("ui.open"), () => Game.Ui.Road.Open())
+                + Gift(root, 2, "nova", L.Get("ui.house.title"), () => Sim.HouseAds.CanShow,
+                    () => Sim.HouseAds.CanShow ? L.Get("ui.store.watch") : Sim.HouseAds.LeftToday <= 0 ? "0" : Clock(Sim.HouseAds.SecondsLeft), () =>
+                    {
+                        if (!Game.Ui.HouseAd.Open()) Game.Ui.Toasts.Hint("clock", Sim.HouseAds.LeftToday <= 0 ? L.Get("ui.store.tomorrow") : L.Get("ui.store.next_in", Clock(Sim.HouseAds.SecondsLeft)));
+                    }));
+            if (Sim.Ads.Backend.Ready) Ads();
         }
 
+        /// <summary>Награды за ролики. Пока реклама не подключена, раздела нет: кнопка, которая ничего не делает, только мешает.</summary>
         private void Ads()
         {
-            Page(StorePage.Ads);
-            _flow.Note(L.Get("ui.store.ads_about"));
-            foreach (AdOffer o in new[] { AdOffer.Coins, AdOffer.Crystals, AdOffer.MoneyBoost, AdOffer.ExperienceBoost, AdOffer.FreeDelivery, AdOffer.StaffBoost })
+            SubHeading(L.Get("ui.store.page.ads"));
+            AdOffer[] offers = { AdOffer.Coins, AdOffer.Crystals, AdOffer.MoneyBoost, AdOffer.ExperienceBoost, AdOffer.FreeDelivery, AdOffer.StaffBoost };
+            for (int i = 0; i < offers.Length; i += 3)
             {
-                AdOffer offer = o;
-                RewardItem reward = RewardedAdsManager.RewardOf(offer);
-                _flow.Add("Ad" + offer, 146f, root =>
+                int from = i;
+                _flow.Add("Ads", 286f, root =>
                 {
-                    var card = new RowCard(root, 146f, Art.Reward(Sim.Database, reward.kind, reward.id), 250f, () => Watch(offer));
-                    bool plain = reward.kind == RewardKind.Coins || reward.kind == RewardKind.Crystals;
-                    return () =>
-                    {
-                        card.Name.Text = Art.Name(Sim.Database, reward.kind, reward.id) + (plain ? "  <#FFE27A>" + Art.Amount(Sim, reward) + "</>" : "");
-                        string left = L.Get("ui.store.left", Sim.Ads.LeftToday(offer));
-                        card.Text.Text = plain ? left : Art.Amount(Sim, reward) + "\n" + left;
-                        bool ready = Sim.Ads.Backend.Ready;
-                        card.SetButton(ready && Sim.Ads.CanShow(offer) ? ButtonLook.Green : ButtonLook.Grey, "", L.Get(ready ? "ui.store.watch" : "ui.store.soon"));
-                    };
+                    Action all = null;
+                    for (int k = 0; k < 3; k++) all += AdTile(root, k, offers[from + k]);
+                    return all;
                 });
             }
+            _flow.Note(L.Get("ui.store.ads_about"));
+        }
+
+        private Action AdTile(RectTransform root, int column, AdOffer offer)
+        {
+            RewardItem reward = RewardedAdsManager.RewardOf(offer);
+            var tile = new Tile(root, column, 3, 286f, Art.Reward(Sim.Database, reward.kind, reward.id), () => Watch(offer));
+            tile.Name.Size = 27f;
+            bool plain = reward.kind == RewardKind.Coins || reward.kind == RewardKind.Crystals;
+            return () =>
+            {
+                tile.Name.Text = plain ? Art.Amount(Sim, reward) : Art.Name(Sim.Database, reward.kind, reward.id) + "\n" + Art.Amount(Sim, reward);
+                bool can = Sim.Ads.CanShow(offer);
+                tile.Paint(can ? UiTheme.Green : UiTheme.Violet, false, false);
+                tile.SetFoot(can ? ButtonLook.Green : ButtonLook.Grey, L.Get("ui.store.watch") + "  " + Sim.Ads.LeftToday(offer));
+            };
         }
 
         private void Watch(AdOffer offer)
         {
-            if (!Sim.Ads.Backend.Ready) { Game.Ui.Toasts.Show("advert", L.Get("ui.store.soon"), L.Get("ui.store.ads_soon"), UiTheme.Blue, 3.5f); return; }
             if (!Sim.Network.IsOnline) { Game.Ui.Toasts.Hint("wifi_off", L.Get("ui.store.ads_offline")); return; }
             if (Sim.Ads.LeftToday(offer) <= 0) { Game.Ui.Toasts.Hint("clock", L.Get("ui.store.tomorrow")); return; }
             Sim.Ads.Show(offer, done => { if (!done) Game.Ui.Toasts.Hint("advert", L.Get("ui.ads.not_watched")); });

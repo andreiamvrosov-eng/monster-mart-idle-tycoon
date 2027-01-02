@@ -86,6 +86,33 @@ namespace MonsterMart.Tests
         }
 
         [Test]
+        public void BigButton_FindsEmptyShelfWithStoredGoods()
+        {
+            GameSimulation g = TestKit.BigShop(6, false);
+            g.Customers.AutoSpawn = false;
+            foreach (ShelfState s in g.Building.Shelves) g.Building.Restock(s);
+            Assert.IsNull(g.Building.EmptyShelf(), "Полные полки пополнять не нужно");
+            ShelfState first = null, second = null;
+            foreach (ShelfState s in g.Building.Shelves)
+            {
+                if (!s.Built) continue;
+                if (first == null) first = s;
+                else if (second == null && s.Product != first.Product) second = s;
+            }
+            first.Stock = second.Stock = 0;
+            g.Inventory.Put(first.Product, 50);
+            g.Inventory.Put(second.Product, 50);
+            CustomerAI guest = g.Customers.Spawn(g.Database.Customer("zombie"), true);
+            guest.AddWish(second.Product, 1);
+            Assert.IsTrue(TestKit.RunUntil(g, x => second.Waiting > 0, 40f), "Покупатель должен дойти до пустой полки");
+            Assert.AreSame(second, g.Building.EmptyShelf(), "Первой идёт полка, где уже ждут");
+            g.Building.Restock(second);
+            Assert.AreSame(first, g.Building.EmptyShelf());
+            g.Inventory.Take(first.Product, first.Product.Stored);
+            Assert.IsNull(g.Building.EmptyShelf(), "Без товара на складе пополнять нечем");
+        }
+
+        [Test]
         public void Cashier_ServesWithoutPlayer()
         {
             GameSimulation g = TestKit.NewGame();
@@ -225,7 +252,10 @@ namespace MonsterMart.Tests
                 {
                     float age;
                     oldest.TryGetValue(c.Id, out age);
-                    oldest[c.Id] = age + 0.05f;
+                    // Рядом со спокойными гостями терпение тает медленнее, а рядом с Повелителем времени не тает совсем,
+                    // поэтому ожидание у кассы считаем по терпению, а не по часам.
+                    bool waits = c.State == CustomerState.WaitingForQueue || c.State == CustomerState.InQueue || c.State == CustomerState.AtCheckout;
+                    oldest[c.Id] = age + 0.05f * (waits ? x.Customers.WaitFactor : 1f);
                     Assert.Less(age, 400f, c.Def.id + " завис в состоянии " + c.State);
                     rescues += c.Rescues;
                 }

@@ -39,7 +39,7 @@ achievement.products.name | Полный ассортимент | Full Range | P
 achievement.products.desc | Открыто товаров: {0} | Products unlocked: {0} | Odemčeno zboží: {0} | 已解锁商品：{0}
 achievement.guests.name | Знакомства | Making Friends | Známosti | 广交朋友
 achievement.guests.desc | Разных гостей в коллекции: {0} | Different guests met: {0} | Různých hostů ve sbírce: {0} | 图鉴中的顾客：{0}
-achievement.legendary.name | Легенды у кассы | Legends at the Till | Legendy u pokladny | 传说到访
+achievement.legendary.name | Легенды у кассы | Legendary Service | Legendy u pokladny | 传说到访
 achievement.legendary.desc | Легендарных гостей: {0} | Legendary guests: {0} | Legendárních hostů: {0} | 传说顾客：{0}
 achievement.mythic.name | Миф подтверждён | Myth Confirmed | Mýtus potvrzen | 神话成真
 achievement.mythic.desc | Мифических гостей: {0} | Mythic guests: {0} | Mýtických hostů: {0} | 神话顾客：{0}
@@ -47,19 +47,19 @@ achievement.secret.name | Хранитель тайн | Keeper of Secrets | Str�
 achievement.secret.desc | Секретных гостей: {0} | Secret guests: {0} | Tajných hostů: {0} | 秘密顾客：{0}
 achievement.hired.name | Дружная команда | Dream Team | Sehraný tým | 梦之队
 achievement.hired.desc | Сотрудников в команде: {0} | Staff hired: {0} | Zaměstnanců v týmu: {0} | 雇佣员工：{0}
-achievement.worlds.name | Путешественник | Traveller | Cestovatel | 旅行者
+achievement.worlds.name | Путешественник | Traveler | Cestovatel | 旅行者
 achievement.worlds.desc | Открыто миров: {0} | Worlds opened: {0} | Odemčeno světů: {0} | 已开启世界：{0}
 achievement.worlds_done.name | Покоритель миров | World Champion | Dobyvatel světů | 世界征服者
 achievement.worlds_done.desc | Пройдено миров: {0} | Worlds completed: {0} | Dokončeno světů: {0} | 已完成世界：{0}
-achievement.events.name | В гуще событий | Right in the Action | Ve víru událostí | 活动达人
+achievement.events.name | В гуще событий | In the Thick of It | Ve víru událostí | 活动达人
 achievement.events.desc | Событий в магазине: {0} | Events in the shop: {0} | Událostí v obchodě: {0} | 商店活动次数：{0}
 achievement.event_kinds.name | Видел всякое | Seen It All | Viděl už všechno | 见多识广
 achievement.event_kinds.desc | Разных событий: {0} | Different events: {0} | Různých událostí: {0} | 不同的活动：{0}
-achievement.giants.name | Большой клиент | Big Client | Velký klient | 超大客户
+achievement.giants.name | Большой клиент | Big Spender | Velký klient | 超大客户
 achievement.giants.desc | Обслужено великанов: {0} | Giants served: {0} | Obslouženo obrů: {0} | 已接待巨人：{0}
 achievement.litter.name | Чистота | Sparkling Clean | Čistota | 一尘不染
 achievement.litter.desc | Убрано мусора: {0} | Litter cleared: {0} | Uklizeno odpadků: {0} | 清理垃圾：{0}
-achievement.repairs.name | Золотые руки | Handy | Zlaté ručičky | 能工巧匠
+achievement.repairs.name | Золотые руки | Fix-It Pro | Zlaté ručičky | 能工巧匠
 achievement.repairs.desc | Починок касс: {0} | Checkout repairs: {0} | Oprav pokladen: {0} | 修理收银台：{0}
 achievement.restocks.name | Полные полки | Full Shelves | Plné regály | 货架满满
 achievement.restocks.desc | Пополнений полок: {0} | Shelf restocks: {0} | Doplnění regálů: {0} | 补货次数：{0}

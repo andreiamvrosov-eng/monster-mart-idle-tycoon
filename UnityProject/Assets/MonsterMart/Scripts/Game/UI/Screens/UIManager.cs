@@ -9,7 +9,7 @@ namespace MonsterMart.Game
     public enum SheetKind { None, Goods, Upgrades, Staff, Build, Shelf, Store, Worlds }
 
     /// <summary>Разделы магазина в том порядке, в котором они идут на экране.</summary>
-    public enum StorePage { News, Vip, Multipliers, Bundles, Crystals, ByteLooks, Decoration, Checkouts, Limited, Free, Ads, Codes }
+    public enum StorePage { News, Vip, Crystals, ByteLooks, Decoration, Limited, Free, Codes }
 
     /// <summary>Слой интерфейса: холст с безопасной областью внутри.</summary>
     public sealed class UiLayer

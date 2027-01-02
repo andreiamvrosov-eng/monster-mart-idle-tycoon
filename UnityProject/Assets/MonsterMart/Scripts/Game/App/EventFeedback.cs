@@ -34,6 +34,10 @@ namespace MonsterMart.Game
             _sim.Events.PickupGone += OnPickup;
             _sim.Events.CargoDropped += OnCargo;
             _sim.Events.GiantPaid += OnGiantPaid;
+            _sim.Events.Teased += OnTeased;
+            _sim.Street.BusComing += OnBus;
+            _sim.Street.Tipped += OnTip;
+            _world.Street.StopTouched += OnStop;
             _sim.Customers.Absorbed += OnAbsorbed;
             _sim.Worlds.Travelled += OnTravelled;
             _sim.Worlds.Completed += OnWorldCompleted;
@@ -80,11 +84,14 @@ namespace MonsterMart.Game
             _dirt -= dt;
             TickWindows(dt);
             TickGift(dt);
+            if (Free && _windows.Count == 0 && _sim.Events.TeaserReady && _sim.Street.Phase == BusPhase.Away) _sim.Events.StartTeaser();
         }
 
+        /// <summary>Игрок смотрит на магазин: ни окон, ни разделов, ни обучения.</summary>
+        private bool Free { get { return !Quiet && !_ui.ModalOpen && !_ui.Busy && _ui.Opened == SheetKind.None && _sim.Events.Giant == null; } }
         private void TickWindows(float dt)
         {
-            if (Quiet || _ui.ModalOpen || _ui.Busy || _ui.Opened != SheetKind.None || _sim.Events.Giant != null)
+            if (!Free)
             {
                 _wait = WindowPause;
                 return;
@@ -199,6 +206,42 @@ namespace MonsterMart.Game
             _ui.Flight.Launch("coin", new Vector2(Screen.width * 0.5f, Screen.height * 0.55f), _ui.Hud.CoinTarget, 22, 74f, _ui.Hud.PulseCoins);
             if (!visit.Finale) Say("byte.giant_paid", ByteMood.Rich, 3.6f, 2.2f);
             _game.MarkDirty();
+        }
+
+        /// <summary>Первая встреча с великаном: он только заглядывает в магазин и обещает вернуться.</summary>
+        private void OnTeased(bool started)
+        {
+            if (started)
+            {
+                _ui.Toasts.Show(Art.Event(EventManager.GiantId), L.Get("ui.giant.peek"), "", UiTheme.Violet, 4f);
+                AudioManager.Play("event_" + EventManager.GiantId, 0.9f);
+                Haptics.Heavy();
+                Say("byte.giant.peek", ByteMood.Scared, 3.8f, 2.6f);
+                return;
+            }
+            Byte.Say(L.Get("byte.giant.promise", _sim.Database.Event(EventManager.GiantId).requiredShopLevel), ByteMood.Surprise, 5f, 1);
+            _game.MarkDirty();
+        }
+
+        // Улица ---------------------------------------------------------------------------
+
+        private void OnBus(int guests)
+        {
+            _ui.Toasts.Show("bus", L.Get("ui.bus.coming"), L.Get("ui.bus.guests", guests), UiTheme.Teal, 3.4f);
+            AudioManager.Play("horn_bus", 0.75f);
+            if (_sim.Stats.Value(Metric.Buses) <= 1d) Say("byte.bus", ByteMood.Joy, 4f, 1.6f);
+        }
+
+        private void OnTip(Vec2 at)
+        {
+            FxSystem.Coins(WorldMath.At(at, 0.5f), 3);
+            AudioManager.Play("coin", 0.55f, 1.15f);
+        }
+
+        /// <summary>Знак остановки отвечает, когда приедет автобус.</summary>
+        private void OnStop()
+        {
+            _ui.Toasts.Hint("clock", _sim.Street.Phase == BusPhase.Away ? L.Get("ui.bus.next", NumberFormatter.Time(_sim.Street.NextBusIn)) : L.Get("ui.bus.here"));
         }
 
         private void OnAbsorbed(CustomerAI guest, ShelfState shelf, int units, BigNumber paid)

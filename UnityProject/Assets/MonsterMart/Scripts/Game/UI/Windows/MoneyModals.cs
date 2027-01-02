@@ -419,6 +419,15 @@ namespace MonsterMart.Game
                 value.Shrink = true;
                 return () => value.Text = Sim.Combo.TurboActive ? NumberFormatter.Time(Sim.Combo.TurboLeft) : NumberFormatter.Percent(Math.Floor(Sim.Combo.Charge01 * 100d) / 100d);
             });
+            Flow.Add("Lucky", 172f, root =>
+            {
+                var card = new RowCard(root, 172f, "coin", 190f, null);
+                card.Name.Text = L.Get("ui.bonus.lucky");
+                ClickerConfig cfg = Sim.Config.clicker;
+                card.Text.Text = L.Get("ui.bonus.lucky_about", NumberFormatter.Percent(cfg.luckyChance), cfg.luckyPity);
+                Ui.Title("Value", card.Shape.transform, "×" + NumberFormatter.Decimal(cfg.luckyProfit, 0), 44f, UiTheme.White).Place(Ui.Right, -14f, 0f, 190f, 80f);
+                return null;
+            });
             Flow.Note(L.Get("ui.bonus.rule"));
         }
 

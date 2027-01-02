@@ -327,7 +327,7 @@ namespace MonsterMart.Core
         }
 
         /// <summary>Во сколько порядков вырастет цена уровня в штуках товара и на сколько уровней растянут этот рост.</summary>
-        internal static double UnitsHeight = 7, UnitsLength = 36;
+        internal static double UnitsHeight = 7, UnitsLength = 28;
 
         /// <summary>
         /// Цена уровня в штуках самого нового товара. Сначала растёт быстро, потом всё медленнее:

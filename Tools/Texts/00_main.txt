@@ -24,7 +24,6 @@ ui.locked | Пока недоступно | Not available yet | Zatím nedostupn
 ui.need_coins | Не хватает монет | Not enough coins | Nemáš dost mincí
 ui.need_shop | Нужен магазин {0} уровня | Shop level {0} required | Je potřeba obchod úrovně {0}
 ui.no_space | Склад заполнен | The storage is full | Sklad je plný
-ui.nobody | У кассы пока никого нет | Nobody at the register yet | U pokladny zatím nikdo není
 ui.unlock_at_shop | Откроется на {0} уровне магазина | Unlocks at shop level {0} | Odemkne se na úrovni obchodu {0}
 ui.plus_levels | +{0} ур. | +{0} lv. | +{0} úr.
 ui.new_look | новый вид: {0} | new look: {0} | nový vzhled: {0}
@@ -40,13 +39,13 @@ ui.goods.storage_way | Склад: {0} / {1}, в пути {2} | Storage: {0} / {
 ui.goods.stored | {0} на складе | {0} stored | {0} ve skladu
 ui.goods.on_shelf | на полках {0}/{1} | on shelves {0}/{1} | v regálech {0}/{1}
 ui.goods.no_shelf | нет на полках | not on shelves | není v regálech
-ui.goods.on_way | едет {0} шт. — {1} | {0} pcs coming — {1} | na cestě {0} ks — {1}
+ui.goods.on_way | едет {0} шт. — {1} | {0} pcs arriving in {1} | na cestě {0} ks — {1}
 ui.goods.order | Заказать {0} шт. | Order {0} pcs | Objednat {0} ks
 ui.demand.best | Очень высокий спрос | Huge demand | Obrovská poptávka
 ui.demand.high | Высокий спрос | High demand | Vysoká poptávka
 ui.demand.normal | Обычный спрос | Normal demand | Běžná poptávka
-ui.demand.low | Спрос падает | Demand is falling | Poptávka klesá
-ui.demand.none | Почти не берут | Hardly anyone buys | Skoro nikdo nekupuje
+ui.demand.low | Спрос падает | Low demand | Poptávka klesá
+ui.demand.none | Почти не берут | Hardly anyone buys it | Skoro nikdo nekupuje
 
 # Улучшения
 ui.upgrades.title | Улучшения | Upgrades | Vylepšení
@@ -86,9 +85,7 @@ ui.shop_text | Уровень магазина — {0}. Теперь досту�
 ui.gift_title | Подарок | A gift | Dárek
 ui.gift_name | Магазин открыт! | Open for business! | Otevřeno!
 ui.gift_text | Ты освоил всё главное. Держи кристаллы на счастье! | You have learned the basics. Here are some lucky crystals! | To hlavní už umíš. Tady máš krystaly pro štěstí!
-ui.new_guest | Новый гость | New guest | Nový host
 ui.new_place | Новое место | New spot | Nové místo
-ui.new_upgrades | Улучшения | Upgrades | Vylepšení
 ui.new_guest_toast | Новый гость: {0}! | New guest: {0}! | Nový host: {0}!
 
 # Профиль
@@ -127,7 +124,7 @@ ui.set.size | Размер кнопок | Button size | Velikost tlačítek
 ui.set.size.small | Мелкий | Small | Malá
 ui.set.size.normal | Обычный | Normal | Běžná
 ui.set.size.large | Крупный | Large | Velká
-ui.set.hints | Реплики Байта | Byte's remarks | Poznámky Byta
+ui.set.hints | Реплики Байта | Byte's comments | Poznámky Byta
 ui.set.data | Прогресс | Progress | Postup
 ui.set.save | Сохранить | Save now | Uložit
 ui.set.saved | Сохранено {0} назад | Saved {0} ago | Uloženo před {0}
@@ -145,7 +142,7 @@ ui.set.open | Открыть | Open | Otevřít
 ui.reset.title | Сбросить прогресс? | Reset progress? | Smazat postup?
 ui.reset.text | Ты потеряешь всё: уровень {0}, монеты ({1}), кристаллы ({2}), полки, улучшения и сотрудников. Вернуть их будет нельзя. | You will lose everything: level {0}, coins ({1}), crystals ({2}), shelves, upgrades and staff. This cannot be undone. | Přijdeš o všechno: úroveň {0}, mince ({1}), krystaly ({2}), regály, vylepšení i personál. Nejde to vrátit.
 ui.reset.continue | Продолжить | Continue | Pokračovat
-ui.reset.title2 | Точно-точно? | Really sure? | Opravdu?
+ui.reset.title2 | Точно-точно? | Are you really sure? | Opravdu?
 ui.reset.text2 | Последний шаг. Магазин снова станет заброшенным гаражом, а сохранение и его копия будут удалены навсегда. | Last step. The shop becomes an abandoned garage again, and the save and its backup are deleted forever. | Poslední krok. Z obchodu bude zase opuštěná garáž a uložená hra i její záloha se navždy smažou.
 ui.reset.yes | Удалить всё | Delete all | Smazat vše
 ui.quit.title | Уже уходишь? | Leaving already? | Už odcházíš?
@@ -160,9 +157,9 @@ ui.save.corrupted_text | Начата новая игра. Старые файл
 
 # Обучение
 tutorial.step | ШАГ {0} ИЗ {1} | STEP {0} OF {1} | KROK {0} Z {1}
-tutorial.stock | Нажми на пустую полку — выложи желейные мозги | Tap the empty shelf to put out jelly brains | Klepni na prázdný regál a vylož želé mozečky
+tutorial.stock | Нажми на пустую полку — выложи желейные мозги | Tap the empty shelf to fill it | Klepni na prázdný regál a vylož želé mozečky
 tutorial.serve | Нажимай большую зелёную кнопку, чтобы пробить товар | Tap the big green button to scan the goods | Klepej na velké zelené tlačítko a markuj zboží
-tutorial.upgrade | Нажми золотую стрелку — старая полка станет новой | Tap the golden arrow to replace the old shelf | Klepni na zlatou šipku a starý regál bude jako nový
+tutorial.upgrade | Нажми золотую стрелку — старая полка станет новой | Tap the golden arrow for a new shelf | Klepni na zlatou šipku a starý regál bude jako nový
 tutorial.combo | Нажимай быстро: 5 нажатий подряд — это комбо! | Tap fast: 5 taps in a row make a combo! | Klepej rychle: 5 klepnutí po sobě je kombo!
 tutorial.hire | Открой «Сотрудники» и найми кассира Октавию | Open Staff and hire Octavia the cashier | Otevři Personál a najmi pokladní Oktávii
 tutorial.earn | Заработай {0} монет, чтобы нанять кассира | Earn {0} coins to hire a cashier | Vydělej {0} mincí a najmi pokladní
@@ -174,11 +171,11 @@ byte.tutorial.serve | Он уже несёт товар! Касса, приго�
 byte.tutorial.upgrade | Первые деньги! Давай обновим эту старую полку! | Our first money! Let's replace that old shelf! | První peníze! Pojď vyměnit ten starý regál!
 byte.tutorial.combo | Смотри, целая толпа! Жми быстрее! | Look, a whole crowd! Tap faster! | Koukej, celý dav! Klepej rychleji!
 byte.tutorial.hire | Мои руки устали. То есть твои. Нужен кассир! | My arms are tired. I mean, yours. We need a cashier! | Bolí mě ruce. Teda tebe. Potřebujeme pokladní!
-byte.tutorial.done | Готово, босс! Теперь это настоящий магазин! | Done, boss! Now it's a real shop! | Hotovo, šéfe! Teď je to opravdový obchod!
+byte.tutorial.done | Готово, босс! Теперь это настоящий магазин! | All done, boss! Now it's a real shop! | Hotovo, šéfe! Teď je to opravdový obchod!
 byte.remind.shelf | Босс, полка пустая! Нажми на неё. | Boss, the shelf is empty! Tap it. | Šéfe, regál je prázdný! Klepni na něj.
 byte.remind.checkout | Покупатель ждёт! Жми на зелёную кнопку. | The customer is waiting! Hit the green button. | Zákazník čeká! Klepni na zelené tlačítko.
 byte.remind.upgrade | Вот эта золотая стрелка. Прямо над полкой! | That golden arrow. Right above the shelf! | Ta zlatá šipka. Přímo nad regálem!
-byte.remind.staff | Загляни в «Сотрудники», босс! | Have a look at Staff, boss! | Mrkni do Personálu, šéfe!
+byte.remind.staff | Загляни в «Сотрудники», босс! | Take a look at Staff, boss! | Mrkni do Personálu, šéfe!
 
 # Байт: события
 byte.hello | Доброй ночи, босс! Магазин открыт! | Good evening, boss! The shop is open! | Dobrý večer, šéfe! Máme otevřeno!
@@ -187,7 +184,7 @@ byte.woke | А? Что? Я не спал! Я проверял подушку. | 
 byte.shelf_empty | Полка «{0}» опустела! На складе ещё есть. | {0}: the shelf is empty! There's more in storage. | {0}: regál je prázdný! Ve skladu ještě něco je.
 byte.no_goods | Босс, закончился товар: {0}! Пора заказать. | Boss, we're out of {0}! Time to order. | Šéfe, došlo nám zboží: {0}! Je čas objednat.
 byte.can_expand | Кажется, нам нужен магазин побольше! | I think we need a bigger shop! | Myslím, že potřebujeme větší obchod!
-byte.queue | Ого, какая очередь! Помогай на кассе! | Whoa, what a queue! Help at the register! | Páni, to je fronta! Pomoz u pokladny!
+byte.queue | Ого, какая очередь! Помогай на кассе! | Whoa, what a line! Help at the register! | Páni, to je fronta! Pomoz u pokladny!
 byte.rich_customer | У этого покупателя больше денег, чем у нас! | That customer has more money than we do! | Tenhle zákazník má víc peněz než my!
 byte.turbo | ТУРБО! Надеюсь, эта касса выдержит! | TURBO! I hope the register survives! | TURBO! Snad to ta pokladna vydrží!
 byte.level_up | Босс, мы богатеем! | Boss, we're getting rich! | Šéfe, bohatneme!

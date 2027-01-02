@@ -13,6 +13,8 @@ namespace MonsterMart.Core
         public double Multiplier;
         /// <summary>true — продажу завершило нажатие игрока, false — кассир.</summary>
         public bool Manual;
+        /// <summary>Счастливая продажа: товар ушёл в несколько раз дороже.</summary>
+        public bool Lucky;
         public int ItemsLeft;
     }
 
@@ -214,7 +216,8 @@ namespace MonsterMart.Core
         private void SellItem(CustomerAI customer, bool manual)
         {
             BasketItem item = customer.Basket[ItemsScanned++];
-            double multiplier = _game.Economy.SaleMultiplier(manual) * customer.PayFactor;
+            bool lucky = manual && _owner.RollLucky();
+            double multiplier = _game.Economy.SaleMultiplier(manual) * customer.PayFactor * (lucky ? _game.Config.clicker.luckyProfit : 1d);
             BigNumber income = (item.Price * multiplier).Round();
             _game.Economy.Earn(income, income - item.Cost, !manual);
             if (!manual) _game.Economy.RegisterAutomated(item.Price * customer.Def.payFactor - item.Cost);
@@ -229,7 +232,7 @@ namespace MonsterMart.Core
             _owner.RaiseSold(new SaleInfo
             {
                 Station = this, Customer = customer, Product = item.Product, Income = income, Multiplier = multiplier,
-                Manual = manual, ItemsLeft = customer.Basket.Count - ItemsScanned
+                Manual = manual, Lucky = lucky, ItemsLeft = customer.Basket.Count - ItemsScanned
             });
         }
 
@@ -285,6 +288,8 @@ namespace MonsterMart.Core
         public event Action<SaleReceipt> CustomerServed;
         /// <summary>Нажатие: касса и было ли кого обслуживать.</summary>
         public event Action<CheckoutStation, bool> Tapped;
+        /// <summary>У касс никого, и игрок позвонил в колокольчик: покупатели торопятся.</summary>
+        public event Action<CheckoutStation> Rang;
         public event Action<CheckoutStation> StationBuilt;
         public event Action<CheckoutStation> StationBroken;
         /// <summary>Касса починена; true — игроком, false — механиком.</summary>
@@ -390,9 +395,28 @@ namespace MonsterMart.Core
         {
             bool success = station.Built && station.Tap();
             if (Tapped != null) Tapped(station, success);
-            return success;
+            if (success || !station.Built || HasWork) return success;
+            _game.Customers.Hurry();
+            if (Rang != null) Rang(station);
+            return false;
         }
 
+        /// <summary>
+        /// Повезёт ли этой продаже. Только для товаров, которые игрок пробил сам: первая удача приходит быстро,
+        /// а дальше — с постоянным шансом и не реже указанного числа продаж. Купить удачу нельзя.
+        /// </summary>
+        internal bool RollLucky()
+        {
+            if (_game.Tutorial.IsActive) return false;
+            ClickerConfig cfg = _game.Config.clicker;
+            StatsTracker stats = _game.Stats;
+            stats.SinceLucky++;
+            bool due = stats.SinceLucky >= (stats.Value(Metric.Lucky) > 0d ? cfg.luckyPity : cfg.luckyFirst);
+            if (!due && !_game.Random.Chance(cfg.luckyChance)) return false;
+            stats.SinceLucky = 0;
+            stats.Count(Metric.Lucky, 1);
+            return true;
+        }
         /// <summary>Касса, у которой ждать меньше всего. null — все очереди заполнены.</summary>
         public CheckoutStation Choose(CustomerAI customer)
         {

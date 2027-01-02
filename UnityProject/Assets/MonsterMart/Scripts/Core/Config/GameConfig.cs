@@ -23,6 +23,7 @@ namespace MonsterMart.Core
         public StaffConfig staff = new StaffConfig();
         public CareConfig care = new CareConfig();
         public EventConfig events = new EventConfig();
+        public StreetConfig street = new StreetConfig();
         public QuestConfig quests = new QuestConfig();
         public PrestigeConfig prestige = new PrestigeConfig();
         public OfflineConfig offline = new OfflineConfig();
@@ -65,8 +66,27 @@ namespace MonsterMart.Core
         public double turboProfit = 2;
         /// <summary>Пауза кассира перед первым товаром нового покупателя, секунды.</summary>
         public float serveCooldown = 0.35f;
+        /// <summary>Счастливая продажа: во сколько раз дороже и как часто выпадает, когда товар пробивает сам игрок.</summary>
+        public double luckyProfit = 10;
+        public float luckyChance = 0.025f;
+        /// <summary>Первая счастливая продажа случается не позже этой, а следующие — не реже чем через столько продаж.</summary>
+        public int luckyFirst = 12, luckyPity = 60;
+        /// <summary>Звонок у пустой кассы: сколько секунд он торопит покупателей и во сколько раз быстрее они приходят и шагают.</summary>
+        public float bellSeconds = 1.3f, bellFlow = 2.5f, bellWalk = 1.5f;
     }
 
+    /// <summary>Улица: автобус с покупателями и чаевые водителей.</summary>
+    [Serializable]
+    public sealed class StreetConfig
+    {
+        public float firstBus = 55f, busMin = 130f, busMax = 200f;
+        public int seats = 4, levelsPerSeat = 8, seatsMax = 10;
+        /// <summary>Секунды: подъезд к остановке, выход одного покупателя, отъезд.</summary>
+        public float busArrive = 4.2f, stepOut = 0.55f, busLeave = 5f;
+        /// <summary>Чаевые водителя: столько секунд прибыли и не чаще, чем раз в столько секунд.</summary>
+        public double tipSeconds = 4;
+        public float tipPause = 9f;
+    }
     [Serializable]
     public sealed class CustomerFlowConfig
     {
@@ -232,7 +252,10 @@ namespace MonsterMart.Core
     [Serializable]
     public sealed class EventConfig
     {
-        public float firstDelay = 150f;
+        /// <summary>Первое событие случается вскоре после расширения до второго уровня; это всегда «Золотая минута».</summary>
+        public float firstDelay = 50f;
+        /// <summary>Через сколько секунд после обучения великан впервые заглядывает в магазин.</summary>
+        public float teaserDelay = 24f;
         public float intervalMin = 170f;
         public float intervalMax = 290f;
         /// <summary>Во сколько раз чаще родное событие мира.</summary>

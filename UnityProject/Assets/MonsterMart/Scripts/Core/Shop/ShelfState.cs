@@ -45,6 +45,16 @@ namespace MonsterMart.Core
 
         public int Missing { get { return Math.Max(0, Capacity - Stock); } }
 
+        /// <summary>Сколько покупателей стоит у полки.</summary>
+        public int Waiting
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < _spots.Length; i++) if (_spots[i] != null) n++;
+                return n;
+            }
+        }
         /// <summary>Визуальная ступень: 0 — старая деревянная, 1 — металлическая, 2 — неоновая, 3 — золотая.</summary>
         public int VisualTier { get { return Math.Max(BestTier, TierAt(Level)); } }
 

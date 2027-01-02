@@ -43,8 +43,12 @@ const TEXTS = {
     saves: 'This is an early version of the game. Progress is saved automatically, in this browser only.'
   }
 };
-const language = (phone ? phone.language : navigator.language || 'en').toLowerCase().slice(0, 2), T = TEXTS[language] || TEXTS.en;
-document.documentElement.lang = TEXTS[language] ? language : 'en';
+function savedPrefs() { try { return (app ? app.read('prefs') : localStorage.getItem('monster-mart/prefs')) || ''; } catch { return ''; } }
+/** Язык телефона или браузера: игра предложит его во время обучения. Сама она начинается на английском. */
+const language = (phone ? phone.language : navigator.language || 'en').toLowerCase().slice(0, 2);
+/** Страница говорит на том языке, который игрок выбрал в настройках. */
+const chosen = (/^set\.language=(\w+)/m.exec(savedPrefs()) || [])[1], T = TEXTS[chosen] || TEXTS.en;
+document.documentElement.lang = TEXTS[chosen] ? chosen : 'en';
 for (const e of document.querySelectorAll('[data-text]')) e.textContent = T[e.dataset.text];
 $('status').textContent = T.loading;
 

@@ -52,6 +52,8 @@ namespace MonsterMart.Core
         public CustomerDefinition Guest;
         /// <summary>Великан — последнее задание мира.</summary>
         public bool Finale;
+        /// <summary>Самая первая встреча: великан только заглядывает, ничего не берёт и обещает вернуться.</summary>
+        public bool Teaser;
         public GiantPhase Phase;
         public float PhaseTime;
         public int Grab;
@@ -100,7 +102,8 @@ namespace MonsterMart.Core
         private int _nextPickup = 1;
         private long _rainDay;
         private int _rainToday;
-
+        private bool _teased;
+        private float _calm;
         public event Action<ShopEvent> Started;
         public event Action<ShopEvent> Ended;
         public event Action<Pickup> PickupSpawned;
@@ -109,6 +112,8 @@ namespace MonsterMart.Core
         /// <summary>Рука великана забрала товар: полка и количество.</summary>
         public event Action<ShelfState, int> GiantGrabbed;
         public event Action<GiantVisit> GiantPaid;
+        /// <summary>Великан впервые заглядывает в магазин: начало (true) и конец (false).</summary>
+        public event Action<bool> Teased;
         /// <summary>Летающая тарелка сбросила груз: количество штук.</summary>
         public event Action<int> CargoDropped;
 
@@ -201,6 +206,8 @@ namespace MonsterMart.Core
 
         private void StartRandom()
         {
+            // Самое первое событие — всегда приятное и понятное.
+            if (_seen.Count == 0 && Start(GoldenMinute) != null) return;
             List<EventDefinition> all = _game.Database.events;
             _weights.Clear();
             for (int i = 0; i < all.Count; i++)
@@ -274,7 +281,9 @@ namespace MonsterMart.Core
 
         internal void Tick(float dt)
         {
-            if (Auto && _active.Count == 0 && !_game.Tutorial.IsActive && _game.Building.ShopLevel >= 2)
+            bool calm = Auto && _active.Count == 0 && Giant == null && !_game.Tutorial.IsActive;
+            _calm = calm && _game.Street.Phase == BusPhase.Away ? _calm + dt : 0f;
+            if (calm && _game.Building.ShopLevel >= 2)
             {
                 _timer -= dt;
                 if (_timer <= 0f)
@@ -285,6 +294,7 @@ namespace MonsterMart.Core
             }
 
             TickPickups(dt);
+            if (Giant != null && Giant.Teaser) TickTeaser(dt);
             for (int i = _active.Count - 1; i >= 0; i--)
             {
                 ShopEvent e = _active[i];
@@ -526,6 +536,40 @@ namespace MonsterMart.Core
             return Begin(new ShopEvent(_game.Database.Event(GiantId), total));
         }
 
+        /// <summary>Игрок освоился, вокруг спокойно, а настоящего великана ещё не было: пора ему впервые заглянуть.</summary>
+        public bool TeaserReady
+        {
+            get
+            {
+                return !_teased && !Seen(GiantId) && _calm >= Config.teaserDelay && _game.Building.ShopLevel < _game.Database.Event(GiantId).requiredShopLevel;
+            }
+        }
+
+        /// <summary>Показать первую встречу с великаном. Случается один раз за игру, магазин при этом работает как обычно.</summary>
+        public bool StartTeaser()
+        {
+            if (!TeaserReady) return false;
+            _teased = true;
+            Giant = new GiantVisit { Guest = _game.Database.Customer("zombie") ?? _game.Database.customers[0], Teaser = true, Grabs = 0 };
+            if (Teased != null) Teased(true);
+            return true;
+        }
+
+        private void TickTeaser(float dt)
+        {
+            GiantVisit g = Giant;
+            g.PhaseTime += dt;
+            if (g.PhaseTime < GiantVisit.Length(g.Phase)) return;
+            g.PhaseTime = 0f;
+            if (g.Phase == GiantPhase.Arrive) g.Phase = GiantPhase.Look;
+            else if (g.Phase == GiantPhase.Look) g.Phase = GiantPhase.Leave;
+            else
+            {
+                Giant = null;
+                if (Teased != null) Teased(false);
+            }
+        }
+
         private CustomerDefinition RandomGiant()
         {
             List<CustomerDefinition> all = _game.Database.customers;
@@ -615,6 +659,7 @@ namespace MonsterMart.Core
             _pickups.Clear();
             Giant = null;
             Puzzle = null;
+            _calm = 0f;
             _timer = Config.firstDelay;
         }
 
@@ -622,7 +667,7 @@ namespace MonsterMart.Core
         {
             JsonNode seen = JsonNode.Array();
             foreach (EventDefinition d in _game.Database.events) if (_seen.Contains(d.id)) seen.Add(JsonNode.Of(d.id));
-            return JsonNode.Object().Set("next", (double)_timer).Set("seen", seen).Set("rainDay", _rainDay).Set("rainToday", _rainToday);
+            return JsonNode.Object().Set("next", (double)_timer).Set("seen", seen).Set("rainDay", _rainDay).Set("rainToday", _rainToday).Set("teased", _teased);
         }
 
         internal void Load(JsonNode n)
@@ -633,6 +678,7 @@ namespace MonsterMart.Core
             foreach (JsonNode id in n["seen"].Items) if (_game.Database.Event(id.AsString()) != null) _seen.Add(id.AsString());
             _rainDay = n["rainDay"].AsLong();
             _rainToday = Math.Max(0, n["rainToday"].AsInt());
+            _teased = n["teased"].AsBool();
         }
     }
 }

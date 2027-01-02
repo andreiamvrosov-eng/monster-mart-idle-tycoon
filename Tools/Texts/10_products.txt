@@ -1,12 +1,12 @@
 # Товары
 product.robo_donuts.name | Роботизированные пончики | Robo Donuts | Robotické koblihy | 机器甜甜圈
-product.robo_donuts.desc | Сами катятся в рот. Глазурь на подшипниках. | They roll into your mouth by themselves. Ball-bearing glaze. | Kutálejí se do pusy samy. Poleva na ložiskách. | 会自己滚进嘴里，糖霜带滚珠。
+product.robo_donuts.desc | Сами катятся в рот. Глазурь на подшипниках. | They roll right into your mouth. Glazed with ball bearings. | Kutálejí se do pusy samy. Poleva na ložiskách. | 会自己滚进嘴里，糖霜带滚珠。
 product.fire_candy.name | Огненные конфеты | Fire Candy | Ohnivé bonbony | 火焰糖果
-product.fire_candy.desc | Остры настолько, что фантик не нужен: он уже сгорел. | So hot that they need no wrapper: it has already burned. | Tak pálivé, že obal nepotřebují: už shořel. | 辣到不需要包装纸——早就烧没了。
+product.fire_candy.desc | Остры настолько, что фантик не нужен: он уже сгорел. | So hot it comes without a wrapper. The wrapper burned up. | Tak pálivé, že obal nepotřebují: už shořel. | 辣到不需要包装纸——早就烧没了。
 product.crystal_water.name | Кристальная вода | Crystal Water | Křišťálová voda | 水晶水
-product.crystal_water.desc | Чистая, холодная и немного звенит. | Clean, cold and it chimes a little. | Čistá, studená a trochu cinká. | 清澈、冰凉，还会叮当作响。
+product.crystal_water.desc | Чистая, холодная и немного звенит. | Clean, cold, and it chimes a little. | Čistá, studená a trochu cinká. | 清澈、冰凉，还会叮当作响。
 product.ice_pizza.name | Ледяная пицца | Ice Pizza | Ledová pizza | 冰披萨
-product.ice_pizza.desc | Не греть! Она обидится и растает. | Do not heat! It will take offence and melt. | Neohřívat! Urazí se a roztaje. | 切勿加热！它会生气融化。
+product.ice_pizza.desc | Не греть! Она обидится и растает. | Do not heat! It takes offense and melts. | Neohřívat! Urazí se a roztaje. | 切勿加热！它会生气融化。
 product.magic_cheese.name | Волшебный сыр | Magic Cheese | Kouzelný sýr | 魔法奶酪
 product.magic_cheese.desc | Дырки ведут в другие сыры. | The holes lead to other cheeses. | Díry vedou do jiných sýrů. | 每个洞都通向另一块奶酪。
 product.glow_apples.name | Светящиеся яблоки | Glowing Apples | Svítící jablka | 发光苹果
@@ -14,39 +14,39 @@ product.glow_apples.desc | Перекус и ночник в одном. | A sna
 product.fog_can.name | Банка тумана | Can of Fog | Plechovka mlhy | 雾罐头
 product.fog_can.desc | Открой — и в комнате станет таинственно. | Open it and the room turns mysterious. | Otevři a pokoj bude hned tajemnější. | 打开它，屋里立刻神秘起来。
 product.dimension_chocolate.name | Межпространственный шоколад | Dimension Chocolate | Mezidimenzionální čokoláda | 异次元巧克力
-product.dimension_chocolate.desc | Половина плитки здесь, половина — где-то ещё. | Half the bar is here, half is somewhere else. | Půlka tabulky je tady, půlka někde jinde. | 一半在这里，一半在别处。
+product.dimension_chocolate.desc | Половина плитки здесь, половина — где-то ещё. | Half the bar is here, the other half is somewhere else. | Půlka tabulky je tady, půlka někde jinde. | 一半在这里，一半在别处。
 product.magnet_flakes.name | Магнитные хлопья | Magnet Flakes | Magnetické lupínky | 磁力麦片
 product.magnet_flakes.desc | Завтрак, который прилипает к ложке. | The breakfast that sticks to the spoon. | Snídaně, která se drží lžíce. | 会吸在勺子上的早餐。
 product.galaxy_lemonade.name | Галактический лимонад | Galaxy Lemonade | Galaktická limonáda | 银河柠檬水
 product.galaxy_lemonade.desc | В каждом глотке — миллиард звёздочек. | A billion little stars in every sip. | V každém doušku miliarda hvězdiček. | 每一口都有十亿颗小星星。
 product.rainbow_jelly.name | Радужное желе | Rainbow Jelly | Duhové želé | 彩虹果冻
-product.rainbow_jelly.desc | Семь вкусов, и все дрожат. | Seven flavours, and all of them wobble. | Sedm příchutí a všechny se třesou. | 七种口味，个个都在抖。
+product.rainbow_jelly.desc | Семь вкусов, и все дрожат. | Seven flavors, and every one of them wobbles. | Sedm příchutí a všechny se třesou. | 七种口味，个个都在抖。
 product.dragon_chips.name | Драконьи чипсы | Dragon Chips | Dračí chipsy | 龙味薯片
 product.dragon_chips.desc | Хрустят громче, чем рычат. | They crunch louder than they roar. | Křupou hlasitěji, než řvou. | 嘎嘣声比龙吼还响。
 product.quantum_coffee.name | Квантовый кофе | Quantum Coffee | Kvantová káva | 量子咖啡
-product.quantum_coffee.desc | Ты уже выпил его и ещё не выпил. | You have drunk it and not drunk it yet. | Už jsi ji vypil a ještě nevypil. | 你既喝过了，又还没喝。
+product.quantum_coffee.desc | Ты уже выпил его и ещё не выпил. | You've already finished it and haven't touched it yet. | Už jsi ji vypil a ještě nevypil. | 你既喝过了，又还没喝。
 product.star_pasta.name | Звёздные макароны | Star Pasta | Hvězdné těstoviny | 星星意面
 product.star_pasta.desc | Варить семь минут или миллион лет. | Boil for seven minutes or a million years. | Vařit sedm minut nebo milion let. | 煮七分钟，或者一百万年。
 product.invisible_burger.name | Невидимый бургер | Invisible Burger | Neviditelný burger | 隐形汉堡
-product.invisible_burger.desc | Точно внутри коробки. Честное слово. | It is in the box. Word of honour. | Určitě je v krabičce. Čestné slovo. | 真的在盒子里，我发誓。
+product.invisible_burger.desc | Точно внутри коробки. Честное слово. | It's in the box. Word of honor. | Určitě je v krabičce. Čestné slovo. | 真的在盒子里，我发誓。
 product.energy_cubes.name | Энергетические кубики | Energy Cubes | Energetické kostky | 能量方块
-product.energy_cubes.desc | Один кубик — и лестница сама бежит под тобой. | One cube and the stairs run up by themselves. | Jedna kostka a schody běží samy. | 吃一块，楼梯都跑起来了。
+product.energy_cubes.desc | Один кубик — и лестница сама бежит под тобой. | One cube and the stairs climb themselves. | Jedna kostka a schody běží samy. | 吃一块，楼梯都跑起来了。
 product.plasma_tea.name | Плазменный чай | Plasma Tea | Plazmový čaj | 等离子茶
 product.plasma_tea.desc | Заваривается молнией, пьётся осторожно. | Brewed with lightning, sipped with care. | Zalévá se bleskem, pije se opatrně. | 闪电冲泡，小心慢饮。
 product.mech_nuts.name | Механические орешки | Mechanical Nuts | Mechanické oříšky | 机械坚果
-product.mech_nuts.desc | Щёлкать ключом на двенадцать. | Crack with a twelve-millimetre spanner. | Louskat klíčem číslo dvanáct. | 请用十二号扳手敲开。
+product.mech_nuts.desc | Щёлкать ключом на двенадцать. | Crack with a twelve-millimeter wrench. | Louskat klíčem číslo dvanáct. | 请用十二号扳手敲开。
 product.cloud_candy.name | Облачная вата | Cloud Candy | Obláčková vata | 云朵棉花糖
 product.cloud_candy.desc | Настоящее облако. С дождём не путать. | A real cloud. Not to be confused with rain. | Skutečný obláček. Neplést s deštěm. | 真正的云，别和雨搞混了。
 product.magic_mushrooms.name | Магические грибы | Fairy Mushrooms | Kouzelné houby | 魔法蘑菇
 product.magic_mushrooms.desc | Поют, когда их нарезают на суп. | They sing when you slice them for soup. | Zpívají, když je krájíš do polévky. | 切来煮汤时会唱歌。
 product.diamond_candy.name | Алмазные конфеты | Diamond Candy | Diamantové bonbony | 钻石糖
-product.diamond_candy.desc | Самые твёрдые леденцы в мире. Береги зубы! | The hardest lollies in the world. Mind your teeth! | Nejtvrdší bonbony na světě. Pozor na zuby! | 世界上最硬的糖，当心牙齿！
+product.diamond_candy.desc | Самые твёрдые леденцы в мире. Береги зубы! | The hardest lollipops in the world. Mind your teeth! | Nejtvrdší bonbony na světě. Pozor na zuby! | 世界上最硬的糖，当心牙齿！
 product.golden_pizza.name | Золотая пицца | Golden Pizza | Zlatá pizza | 黄金披萨
-product.golden_pizza.desc | 24 карата и двойной сыр. | 24 carats and double cheese. | 24 karátů a dvojitý sýr. | 24K纯金，双份芝士。
+product.golden_pizza.desc | 24 карата и двойной сыр. | 24 karats and double cheese. | 24 karátů a dvojitý sýr. | 24K纯金，双份芝士。
 product.space_noodles.name | Космическая лапша | Space Noodles | Vesmírné nudle | 太空面条
 product.space_noodles.desc | Одна лапша длиной до Луны. | A single noodle long enough to reach the Moon. | Jediná nudle dlouhá až na Měsíc. | 一根面条就能到月球。
 product.unicorn_milk.name | Молоко единорога | Unicorn Milk | Jednorožčí mléko | 独角兽牛奶
-product.unicorn_milk.desc | Оставляет радужные усы. | Leaves a rainbow moustache. | Nechává duhové kníry. | 喝完会长出彩虹胡子。
+product.unicorn_milk.desc | Оставляет радужные усы. | Leaves a rainbow mustache. | Nechává duhové kníry. | 喝完会长出彩虹胡子。
 product.volcano_soup.name | Вулканический суп | Volcano Soup | Sopečná polévka | 火山汤
 product.volcano_soup.desc | Подаётся с извержением. | Served with an eruption. | Podává se s erupcí. | 附赠一次喷发。
 product.antigravity_juice.name | Антигравитационный сок | Anti-gravity Juice | Antigravitační džus | 反重力果汁
@@ -74,7 +74,7 @@ product.flying_cake.desc | Сначала поймай, потом задува�
 product.invisible_soda.name | Невидимая газировка | Invisible Soda | Neviditelná limonáda | 隐形汽水
 product.invisible_soda.desc | Слышно, но не видно. | You can hear it but not see it. | Je slyšet, ale není vidět. | 听得见，看不见。
 product.infinity_donut.name | Пончик бесконечности | Infinity Donut | Kobliha nekonečna | 无限甜甜圈
-product.infinity_donut.desc | Не кончается. Мы проверяли неделю. | It never ends. We tested it for a week. | Nikdy nekončí. Zkoušeli jsme to týden. | 永远吃不完，我们试了一周。
+product.infinity_donut.desc | Не кончается. Мы проверяли неделю. | It never ends. We spent a week checking. | Nikdy nekončí. Zkoušeli jsme to týden. | 永远吃不完，我们试了一周。
 product.lucky_cookies.name | Печенье удачи | Lucky Cookies | Sušenky štěstí | 幸运饼干
 product.lucky_cookies.desc | Внутри записка: «Купи ещё одно». | The note inside says: “Buy another one”. | Uvnitř je lístek: „Kup si ještě jednu“. | 里面的纸条写着：“再买一块”。
 product.mini_planet.name | Миниатюрная планета | Mini Planet | Miniaturní planeta | 迷你星球
@@ -84,8 +84,8 @@ product.golden_batteries.desc | Заряжают роботов хорошим �
 product.star_heart.name | Сердце звезды | Star Heart | Srdce hvězdy | 星之心
 product.star_heart.desc | Тёплое. Бьётся раз в тысячу лет. | Warm. Beats once every thousand years. | Teplé. Tluče jednou za tisíc let. | 温暖，一千年跳一次。
 product.void_energy.name | Энергия пустоты | Void Energy | Energie prázdnoty | 虚空能量
-product.void_energy.desc | В банке ничего нет — и это очень много. | There is nothing in the can, and that is a lot. | V plechovce nic není, a to je hodně. | 罐子里什么都没有，但很多。
+product.void_energy.desc | В банке ничего нет — и это очень много. | There's nothing in the can, and there's a lot of it. | V plechovce nic není, a to je hodně. | 罐子里什么都没有，但很多。
 product.galaxy_jar.name | Банка галактики | Galaxy Jar | Galaxie ve sklenici | 罐装银河
 product.galaxy_jar.desc | Не трясти: там кто-то живёт. | Do not shake: someone lives in there. | Netřepat: někdo tam bydlí. | 请勿摇晃，里面住着人。
 product.infinity_crystal.name | Кристалл бесконечности | Infinity Crystal | Krystal nekonečna | 无限水晶
-product.infinity_crystal.desc | Самый ценный товар во всех измерениях. | The most precious product in all dimensions. | Nejcennější zboží ve všech dimenzích. | 所有次元中最珍贵的商品。
+product.infinity_crystal.desc | Самый ценный товар во всех измерениях. | The most precious thing in all dimensions. | Nejcennější zboží ve všech dimenzích. | 所有次元中最珍贵的商品。

@@ -29,6 +29,7 @@ namespace MonsterMart.Core
         public readonly CustomerManager Customers;
         public readonly FloorCoinManager FloorCoins;
         public readonly LitterManager Litter;
+        public readonly StreetManager Street;
         public readonly ExperienceManager Experience;
         public readonly TutorialManager Tutorial;
 
@@ -86,6 +87,7 @@ namespace MonsterMart.Core
             Combo = new ComboSystem(this);
             Customers = new CustomerManager(this);
             FloorCoins = new FloorCoinManager(this);
+            Street = new StreetManager(this);
             Experience = new ExperienceManager(this);
             Tutorial = new TutorialManager(this);
 
@@ -156,6 +158,7 @@ namespace MonsterMart.Core
             Boosts.Tick(dt);
             Inventory.Tick(dt);
             Events.Tick(dt);
+            Street.Tick(dt);
             Employees.Tick(dt);
             Customers.Tick(dt);
             Checkouts.Tick(dt);
@@ -180,6 +183,7 @@ namespace MonsterMart.Core
         {
             Events.StopAll();
             Events.Reset();
+            Street.Reset();
             Customers.Clear();
             Checkouts.Clear();
             FloorCoins.Clear();
@@ -230,6 +234,7 @@ namespace MonsterMart.Core
                 .Set("tutorial", Tutorial.Save())
                 .Set("worlds", Worlds.Save())
                 .Set("events", Events.Save())
+                .Set("street", Street.Save())
                 .Set("quests", Quests.Save())
                 .Set("eggs", Eggs.Save())
                 .Set("boosts", Boosts.Save())
@@ -270,6 +275,7 @@ namespace MonsterMart.Core
             Experience.Load(data["experience"]);
             Tutorial.Load(data["tutorial"]);
             Events.Load(data["events"]);
+            Street.Load(data["street"]);
             Quests.Load(data["quests"]);
             Eggs.Load(data["eggs"]);
             Daily.Load(data["daily"]);

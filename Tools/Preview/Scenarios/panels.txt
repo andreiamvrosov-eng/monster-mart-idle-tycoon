@@ -38,7 +38,8 @@ shot p06_profile
 back
 run 0.6
 fill
-world 4.1 0.8 6.4
+# Долгое нажатие открывает полку всегда, короткое могло бы её пополнить.
+world 4.1 0.8 6.4 0.7
 run 0.8
 shot p07_shelf
 click Close

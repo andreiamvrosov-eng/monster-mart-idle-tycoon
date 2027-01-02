@@ -37,7 +37,7 @@ reward.experienceboost.about | Уровни растут вдвое быстре
 reward.staffboost | Быстрая команда | Speedy team | Rychlý tým | 极速团队
 reward.staffboost.about | Все сотрудники работают в полтора раза быстрее | All staff work one and a half times faster | Všichni zaměstnanci pracují jedenapůlkrát rychleji | 所有员工的工作速度提高50%
 reward.freedelivery | Бесплатная доставка | Free delivery | Doprava zdarma | 免费配送
-reward.freedelivery.about | Без доставки заказы стоят вдвое дешевле | Without the delivery fee, orders cost half as much | Bez dopravy stojí objednávky polovinu | 免去运费，订单半价
+reward.freedelivery.about | Без доставки заказы стоят вдвое дешевле | No delivery fee: orders cost half as much | Bez dopravy stojí objednávky polovinu | 免去运费，订单半价
 # Ежедневный подарок
 ui.daily.title | Ежедневный подарок | Daily gift | Denní dárek | 每日礼物
 ui.daily.about | Новый подарок — ровно через 24 часа после предыдущего. Пропустишь день — ничего не сгорит. | A new gift exactly 24 hours after the last one. Miss a day and nothing is lost. | Nový dárek přesně 24 hodin po předchozím. Když den vynecháš, o nic nepřijdeš. | 领取后整24小时可领下一份。错过一天也不会丢失进度。
@@ -99,7 +99,7 @@ ui.collection.star | Новая звезда гостя! | New guest star! | Nov
 ui.collection.secrets_about | В магазине спрятано двадцать секретов. За каждый — своя награда. | Twenty secrets are hidden in the shop, each with its own reward. | V obchodě je ukryto dvacet tajemství. Za každé je odměna. | 商店里藏着二十个秘密，每个都有奖励。
 ui.collection.secret | Секрет № {0} | Secret no. {0} | Tajemství č. {0} | 秘密 No.{0}
 ui.collection.card | Карточка гостя | Guest card | Karta hosta | 客人卡片
-ui.collection.not_met | Вы ещё не знакомы. Он обязательно заглянет! | You haven't met yet. He will drop by for sure! | Ještě se neznáte. Určitě se zastaví! | 你们还没见过面。他一定会来的！
+ui.collection.not_met | Вы ещё не знакомы. Он обязательно заглянет! | You haven't met yet. They'll drop by for sure! | Ještě se neznáte. Určitě se zastaví! | 你们还没见过面。他一定会来的！
 ui.collection.all_stars | Все звёзды собраны! | All stars collected! | Všechny hvězdy získány! | 已集齐所有星星！
 ui.collection.first_star | Первая звезда — за первый визит | The first star is for the first visit | První hvězda je za první návštěvu | 首次光临即得第一颗星
 ui.collection.next_star | За следующую звезду: {0} | For the next star: {0} | Za další hvězdu: {0} | 下一颗星：{0}
@@ -107,8 +107,8 @@ ui.collection.ability_hidden | Способность откроется пос�
 ui.guest.speed | Скорость: | Speed: | Rychlost: | 速度：
 ui.guest.patience | Терпение: | Patience: | Trpělivost: | 耐心：
 ui.guest.budget | Щедрость: | Generosity: | Štědrost: | 慷慨：
-ui.guest.basket | Покупает, шт.: | Buys, pcs: | Kupuje, ks: | 购买件数：
-ui.guest.loves | Любимые товары | Favourite goods | Oblíbené zboží | 喜爱的商品
+ui.guest.basket | Покупает, шт.: | Items per visit: | Kupuje, ks: | 购买件数：
+ui.guest.loves | Любимые товары | Favorite goods | Oblíbené zboží | 喜爱的商品
 ui.guest.loves_all | Любит всё подряд | Loves everything | Má rád všechno | 什么都喜欢
 # Возвращение
 ui.offline.title | WELCOME BACK, BOSS! | WELCOME BACK, BOSS! | WELCOME BACK, BOSS! | WELCOME BACK, BOSS!
@@ -116,7 +116,7 @@ ui.offline.absent | Тебя не было | You were away | Byl jsi pryč | 离
 ui.offline.paid | Оплаченное время | Paid time | Placený čas | 结算时间
 ui.offline.customers | Покупателей | Guests | Hostů | 客人
 ui.offline.goods | Продано товаров | Goods sold | Prodáno zboží | 售出商品
-ui.offline.about | Команда без тебя работает на {0} и не дольше {1} ч | Without you, the team works at {0} for up to {1} h | Bez tebe tým pracuje na {0}, nejvýše {1} h | 你不在时团队以{0}的效率工作，最多{1}小时
+ui.offline.about | Команда без тебя работает на {0} и не дольше {1} ч | While you're away, the team works at {0} power for up to {1} h | Bez tebe tým pracuje na {0}, nejvýše {1} h | 你不在时团队以{0}的效率工作，最多{1}小时
 ui.offline.claim | ЗАБРАТЬ ПРИБЫЛЬ | CLAIM PROFIT | VZÍT ZISK | 领取利润
 ui.offline.double | X2 ЗА РЕКЛАМУ | X2 FOR AN AD | X2 ZA REKLAMU | 看广告X2
 byte.offline | Босс, пока тебя не было, мы немного заработали! | Boss, we made a little money while you were away! | Šéfe, zatímco jsi byl pryč, trochu jsme vydělali! | 老板，你不在的时候，我们赚了一点钱！
@@ -130,7 +130,7 @@ bonus.boost | Временный бонус | Temporary bonus | Dočasný bonus 
 ui.ads.not_watched | Ролик не досмотрен — награды нет | The ad wasn't finished, so no reward | Reklama nebyla dokončena, bez odměny | 广告未看完，没有奖励
 # Перерождение
 ui.prestige.title | Перерождение | Rebirth | Znovuzrození | 重生
-ui.prestige.about | Передай магазин в надёжные лапы и открой новый. За всё заработанное получишь ядра — они усиливают каждый следующий магазин навсегда. | Leave the shop in good paws and open a new one. Everything you earned turns into cores that boost every next shop forever. | Předej obchod do dobrých tlapek a otevři nový. Za vše vydělané dostaneš jádra, která navždy posílí každý další obchod. | 把商店交给可靠的爪子，开一家新的。你赚到的一切会变成核心，永久强化之后的每家商店。
+ui.prestige.about | Передай магазин в надёжные лапы и открой новый. За всё заработанное получишь ядра — они усиливают каждый следующий магазин навсегда. | Leave the shop in good paws and open a new one. Everything you earned turns into cores that boost every future shop forever. | Předej obchod do dobrých tlapek a otevři nový. Za vše vydělané dostaneš jádra, která navždy posílí každý další obchod. | 把商店交给可靠的爪子，开一家新的。你赚到的一切会变成核心，永久强化之后的每家商店。
 ui.prestige.go | Переродиться | Be reborn | Znovu se zrodit | 重生
 ui.prestige.earned | Заработано в этом магазине: {0} | Earned in this shop: {0} | Vyděláno v tomto obchodě: {0} | 本店已赚：{0}
 ui.prestige.more | Заработай ещё немного — и получишь первое ядро | Earn a little more to get your first core | Vydělej ještě trochu a získáš první jádro | 再多赚一点就能得到第一个核心
@@ -173,7 +173,7 @@ ui.product.returned | Поставщик забрал {0} шт. | The supplier t
 ui.product.return | Вернуть {0} шт. за {1} | Return {0} pcs for {1} | Vrátit {0} ks za {1} | 退回{0}件，得{1}
 ui.goods.selling | На полках | On shelves | Na regálech | 货架上
 ui.goods.other | Можно продавать | Ready to sell | Lze prodávat | 可以出售
-ui.goods.soon | Скоро откроется | Opening soon | Brzy se otevře | 即将解锁
+ui.goods.soon | Скоро откроется | Coming soon | Brzy se otevře | 即将解锁
 # События
 ui.events.title | События | Events | Události | 事件
 ui.events.now | Сейчас в магазине | Happening now | Právě teď | 正在进行
@@ -212,7 +212,7 @@ ui.look.sticker | Наклейка | Sticker | Samolepka | 贴纸
 ui.look.selected | Сейчас используется | In use now | Právě používáš | 使用中
 ui.look.owned | Уже твоё | You own it | Už je tvůj | 已拥有
 ui.look.new | Новинка | New | Novinka | 新品
-ui.look.cosmetic_only | Меняет только внешний вид | Changes looks only | Mění jen vzhled | 仅改变外观
+ui.look.cosmetic_only | Меняет только внешний вид | Only changes the look | Mění jen vzhled | 仅改变外观
 ui.look.try | Примерить | Try on | Vyzkoušet | 试用
 ui.look.on | Выбрано | Selected | Vybráno | 已选择
 ui.look.wear | Выбрать | Use | Použít | 使用
@@ -223,7 +223,7 @@ ui.source.road | Награда за {0} уровень профиля | Reward 
 ui.source.daily | Ежедневный подарок, день {0} | Daily gift, day {0} | Denní dárek, den {0} | 每日礼物第{0}天
 ui.source.pack | Входит в набор «{0}» | Part of the “{0}” set | Součást sady „{0}“ | 包含在“{0}”套装中
 ui.source.store | Входит в покупку «{0}» | Part of “{0}” | Součást „{0}“ | 包含在“{0}”中
-ui.source.season | Награда сезона «{0}» | Reward of the “{0}” season | Odměna sezóny „{0}“ | “{0}”赛季奖励
+ui.source.season | Награда сезона «{0}» | Reward from the “{0}” season | Odměna sezóny „{0}“ | “{0}”赛季奖励
 ui.source.secret | Награда за один из секретов | Reward for one of the secrets | Odměna za jedno z tajemství | 某个秘密的奖励
 ui.source.special | Особая награда | Special reward | Zvláštní odměna | 特殊奖励
 # Украшения и мебель
@@ -243,13 +243,13 @@ ui.furniture.store | На склад | Store | Do skladu | 入库
 ui.furniture.reset | Сбросить | Reset | Obnovit | 重置
 ui.furniture.reset_text | Полки и кассы вернутся на обычные места, а украшения — на склад. | Shelves and checkouts return to their usual places, decorations go to storage. | Regály a pokladny se vrátí na obvyklá místa, dekorace půjdou do skladu. | 货架和收银台回到默认位置，装饰放回仓库。
 ui.furniture.done | Готово | Done | Hotovo | 完成
-ui.furniture.outside | Здесь стена или улица | There's a wall or the street here | Tady je zeď nebo ulice | 这里是墙或街道
+ui.furniture.outside | Здесь стена или улица | That's a wall or the street | Tady je zeď nebo ulice | 这里是墙或街道
 ui.furniture.overlap | Место уже занято | This spot is taken | Místo je obsazené | 位置已被占用
 ui.furniture.blocks | Так покупатели не смогут пройти | Guests couldn't get through | Hosté by neprošli | 这样客人无法通过
 ui.build.stage | {0} из {1} — {2} | {0} of {1} — {2} | {0} z {1} – {2} | {0}/{1} — {2}
 ui.build.checkouts | Кассы | Checkouts | Pokladny | 收银台
 ui.build.decor | Украшения | Decorations | Dekorace | 装饰
-ui.build.decor_about | Чем уютнее магазин, тем чаще гости ставят пять звёзд. | The cosier the shop, the more five-star reviews. | Čím útulnější obchod, tím víc pětihvězdičkových hodnocení. | 商店越温馨，客人给五星的次数越多。
+ui.build.decor_about | Чем уютнее магазин, тем чаще гости ставят пять звёзд. | The cozier the shop, the more five-star reviews. | Čím útulnější obchod, tím víc pětihvězdičkových hodnocení. | 商店越温馨，客人给五星的次数越多。
 ui.build.road | Что дальше | What's next | Co bude dál | 接下来
 # Разделы улучшений
 ui.upgrades.shelves | Полки | Shelves | Regály | 货架
@@ -270,7 +270,7 @@ ui.upgrades.teleport | Телепорты | Teleports | Teleporty | 传送门
 ui.upgrades.shop | Магазин | Shop | Obchod | 商店
 # Сотрудники
 ui.staff.team | Команда: {0} из {1} | Team: {0} of {1} | Tým: {0} z {1} | 团队：{0}/{1}
-ui.staff.auto | Без тебя: {0} | On their own: {0} | Bez tebe: {0} | 自动收入：{0}
+ui.staff.auto | Без тебя: {0} | Working on their own: {0} | Bez tebe: {0} | 自动收入：{0}
 ui.staff.joined | Теперь в команде! | Joined the team! | Je v týmu! | 加入团队！
 ui.role.loader | Грузчик | Loader | Skladník | 搬运工
 ui.role.cleaner | Уборщик | Cleaner | Uklízeč | 清洁工
@@ -280,7 +280,7 @@ ui.role.mechanic | Механик | Mechanic | Mechanik | 机械师
 ui.role.robothelper | Робот-помощник | Helper robot | Robotický pomocník | 机器人助手
 ui.role.drone | Автоматический дрон | Automatic drone | Automatický dron | 自动无人机
 ui.role.engineer | Инженер | Engineer | Inženýr | 工程师
-ui.role.storeadmin | Администратор | Store host | Vedoucí prodejny | 店长
+ui.role.storeadmin | Администратор | Greeter | Vedoucí prodejny | 店长
 ui.role.scientist | Учёный | Scientist | Vědec | 科学家
 ui.role.teleporter | Телепортатор | Teleporter | Teleportér | 传送员
 ui.work.effect.cashier | Пробивает: | Scans: | Markuje: | 扫码：
@@ -299,7 +299,7 @@ ui.work.title | Рабочее место | Workplace | Pracoviště | 工作岗
 ui.work.none | Без кассы | No checkout | Bez pokladny | 无收银台
 ui.work.checkout | Касса {0} | Checkout {0} | Pokladna {0} | 收银台{0}
 ui.work.auto | Все полки | All shelves | Všechny regály | 所有货架
-ui.work.auto_text | Сам находит, где заканчивается товар | Finds the emptiest shelf by himself | Sám najde, kde dochází zboží | 自动补充快空的货架
+ui.work.auto_text | Сам находит, где заканчивается товар | Finds the emptiest shelf on their own | Sám najde, kde dochází zboží | 自动补充快空的货架
 ui.work.free | Свободно | Free | Volné | 空闲
 ui.work.assign | Назначить | Assign | Přidělit | 分配
 ui.work.broken | Сломана | Broken | Rozbitá | 已损坏
@@ -325,7 +325,7 @@ ui.worlds.bonus.customerflow | Гостей больше на {0} | {0} more gue
 ui.worlds.bonus.patience | Гости терпеливее на {0} | Guests are {0} more patient | Hosté trpělivější o {0} | 客人耐心+{0}
 ui.worlds.bonus.storagecapacity | Склад вместительнее на {0} | Storage holds {0} more | Sklad větší o {0} | 仓库容量+{0}
 ui.worlds.bonus.checkoutspeed | Кассы быстрее на {0} | Checkouts are {0} faster | Pokladny rychlejší o {0} | 收银速度+{0}
-ui.worlds.bonus.staffspeed | Сотрудники быстрее на {0} | Staff are {0} faster | Zaměstnanci rychlejší o {0} | 员工速度+{0}
+ui.worlds.bonus.staffspeed | Сотрудники быстрее на {0} | Staff work {0} faster | Zaměstnanci rychlejší o {0} | 员工速度+{0}
 ui.worlds.bonus.walkspeed | Гости ходят быстрее на {0} | Guests walk {0} faster | Hosté chodí rychleji o {0} | 客人行走速度+{0}
 ui.worlds.bonus.deliveryspeed | Доставка быстрее на {0} | Delivery is {0} faster | Doprava rychlejší o {0} | 配送速度+{0}
 ui.worlds.bonus.rareguests | Редкие гости чаще на {0} | Rare guests visit {0} more often | Vzácní hosté častěji o {0} | 稀有客人出现率+{0}
@@ -335,13 +335,10 @@ ui.worlds.finished_text | Прибыль навсегда выросла на {0
 # Витрина магазина
 ui.store.title | Магазин | Shop | Obchod | 商店
 ui.store.page.news | Новинки | New | Novinky | 新品
-ui.store.page.vip | VIP | VIP | VIP | VIP
-ui.store.page.multipliers | Постоянные множители | Permanent multipliers | Trvalé násobitele | 永久倍率
-ui.store.page.bundles | Премиальные наборы | Premium bundles | Prémiové balíčky | 高级礼包
+ui.store.page.vip | VIP и бонусы | VIP & boosts | VIP a bonusy | VIP与加成
 ui.store.page.crystals | Кристаллы | Crystals | Krystaly | 水晶
 ui.store.page.bytelooks | Облики Байта | Byte's looks | Vzhledy Bytea | 拜特的外观
-ui.store.page.decoration | Оформление магазина | Shop design | Design obchodu | 商店装修
-ui.store.page.checkouts | Эксклюзивные кассы | Exclusive checkouts | Exkluzivní pokladny | 专属收银台
+ui.store.page.decoration | Оформление магазина | Shop style | Styl obchodu | 商店装修
 ui.store.page.limited | Лимитированные наборы | Limited sets | Limitované sady | 限定套装
 ui.store.page.free | Бесплатные награды | Free rewards | Odměny zdarma | 免费奖励
 ui.store.page.ads | Награды за рекламу | Rewards for ads | Odměny za reklamy | 广告奖励
@@ -350,6 +347,7 @@ ui.store.kind.floor | Полы | Floors | Podlahy | 地板
 ui.store.kind.wall | Стены | Walls | Stěny | 墙壁
 ui.store.kind.lighting | Освещение | Lighting | Osvětlení | 灯光
 ui.store.kind.sign | Вывески | Signs | Vývěsky | 招牌
+ui.store.kind.checkout | Кассы | Checkouts | Pokladny | 收银台
 ui.store.kind.furniture | Полки | Shelves | Regály | 货架
 ui.store.kind.saleeffect | Эффекты продажи | Sale effects | Efekty prodeje | 销售特效
 ui.store.kind.frame | Рамки профиля | Profile frames | Rámečky profilu | 头像框
@@ -357,6 +355,8 @@ ui.store.kind.title | Титулы | Titles | Tituly | 称号
 ui.store.kind.cart | Корзины | Baskets | Košíky | 购物篮
 ui.store.kind.sticker | Наклейки | Stickers | Samolepky | 贴纸
 ui.store.all_owned | Всё самое интересное уже твоё! | All the best things are already yours! | To nejlepší už je tvoje! | 最好的东西你都有了！
+ui.store.all | Показать все: {0} | Show all {0} | Zobrazit vše: {0} | 显示全部（{0}）
+ui.store.less | Свернуть | Show less | Sbalit | 收起
 ui.store.once | Один раз и навсегда, без подписок | One purchase, forever, no subscriptions | Jednou a navždy, bez předplatného | 一次购买，永久有效，无需订阅
 ui.store.perk1 | Монеты x1,5 | Coins x1.5 | Mince x1,5 | 金币x1.5
 ui.store.perk2 | Опыт x1,5 | Experience x1.5 | Zkušenosti x1,5 | 经验x1.5
@@ -367,19 +367,14 @@ ui.store.perk6 | Облик Байта | Byte's look | Vzhled Bytea | 拜特的�
 ui.store.perk7 | Золотой эффект монет | Golden coin effect | Zlatý efekt mincí | 金色金币特效
 ui.store.perk8 | VIP-комната | VIP room | VIP místnost | VIP房间
 ui.store.multiply | VIP x1,5 и Double Money x2 вместе дают x3. С бонусом за рекламу — до x6. | VIP x1.5 and Double Money x2 make x3 together. With an ad bonus, up to x6. | VIP x1,5 a Double Money x2 dají dohromady x3. S bonusem za reklamu až x6. | VIP x1.5和Double Money x2相乘为x3。加上广告加成最高x6。
-ui.store.total | Сейчас: монеты {0}, опыт {1} | Now: coins {0}, experience {1} | Teď: mince {0}, zkušenosti {1} | 当前：金币{0}，经验{1}
-ui.store.crystals_free | Кристаллы дают и бесплатно: за уровни, задания, подарки и секреты. | You also get crystals for free: levels, quests, gifts and secrets. | Krystaly dostaneš i zdarma: za úrovně, úkoly, dárky a tajemství. | 水晶也可以免费获得：升级、任务、礼物和秘密。
+ui.store.crystals_free | Кристаллы дают и бесплатно: за уровни, задания, подарки и секреты. | You can also get crystals for free from levels, quests, gifts and secrets. | Krystaly dostaneš i zdarma: za úrovně, úkoly, dárky a tajemství. | 水晶也可以免费获得：升级、任务、礼物和秘密。
 ui.store.limited_about | Сезонные наборы продаются в свой сезон и возвращаются каждый год. Остальные доступны всегда. | Seasonal sets are sold in their season and return every year. The rest are always available. | Sezónní sady se prodávají ve své sezóně a vracejí se každý rok. Ostatní jsou k mání vždy. | 季节套装在对应赛季出售，每年回归。其他套装始终有售。
-ui.store.gift_ready | Подарок ждёт! | The gift is waiting! | Dárek čeká! | 礼物在等你！
 ui.store.rewards | Можно забрать: {0} | Ready to claim: {0} | K vyzvednutí: {0} | 可领取：{0}
 ui.store.tomorrow | На сегодня всё. Приходи завтра! | That's all for today. Come back tomorrow! | Pro dnešek vše. Přijď zítra! | 今天的已领完，明天再来吧！
 ui.store.next_in | Ещё раз через {0} | Again in {0} | Znovu za {0} | {0}后可再次领取
-ui.store.left | Осталось сегодня: {0} | Left today: {0} | Dnes zbývá: {0} | 今日剩余：{0}
 ui.store.watch | Смотреть | Watch | Sledovat | 观看
-ui.store.house_about | Показы NOVA Games работают без интернета, и их всегда можно закрыть. | NOVA Games cards work offline and can always be closed. | Karty NOVA Games fungují offline a vždy je lze zavřít. | NOVA Games卡片可离线观看，随时可以关闭。
 ui.store.ads_about | Только по твоему желанию: награда видна заранее и выдаётся после просмотра. | Only if you want to: you see the reward first and get it after watching. | Jen když chceš: odměnu vidíš předem a dostaneš ji po zhlédnutí. | 完全自愿：先看到奖励，看完后领取。
-ui.store.ads_soon | Ролики включатся, когда владелец игры их подключит | Ads will start once the game's owner connects them | Reklamy se zapnou, až je majitel hry připojí | 游戏开发者接入后即可观看广告
-ui.store.ads_offline | Для ролика нужен интернет | An ad needs the internet | Reklama vyžaduje internet | 观看广告需要联网
+ui.store.ads_offline | Для ролика нужен интернет | Ads need an internet connection | Reklama vyžaduje internet | 观看广告需要联网
 ui.store.set | Набор | Set | Sada | 套装
 ui.store.purchase | Покупка | Purchase | Nákup | 购买
 ui.store.season_set | Набор сезона «{0}» | “{0}” season set | Sada sezóny „{0}“ | “{0}”赛季套装
@@ -421,7 +416,7 @@ ui.net.online | Есть связь | Online | Připojeno | 已联网
 ui.net.offline | Нет интернета | No internet | Bez internetu | 无网络
 ui.net.connecting | Проверяю связь… | Checking connection… | Kontroluji připojení… | 正在检查网络……
 ui.net.limited | Связь слабая | Weak connection | Slabé připojení | 网络较弱
-ui.net.server | Сервер отдыхает, игра продолжается | The server is resting, the game goes on | Server odpočívá, hra pokračuje | 服务器休息中，游戏继续
+ui.net.server | Сервер отдыхает, игра продолжается | The server is resting, but the game goes on | Server odpočívá, hra pokračuje | 服务器休息中，游戏继续
 byte.net_offline | Босс, мы сейчас без интернета. Но магазин продолжает работать! | Boss, we have no internet right now. But the shop keeps running! | Šéfe, jsme teď bez internetu. Ale obchod jede dál! | 老板，现在没有网络。但商店照常营业！
 # Настройки
 ui.set.notifications | Уведомления | Notifications | Oznámení | 通知
@@ -451,14 +446,14 @@ ui.set.cloud | Облачные сохранения | Cloud saves | Cloudové u
 ui.support.text | Напишите нам через страницу игры в Google Play: раздел «Связь с разработчиком». Укажите версию игры: {0}. | Write to us on the game's Google Play page, in the “Developer contact” section. Please mention the game version: {0}. | Napište nám na stránce hry v Google Play v části „Kontakt na vývojáře“. Uveďte verzi hry: {0}. | 请通过Google Play游戏页面的“开发者联系方式”联系我们，并注明游戏版本：{0}。
 # Байт: события
 byte.broken | Касса сломалась! Постучи по ней. Нежно. | A checkout broke! Tap on it. Gently. | Pokladna se rozbila! Poklepej na ni. Něžně. | 收银台坏了！敲敲它。温柔点。
-byte.repaired | Золотые руки, босс! | Golden hands, boss! | Zlaté ručičky, šéfe! | 老板真是巧手！
+byte.repaired | Золотые руки, босс! | Magic hands, boss! | Zlaté ručičky, šéfe! | 老板真是巧手！
 byte.dirty | Кто-то мусорит! Нажми на мусор или найми уборщика. | Someone's littering! Tap the litter or hire a cleaner. | Někdo tu dělá nepořádek! Ťukni na odpadky, nebo najmi uklízeče. | 有人乱扔垃圾！点一下垃圾，或者雇个清洁工。
 byte.quest_ready | Босс, за задание ждёт награда! | Boss, a quest reward is waiting! | Šéfe, čeká na tebe odměna za úkol! | 老板，任务奖励在等你！
 byte.gift_ready | На дороге уровней лежит подарок! | There's a gift on the Level Road! | Na Cestě úrovní leží dárek! | 等级之路上有礼物！
-byte.new_checkout | Новая касса! Очередь плачет от счастья. | A new checkout! The queue is crying with joy. | Nová pokladna! Fronta pláče štěstím. | 新收银台！排队的客人喜极而泣。
+byte.new_checkout | Новая касса! Очередь плачет от счастья. | A new checkout! The line is crying tears of joy. | Nová pokladna! Fronta pláče štěstím. | 新收银台！排队的客人喜极而泣。
 byte.team.1 | Команда растёт! Скоро понадобится больше кофе. | The team is growing! We'll need more coffee. | Tým roste! Budeme potřebovat víc kávy. | 团队壮大了！我们需要更多咖啡。
-byte.team.2 | Ещё один помощник! Я научу его всему. Кроме взрывов. | Another helper! I'll teach him everything. Except explosions. | Další pomocník! Naučím ho všechno. Kromě výbuchů. | 又来一个帮手！我会教他一切，除了爆炸。
-byte.team.3 | Новенький! Надеюсь, он не боится темноты. | A new one! I hope he isn't afraid of the dark. | Nováček! Snad se nebojí tmy. | 新人！希望他不怕黑。
+byte.team.2 | Ещё один помощник! Я научу его всему. Кроме взрывов. | Another helper! I'll teach them everything. Except explosions. | Další pomocník! Naučím ho všechno. Kromě výbuchů. | 又来一个帮手！我会教他一切，除了爆炸。
+byte.team.3 | Новенький! Надеюсь, он не боится темноты. | A rookie! I hope they're not afraid of the dark. | Nováček! Snad se nebojí tmy. | 新人！希望他不怕黑。
 byte.event.zombie_invasion | Толпа зомби! Кажется, им нужны мозги. Товар, конечно. | A crowd of zombies! They want brains. The product, of course. | Dav zombie! Prý chtějí mozky. Zboží, samozřejmě. | 一大群僵尸！他们想要脑子。当然是指商品。
 byte.event.golden_minute | Золотая минута! Жми, босс, всё вдвое дороже! | Golden minute! Go, boss, everything pays double! | Zlatá minuta! Do toho, šéfe, všechno vynáší dvojnásob! | 黄金一分钟！快，老板，收入翻倍！
 byte.event.giant_customer | Кто выключил небо? Ой. Это покупатель! | Who turned off the sky? Oh. It's a guest! | Kdo zhasl nebe? Aha. To je host! | 谁把天空关了？哦，是客人！
@@ -466,14 +461,14 @@ byte.event.gravity_glitch | Кто выключил притяжение? Это
 byte.event.portal | Кажется, мы открыли не тот портал! | I think we opened the wrong portal! | Asi jsme otevřeli špatný portál! | 我们好像打开了错误的传送门！
 byte.event.night_sale | Ночная распродажа! Держись за кассу! | Night sale! Hold on to the register! | Noční výprodej! Drž se pokladny! | 夜间大促！抓紧收银台！
 byte.event.robot_riot | Роботы бунтуют! Это не заразно, я проверял. | The robots are rioting! It isn't contagious, I checked. | Roboti se bouří! Není to nakažlivé, ověřoval jsem to. | 机器人造反了！不会传染，我检查过。
-byte.event.space_delivery | Летающая тарелка на парковке! И даже без штрафа. | A flying saucer in the car park! And no parking ticket. | Létající talíř na parkovišti! A bez pokuty. | 飞碟停在停车场！居然没有罚单。
+byte.event.space_delivery | Летающая тарелка на парковке! И даже без штрафа. | A flying saucer in the parking lot! And no parking ticket. | Létající talíř na parkovišti! A bez pokuty. | 飞碟停在停车场！居然没有罚单。
 byte.event.golden_customer | Ого! Легендарный клиент! Не дыши! | Wow! A legendary guest! Don't breathe! | Páni! Legendární host! Ani nedýchej! | 哇！传说级客人！别喘气！
 byte.event.crystal_rain | С неба падают кристаллы! Лови, босс! | Crystals are falling from the sky! Catch them, boss! | Z nebe padají krystaly! Chytej, šéfe! | 天上掉水晶了！快接，老板！
-byte.event.dragon_day | Дракон в небе! Спрячь огнетушитель, он обидится. | A dragon in the sky! Hide the fire extinguisher, he'll be offended. | Drak na nebi! Schovej hasičák, urazil by se. | 天上有龙！把灭火器藏起来，他会生气的。
-byte.event.reverse_reality | Почему все идут спиной? Или это я задом наперёд? | Why is everyone walking backwards? Or is it me? | Proč všichni chodí pozpátku? Nebo je to mnou? | 为什么大家都倒着走？还是我反了？
+byte.event.dragon_day | Дракон в небе! Спрячь огнетушитель, он обидится. | A dragon in the sky! Hide the fire extinguisher or he'll be offended. | Drak na nebi! Schovej hasičák, urazil by se. | 天上有龙！把灭火器藏起来，他会生气的。
+byte.event.reverse_reality | Почему все идут спиной? Или это я задом наперёд? | Why is everyone walking backward? Or is it me? | Proč všichni chodí pozpátku? Nebo je to mnou? | 为什么大家都倒着走？还是我反了？
 byte.event.black_hole | Чёрная дыра! Держи шляпу, босс! | A black hole! Hold on to your hat, boss! | Černá díra! Drž si klobouk, šéfe! | 黑洞！抓紧帽子，老板！
 byte.event.giants_shop | Все выросли! Или это я уменьшился? | Everyone has grown! Or did I shrink? | Všichni vyrostli! Nebo jsem se zmenšil? | 大家都变大了！还是我变小了？
-byte.event.monster_festival | Фестиваль монстров! Я уже выбрал костюм. Себя. | Monster festival! I've picked my costume. Myself. | Festival monster! Kostým už mám. Sebe. | 怪物节！我选好服装了：我自己。
+byte.event.monster_festival | Фестиваль монстров! Я уже выбрал костюм. Себя. | Monster festival! I already have a costume. It's me. | Festival monster! Kostým už mám. Sebe. | 怪物节！我选好服装了：我自己。
 byte.giant_paid | Вот это выручка! Где моя лопата для монет? | What a haul! Where's my coin shovel? | To je tržba! Kde mám lopatu na mince? | 这收入！我的金币铲子呢？
 byte.world.2 | Ночной город! Здесь даже тени ходят за покупками. | Night City! Even the shadows go shopping here. | Noční město! Tady chodí nakupovat i stíny. | 夜之城！这里连影子都来购物。
 byte.world.3 | Лес монстров. Не корми деревья, они огрызаются. | Monster Forest. Don't feed the trees, they bite back. | Les monster. Nekrm stromy, koušou. | 怪物森林。别喂树，它们会咬人。
@@ -482,18 +477,42 @@ byte.world.5 | Ледяная планета! Товары сами себя м�
 byte.world.6 | Вулкан-сити! Отопление включено навсегда. | Volcano City! The heating is on forever. | Sopečné město! Topí se tu navždy. | 火山城！暖气永远开着。
 byte.world.7 | Мы под водой! Хорошо, что я не ржавею. Наверное. | We're underwater! Good thing I don't rust. Probably. | Jsme pod vodou! Ještě že nerezavím. Snad. | 我们在水下！还好我不会生锈。大概。
 byte.world.8 | Космос! Тут всё уплывает. Особенно сдача. | Space! Everything floats away. Especially the change. | Vesmír! Všechno tu odplouvá. Hlavně drobné. | 太空！什么都会飘走，尤其是零钱。
-byte.world.9 | Сколько блеска! Я ослеп на один глаз. Он отдохнёт. | So much sparkle! I'm blind in one eye. It needed a rest. | Tolik třpytu! Na jedno oko nevidím. Odpočine si. | 太闪了！我一只眼睛看不见了，正好休息一下。
+byte.world.9 | Сколько блеска! Я ослеп на один глаз. Он отдохнёт. | So much sparkle! I can't see a thing. I love it! | Tolik třpytu! Na jedno oko nevidím. Odpočine si. | 太闪了！我一只眼睛看不见了，正好休息一下。
 byte.world.10 | Измерение бесконечности. Дальше только ты, босс. | The infinity dimension. Beyond it there's only you, boss. | Dimenze nekonečna. Dál už jsi jen ty, šéfe. | 无限维度。再往前就只有你了，老板。
 # Байт: болтовня
 byte.poke.7 | Я Байт, а не Бит. Я в восемь раз больше! | I'm Byte, not Bit. I'm eight times bigger! | Jsem Byte, ne Bit. Jsem osmkrát větší! | 我是拜特，不是比特。我大八倍！
-byte.poke.8 | Не тряси, у меня там всё по папкам! | Don't shake me, it's all sorted into folders! | Netřes mnou, mám to tam ve složkách! | 别晃，我里面都分好文件夹了！
+byte.poke.8 | Не тряси, у меня там всё по папкам! | Don't shake me, everything's sorted into folders! | Netřes mnou, mám to tam ve složkách! | 别晃，我里面都分好文件夹了！
 byte.poke.9 | Это была кнопка смеха. Ха. Ха. Ха. | That was the laugh button. Ha. Ha. Ha. | To bylo tlačítko smíchu. Cha. Cha. Cha. | 那是笑声按钮。哈。哈。哈。
-byte.poke.10 | Ещё! Мне одиноко только по чётным дням. | Again! I'm only lonely on even days. | Ještě! Je mi smutno jen v sudé dny. | 再来！我只在双数日子孤单。
+byte.poke.10 | Ещё! Мне одиноко только по чётным дням. | Again! I only get lonely on even days. | Ještě! Je mi smutno jen v sudé dny. | 再来！我只在双数日子孤单。
 byte.idle.9 | Полки можно переставить как угодно. Загляни в «Стройку». | You can move the shelves any way you like. See “Build”. | Regály můžeš přestavět, jak chceš. Mrkni do „Stavby“. | 货架可以随意摆放，去“建设”看看。
 byte.idle.10 | В каждом мире свои гости. Я собираю их карточки! | Every world has its own guests. I collect their cards! | Každý svět má své hosty. Sbírám jejich karty! | 每个世界都有自己的客人，我在收集他们的卡片！
-byte.idle.11 | У каждого гостя есть любимый товар. Смотри карточки! | Every guest has a favourite product. Check the cards! | Každý host má oblíbené zboží. Mrkni na karty! | 每位客人都有最爱的商品，看看卡片吧！
+byte.idle.11 | У каждого гостя есть любимый товар. Смотри карточки! | Every guest has a favorite product. Check the cards! | Každý host má oblíbené zboží. Mrkni na karty! | 每位客人都有最爱的商品，看看卡片吧！
 byte.idle.12 | Украшения поднимают настроение. Даже зомби улыбаются. | Decorations lift the mood. Even zombies smile. | Dekorace zvedají náladu. I zombie se usmívají. | 装饰能改善心情，连僵尸都笑了。
-byte.idle.13 | Где-то рядом есть красная кнопка. Я её не трогал. | There's a red button somewhere near. I didn't touch it. | Někde tu je červené tlačítko. Nesahal jsem na něj. | 附近有个红色按钮。我没碰过它。
-byte.idle.14 | Гость спросил, где выход. Я сказал: только через кассу. | A guest asked for the exit. I said: only via the checkout. | Host se ptal na východ. Řekl jsem: jen přes pokladnu. | 客人问出口在哪。我说：必须经过收银台。
+byte.idle.13 | Где-то рядом есть красная кнопка. Я её не трогал. | There's a red button around here somewhere. I didn't touch it. | Někde tu je červené tlačítko. Nesahal jsem na něj. | 附近有个红色按钮。我没碰过它。
+byte.idle.14 | Гость спросил, где выход. Я сказал: только через кассу. | A guest asked where the exit is. I said: past the checkout. | Host se ptal na východ. Řekl jsem: jen přes pokladnu. | 客人问出口在哪。我说：必须经过收银台。
 byte.idle.15 | Я пересчитал все монеты. Дважды. Было весело. | I counted all the coins. Twice. It was fun. | Spočítal jsem všechny mince. Dvakrát. Byla to zábava. | 我把金币数了两遍，真好玩。
 byte.idle.16 | Найми механика — и кассы будут чиниться сами. | Hire a mechanic and the checkouts will fix themselves. | Najmi mechanika a pokladny se budou opravovat samy. | 雇个机械师，收银台就会自动修好。
+
+# Звонок, счастливая продажа, ближайшая цель
+ui.call | ПОЗВАТЬ | CALL | ZAVOLAT | 招呼
+ui.fill | ПОПОЛНИТЬ | FILL | DOPLNIT | 补货
+ui.goal_next | {0} ур.: {1} | Lv. {0}: {1} | Úr. {0}: {1} | {0}级：{1}
+ui.new_checkout | Новая касса | New checkout | Nová pokladna | 新收银台
+ui.new_size | Просторный зал | A bigger shop | Větší obchod | 更大的店面
+ui.lucky | УДАЧА {0}! | LUCKY {0}! | ŠTĚSTÍ {0}! | 幸运{0}！
+ui.bonus.lucky | Счастливая продажа | Lucky sale | Šťastný prodej | 幸运成交
+ui.bonus.lucky_about | Товар, который ты пробиваешь сам, иногда приносит в 10 раз больше. Шанс {0}, и не реже одного раза на {1} товаров. | An item you scan yourself sometimes pays 10 times more. The chance is {0}, and at least once every {1} items. | Zboží, které namarkuješ sám, někdy vynese desetkrát víc. Šance je {0}, nejméně jednou za {1} kusů. | 亲手扫描的商品有时会带来10倍收入。概率为{0}，每{1}件至少一次。
+byte.lucky | Счастливая продажа! Так везёт, только когда пробиваешь сам. | A lucky sale! It only happens when you scan things yourself. | Šťastný prodej! Tohle se stane, jen když markuješ sám. | 幸运成交！只有亲手扫描才会有。
+byte.bell.1 | Дзинь-дзинь! Заходите, мы не кусаемся! Почти все. | Ding-ding! Come on in, we don't bite! Most of us, anyway. | Cink cink! Pojďte dál, nekoušeme! Aspoň většina z nás. | 叮叮！快进来，我们不咬人！大多数不咬。
+byte.bell.2 | Эй, на улице! У нас тепло, светло и почти не страшно! | Hey, out there! It's warm, bright and hardly scary in here! | Hej, vy venku! U nás je teplo, světlo a skoro to není strašidelné! | 外面的朋友！店里温暖明亮，几乎不吓人！
+byte.bell.3 | Бегут! Делай вид, что мы ужасно заняты. | They're running! Quick, look terribly busy. | Už běží! Tvař se, že máme hrozně práce. | 他们跑过来了！快装作很忙的样子。
+
+# Улица: автобус и великан за стеной
+ui.bus.coming | Едет автобус! | The bus is coming! | Jede autobus! | 公交车来了！
+ui.bus.guests | Покупателей внутри: {0} | Guests on board: {0} | Hostů v autobuse: {0} | 车上客人：{0}
+ui.bus.next | Автобус приедет через {0} | Next bus in {0} | Další autobus za {0} | 下一班车：{0}后
+ui.bus.here | Автобус уже здесь! | The bus is here! | Autobus už je tady! | 公交车已经到了！
+byte.bus | Полный автобус гостей! Разминай пальцы, босс! | A whole bus full of guests! Warm up your fingers, boss! | Plný autobus hostů! Rozcvič si prsty, šéfe! | 满满一车客人！老板，活动一下手指！
+ui.giant.peek | Кто это такой огромный?! | Who is that huge guy?! | Kdo je ten obr?! | 那个大家伙是谁？！
+byte.giant.peek | Босс… За магазином кто-то стоит. Кто-то ОЧЕНЬ большой. | Boss… Someone's standing behind the shop. Someone VERY big. | Šéfe… Za obchodem někdo stojí. Někdo HODNĚ velký. | 老板……店后面站着一个人。一个非常非常大的人。
+byte.giant.promise | Он вернётся за покупками, когда магазин дорастёт до {0} уровня! | He'll come back to shop when we reach shop level {0}! | Vrátí se nakupovat, až obchod dosáhne úrovně {0}! | 等商店升到{0}级，他会回来买东西！

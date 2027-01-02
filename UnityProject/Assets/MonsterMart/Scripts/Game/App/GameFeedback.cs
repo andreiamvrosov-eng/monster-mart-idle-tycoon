@@ -14,9 +14,7 @@ namespace MonsterMart.Game
         private readonly GameSimulation _sim;
         private readonly UIManager _ui;
         private readonly ShopView _world;
-        private float _coinPitch = 1f, _sinceSale, _angryLine, _richLine = 30f, _sinceFlight;
-        private int _emptyTaps;
-
+        private float _coinPitch = 1f, _sinceSale, _angryLine, _richLine = 30f, _sinceFlight, _bellLine, _sinceLucky = 10f;
         public GameFeedback(GameManager game)
         {
             _game = game;
@@ -24,6 +22,7 @@ namespace MonsterMart.Game
             _ui = game.Ui;
             _world = game.World;
             _sim.Checkouts.Tapped += OnTap;
+            _sim.Checkouts.Rang += OnBell;
             _sim.Checkouts.ItemSold += OnItemSold;
             _sim.Checkouts.CustomerServed += OnServed;
             _sim.Combo.StepReached += OnCombo;
@@ -53,6 +52,8 @@ namespace MonsterMart.Game
             _sinceFlight += dt;
             _angryLine -= dt;
             _richLine -= dt;
+            _bellLine -= dt;
+            _sinceLucky += dt;
             if (_sinceSale > 1.6f) _coinPitch = 1f;
         }
 
@@ -61,18 +62,51 @@ namespace MonsterMart.Game
         private void OnTap(CheckoutStation station, bool success)
         {
             _ui.Hud.PulseScan();
-            if (!success)
-            {
-                AudioManager.PlayRare("button", 0.12f, 0.35f);
-                if (++_emptyTaps < 4 || _sim.Tutorial.IsActive) return;
-                _emptyTaps = 0;
-                _ui.Toasts.Hint("users", L.Get("ui.nobody"));
-                return;
-            }
-            _emptyTaps = 0;
+            if (!success) return;
             Haptics.Light();
             AudioManager.Play("tap", 0.55f, 1f + Mathf.Min(0.35f, _sim.Combo.Actions * 0.008f));
             FxSystem.Tap(_world.ControllerOf(station).ScanPoint + Vector3.up * 0.1f);
+        }
+
+        /// <summary>Касса свободна: игрок звонит в колокольчик, и гости на улице прибавляют шаг.</summary>
+        private void OnBell(CheckoutStation station)
+        {
+            AudioManager.PlayRare("bell", 0.16f, 0.75f, UnityEngine.Random.Range(0.97f, 1.04f));
+            Haptics.Light();
+            _ui.Hud.RingBell();
+            Vector3 at = _world.ControllerOf(station).RegisterPoint + Vector3.up * 0.3f;
+            FxSystem.Wave(at, new Color32(255, 222, 110, 255), 1.9f);
+            int answered = 0;
+            foreach (CustomerAI guest in _sim.Customers.Active)
+            {
+                if (guest.State != CustomerState.Approaching || answered >= 3) continue;
+                CustomerView view = _world.ViewOf(guest);
+                if (view == null) continue;
+                answered++;
+                FxSystem.Emote(view.Head + Vector3.up * 0.15f, FxSprite.Alert);
+            }
+            if (_bellLine > 0f || _sim.Tutorial.IsActive) return;
+            _bellLine = 90f;
+            Byte.Say(L.Get("byte.bell." + UnityEngine.Random.Range(1, 4)), ByteMood.Joy, 3.2f, 0);
+        }
+
+        /// <summary>Счастливая продажа: товар, который игрок пробил сам, принёс в десять раз больше.</summary>
+        private void OnLucky(SaleInfo sale, Vector3 at)
+        {
+            _sinceLucky = 0f;
+            string times = NumberFormatter.Multiplier(_sim.Config.clicker.luckyProfit);
+            Vector2 screen = _ui.WorldLayer.Size;
+            _ui.Floats.Announce(new Vector2(screen.x * 0.5f, screen.y * 0.69f), L.Get("ui.lucky", times), UiTheme.Hex(0xFFFBE0), UiTheme.Hex(0xFF8A00), 128f, 1.9f);
+            _ui.Floats.Show(at + Vector3.up * 0.85f, "+" + L.Num(sale.Income) + "$", UiTheme.Hex(0xFFFBE0), UiTheme.GoldDark, 104f, 1.9f, true);
+            AudioManager.Play("lucky", 0.95f);
+            Haptics.Heavy();
+            _game.Camera.Shake(0.05f);
+            FxSystem.Confetti(at, 60);
+            FxSystem.Coins(at, 20);
+            FxSystem.Wave(at, new Color32(255, 212, 71, 255), 5f);
+            _world.CelebrateSign();
+            if (!_ui.PhotoMode) _ui.Flight.Launch("coin", _game.Camera.ToScreen(at), _ui.Hud.CoinTarget, 14, 70f, _ui.Hud.PulseCoins);
+            if (_sim.Stats.Value(Metric.Lucky) <= 1d) Tween.After(_game, 1.7f, () => Byte.Say(L.Get("byte.lucky", times), ByteMood.Rich, 4.6f, 1));
         }
 
         private void OnItemSold(SaleInfo sale)
@@ -80,6 +114,7 @@ namespace MonsterMart.Game
             _sinceSale = 0f;
             _coinPitch = Mathf.Min(1.5f, _coinPitch + 0.045f);
             Vector3 at = _world.ControllerOf(sale.Station).RegisterPoint + Vector3.up * 0.25f;
+            if (sale.Lucky) { OnLucky(sale, at); return; }
             _ui.Floats.Money(at, sale.Income, sale.Multiplier);
             AudioManager.PlayVaried("scan", sale.Manual ? 0.5f : 0.3f, 0.03f);
             AudioManager.Play("coin", sale.Manual ? 0.6f : 0.35f, _coinPitch);
@@ -95,7 +130,12 @@ namespace MonsterMart.Game
         {
             AudioManager.PlayVaried("register", 0.55f, 0.04f);
             Vector3 at = _world.ControllerOf(receipt.Station).RegisterPoint + Vector3.up * 0.75f;
-            if (receipt.Tip.IsPositive) _ui.Floats.Show(at + Vector3.down * 0.5f, L.Get("ui.tip", L.Num(receipt.Tip)), UiTheme.Hex(0xFFF7D6), UiTheme.GoldDark, 40f, 1.2f, false);
+            if (receipt.Tip.IsPositive)
+            {
+                string tip = L.Get("ui.tip", L.Num(receipt.Tip));
+                // После счастливой продажи чаевые ждут, пока растает большая надпись.
+                Tween.After(_game, _sinceLucky < 1f ? 1.7f : 0f, () => _ui.Floats.Show(at + Vector3.down * 0.5f, tip, UiTheme.Hex(0xFFF7D6), UiTheme.GoldDark, 40f, 1.2f, false));
+            }
             SaleFx.Served(at, _sim.Cosmetics.Selected(CosmeticKind.SaleEffect));
             if (receipt.BonusCrystals > 0) GiveCrystals(at, receipt.BonusCrystals);
             CustomerView view = _world.ViewOf(receipt.Customer);

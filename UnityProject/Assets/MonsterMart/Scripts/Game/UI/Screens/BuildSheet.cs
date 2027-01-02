@@ -97,12 +97,12 @@ namespace MonsterMart.Game
             title.Shrink = true;
             GameText opens = Ui.Label("Opens", t, L.Get("ui.build.opens"), 26f, UiTheme.Hex(0xE3D7FF), TextAnchor.MiddleLeft).Row(28f, 168f, 28f, 34f);
             opens.Shrink = true;
-            List<string> icons = Opens(next.level);
-            for (int i = 0; i < 7 && i < icons.Count; i++)
+            List<Unlocks.Item> items = Unlocks.At(Sim, next.level);
+            for (int i = 0; i < 7 && i < items.Count; i++)
             {
                 UiShape slot = Ui.Panel("Gift" + i, t, UiTheme.Slot(22f)).Place(Ui.TopLeft, 24f + i * 138f, -206f, 128f, 56f);
                 slot.Place(Ui.TopLeft, 24f + i * 92f, -208f, 84f, 84f);
-                Ui.Icon("Icon", slot.transform, icons[i]).Stretch(2f, 2f, 2f, 2f);
+                Ui.Icon("Icon", slot.transform, items[i].Icon).Stretch(2f, 2f, 2f, 2f);
             }
             UiButton buy = null;
             buy = Ui.Button("Buy", t, UiTheme.ButtonGold(), () =>
@@ -134,23 +134,6 @@ namespace MonsterMart.Game
             to = level;
             while (to <= Sim.Database.MaxShopLevel && Sim.Database.ShopTitleKey(to) == key) to++;
             if (to > Sim.Database.MaxShopLevel) to = 0;
-        }
-
-        /// <summary>Что откроется на уровне: мир, товары, сотрудники, кассы, полки, улучшения, гости, украшения.</summary>
-        private List<string> Opens(int level)
-        {
-            var icons = new List<string>();
-            foreach (WorldDefinition w in Sim.Database.worlds) if (w.requiredShopLevel == level) icons.Add(Art.World(w.number));
-            foreach (ProductDefinition p in Sim.Database.products) if (p.requiredShopLevel == level) icons.Add("product_" + p.id);
-            foreach (EmployeeDefinition e in Sim.Database.employees) if (e.requiredShopLevel == level) icons.Add("employee_" + e.id);
-            foreach (CheckoutStation c in Sim.Checkouts.All) if (Sim.Checkouts.SlotOf(c).requiredShopLevel == level) icons.Add("checkout_1");
-            foreach (ShelfState s in Sim.Building.Shelves) if (Sim.Building.SlotOf(s).requiredShopLevel == level) icons.Add("shelf_1");
-            foreach (UpgradeDefinition u in Sim.Database.upgrades) if (u.requiredShopLevel == level) icons.Add(Art.Upgrade(u, 0));
-            foreach (EventDefinition e in Sim.Database.events) if (e.requiredShopLevel == level && level > 1) icons.Add(Art.Event(e.id));
-            foreach (CustomerDefinition c in Sim.Database.customers) if (c.requiredShopLevel == level) icons.Add("customer_" + c.id);
-            foreach (DecorDefinition d in Sim.Database.decor) if (d.requiredShopLevel == level && level > 1) icons.Add("decor_" + d.id);
-            if (ShopLayout.GrowsAt(level)) icons.Insert(0, "hammer");
-            return icons;
         }
 
         // Полки и кассы ----------------------------------------------------------------------
@@ -309,8 +292,8 @@ namespace MonsterMart.Game
                         name.Shrink = true;
                         x += 340f;
                     }
-                    List<string> icons = Opens(number);
-                    for (int i = 0; i < icons.Count && x < _flow.Width - 290f; i++, x += 86f) Ui.Icon("Gift" + i, t, icons[i]).Place(Ui.Left, x, 0f, 82f, 82f);
+                    List<Unlocks.Item> items = Unlocks.At(Sim, number);
+                    for (int i = 0; i < items.Count && x < _flow.Width - 290f; i++, x += 86f) Ui.Icon("Gift" + i, t, items[i].Icon).Place(Ui.Left, x, 0f, 82f, 82f);
                     GameText cost = Ui.Title("Cost", t, "<coin> " + L.Num(Sim.Database.ShopLevel(number).cost), 32f, UiTheme.Hex(0xFFF1B8), TextAnchor.MiddleRight).Place(Ui.Right, -24f, 0f, 230f, 60f);
                     cost.Shrink = true;
                     return null;

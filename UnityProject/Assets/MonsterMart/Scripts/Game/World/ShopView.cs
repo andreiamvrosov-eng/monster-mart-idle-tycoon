@@ -61,7 +61,7 @@ namespace MonsterMart.Game
             Flights = new Flights(_root, Pool);
             _marks = new GroundMarks(_root);
             _fx = new FxSystem(_root);
-            Street = new StreetView(game, _root);
+            Street = new StreetView(game, settings, Pool, _root);
             _secret = new HiddenButton(game, _root);
             _room = new Prop("Room", _shell, Vector3.zero, 0);
             _sign = new Prop("Sign", _root, Plan.Sign, 0);
@@ -123,6 +123,7 @@ namespace MonsterMart.Game
         private void Subscribe()
         {
             _game.Customers.Spawned += AddCustomer;
+            _game.Street.SteppedOut += guest => Street.Traffic.StepOut(ViewOf(guest));
             _game.Customers.Despawned += RemoveCustomer;
             _game.Customers.Reacted += (c, r) => { CustomerView v = ViewOf(c); if (v != null) v.React(r); };
             _game.Customers.Picked += OnPicked;
@@ -598,7 +599,7 @@ namespace MonsterMart.Game
             }
         }
 
-        private static readonly Color Warm = new Color(1f, 0.80f, 0.50f), Gold = new Color(1f, 0.78f, 0.25f), Violet = new Color(0.62f, 0.38f, 1f), Teal = new Color(0.25f, 0.85f, 0.95f), Lime = new Color(0.45f, 1f, 0.35f), TurboTint = new Color(1.20f, 0.97f, 0.68f);
+        private static readonly Color Warm = new Color(1f, 0.64f, 0.26f), Gold = new Color(1f, 0.78f, 0.25f), Violet = new Color(0.62f, 0.38f, 1f), Teal = new Color(0.25f, 0.85f, 0.95f), Lime = new Color(0.45f, 1f, 0.35f), TurboTint = new Color(1.20f, 0.97f, 0.68f);
 
         /// <summary>Цвет двух главных ламп: ступень улучшения, купленное освещение, праздничные события.</summary>
         private void LampColors(int tier, out Color a, out Color b, out float power)
@@ -637,7 +638,7 @@ namespace MonsterMart.Game
             LampColors(tier, out first, out second, out level);
             // В большом зале лампы освещают больше пола: та же сила сделала бы его белым.
             float hall = Mathf.Lerp(1f, 0.74f, Mathf.InverseLerp(7f, 14f, Plan.Width));
-            float lamp = _lamp * shake * old, power = (0.62f + 0.10f * tier) * lamp * level * hall;
+            float lamp = _lamp * shake * old, power = (1.14f + 0.05f * tier) * lamp * level * hall * WorldLook.LampsOf(_game.Worlds.Current);
             float boost = 1f + _turbo * (0.45f + 0.12f * Mathf.Sin(_time * 7f)) + _flash * 0.8f;
             Lighting.SetLight(0, Plan.LightA, Plan.LightRadius, Color.Lerp(first, Gold, _turbo * 0.8f), power * boost);
             Lighting.SetLight(1, Plan.LightB, Plan.LightRadius, Color.Lerp(second, Gold, _turbo * 0.8f), power * boost);

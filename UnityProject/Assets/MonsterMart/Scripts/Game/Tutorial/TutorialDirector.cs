@@ -12,7 +12,7 @@ namespace MonsterMart.Game
         private static readonly Vector3 BoxPlace = new Vector3(2.7f, 0f, 2.3f);
         /// <summary>Байт парит рядом с полкой так, чтобы его реплика её не закрывала.</summary>
         private static readonly Vector3 BesideShelf = new Vector3(4.0f, 0.95f, 1.45f);
-        private const int StepCount = 5;
+        public const int StepCount = 5;
 
         private readonly GameManager _game;
         private readonly GameSimulation _sim;
@@ -233,25 +233,25 @@ namespace MonsterMart.Game
             {
                 case TutorialStep.StockShelf:
                     Reveal(true, false, false, false);
-                    overlay.SetTask("tutorial.stock", "box", Number(1));
+                    overlay.SetTask("tutorial.stock", "box", 1);
                     b.GuideTo(BesideShelf, _game.World.Shelves[0].Position);
                     b.Say(L.Get("byte.tutorial.stock"), ByteMood.Surprise, 4.2f, 2);
                     break;
                 case TutorialStep.ServeFirst:
                     Reveal(true, false, false, true);
-                    overlay.SetTask("tutorial.serve", "register", Number(2));
+                    overlay.SetTask("tutorial.serve", "register", 2);
                     b.GuideTo(new Vector3(2.5f, 1.3f, 0.7f), _game.World.Checkout.Position);
                     b.Say(L.Get("byte.tutorial.serve"), ByteMood.Joy, 4.2f, 2);
                     break;
                 case TutorialStep.UpgradeShelf:
                     Reveal(true, false, false, true);
-                    overlay.SetTask("tutorial.upgrade", "shelf_1", Number(3));
+                    overlay.SetTask("tutorial.upgrade", "shelf_1", 3);
                     b.GuideTo(BesideShelf, _game.World.Shelves[0].Position);
                     b.Say(L.Get("byte.tutorial.upgrade"), ByteMood.Rich, 4.2f, 2);
                     break;
                 case TutorialStep.Combo:
                     Reveal(true, false, false, true);
-                    overlay.SetTask("tutorial.combo", "flame", Number(4));
+                    overlay.SetTask("tutorial.combo", "flame", 4);
                     b.GuideTo(new Vector3(2.5f, 1.3f, 0.7f), _game.World.Checkout.Position);
                     b.Say(L.Get("byte.tutorial.combo"), ByteMood.Turbo, 4.2f, 2);
                     break;
@@ -263,14 +263,13 @@ namespace MonsterMart.Game
                     break;
                 case TutorialStep.Finished:
                     Reveal(true, true, true, true);
-                    overlay.SetTask(null, null, null);
+                    overlay.SetTask(null, null, 0);
                     overlay.PointNowhere();
                     b.GoHome();
                     break;
             }
         }
 
-        private static string Number(int step) { return L.Get("tutorial.step", step, StepCount); }
 
         private void ShowHireTask()
         {
@@ -278,7 +277,7 @@ namespace MonsterMart.Game
             bool ready = _sim.Wallet.CanAfford(cost);
             if (_costShown == ready && _sinceAction > 0.01f) return;
             _costShown = ready;
-            _game.Ui.Tutorial.SetTask(ready ? "tutorial.hire" : "tutorial.earn", "employee_octavia", Number(5), ready ? null : L.Num(cost));
+            _game.Ui.Tutorial.SetTask(ready ? "tutorial.hire" : "tutorial.earn", "employee_octavia", 5, ready ? null : L.Num(cost));
         }
 
         private void OnFinished(int crystals)

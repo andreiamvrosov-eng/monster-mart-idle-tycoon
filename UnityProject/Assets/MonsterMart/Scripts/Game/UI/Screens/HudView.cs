@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using MonsterMart.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -128,6 +129,10 @@ namespace MonsterMart.Game
         private int _shownLevel = -1, _shownQueue = -1, _shownActions = -1, _shownTurbo = -1;
         private double _shownMultiplier = -1;
         private bool _goalReady;
+        private BigAction _big;
+        private int _goalLevel = -1;
+        private float _idle;
+        private string _goalName = "";
         private string _frame = "", _shownEvent = "";
         private ConnectionState _netState = (ConnectionState)(-1);
 
@@ -349,7 +354,8 @@ namespace MonsterMart.Game
         public void Relocalize()
         {
             for (int i = 0; i < Tabs.Length; i++) _tabs[i].Label.Text = L.Get(TabKeys[i]);
-            _scanText.Text = L.Get("ui.scan");
+            _scanText.Text = L.Get(ActionKey);
+            _goalLevel = -1;
             _goodsText.Text = L.Get("ui.tab.goods");
             _shownLevel = -1;
             _shownActions = -1;
@@ -368,6 +374,39 @@ namespace MonsterMart.Game
         public void PulseCrystals() { Tween.Punch(_crystalIcon.transform, 0.20f, 0.35f); }
 
         public void PulseScan() { _scan.Pulse(); }
+
+        /// <summary>Звонок на кнопке качнулся: игрок позвал покупателей.</summary>
+        public void RingBell()
+        {
+            _ringing = 1f;
+        }
+
+        private float _ringing;
+
+        private enum BigAction { Scan, Fill, Call }
+
+        private string ActionKey { get { return _big == BigAction.Scan ? "ui.scan" : _big == BigAction.Fill ? "ui.fill" : "ui.call"; } }
+
+        /// <summary>Большая кнопка всегда предлагает полезное дело: пробить товар, пополнить пустую полку или позвать гостей.</summary>
+        private void TickAction(float dt)
+        {
+            bool work = _sim.Tutorial.IsActive || _sim.Checkouts.HasWork;
+            _idle = work ? 0f : _idle + dt;
+            // Между двумя покупателями кнопка не мигает: сначала чуть ждёт.
+            BigAction want = work || (_big == BigAction.Scan && _idle < 0.7f) ? BigAction.Scan : _sim.Building.EmptyShelf() != null ? BigAction.Fill : BigAction.Call;
+            if (want != _big)
+            {
+                _big = want;
+                _scanIcon.Icon = want == BigAction.Scan ? "register" : want == BigAction.Fill ? "box" : "callbell";
+                _scanText.Text = L.Get(ActionKey);
+                _scan.Paint(UiTheme.Round(want == BigAction.Scan ? UiTheme.ButtonGreen() : want == BigAction.Fill ? UiTheme.ButtonBlue() : UiTheme.ButtonGold(), 236f));
+                Tween.Punch(_scanIcon.transform, 0.16f, 0.3f);
+            }
+            _ringing = Mathf.Max(0f, _ringing - dt * 1.8f);
+            // Звонок едва заметно покачивается сам и звенит всем корпусом, когда его нажали.
+            float swing = want == BigAction.Call ? Mathf.Sin(_time * 2.6f) * 3f + Mathf.Sin(_ringing * 34f) * 13f * _ringing : 0f;
+            _scanIcon.transform.localRotation = Quaternion.Euler(0f, 0f, swing);
+        }
 
         private void OnComboStep(int step, double multiplier)
         {
@@ -515,6 +554,7 @@ namespace MonsterMart.Game
             action.blocksRaycasts = action.alpha > 0.5f;
 
             _scan.Tick(dt);
+            TickAction(dt);
             CheckoutStation station = _sim.Checkouts.Focus;
             _scanRing.Value = station != null && station.Current != null ? station.Progress : 0f;
             int queue = _sim.Checkouts.Waiting;
@@ -589,7 +629,15 @@ namespace MonsterMart.Game
             {
                 BigNumber cost = BigNumber.FromDouble(next.cost);
                 bool ready = _sim.Wallet.CanAfford(cost);
-                _goalTitle.Text = L.Get(ready ? "ui.goal_ready" : "ui.goal", next.level);
+                if (_goalLevel != next.level)
+                {
+                    // Цель показывает не просто номер уровня, а то, что он откроет.
+                    _goalLevel = next.level;
+                    List<Unlocks.Item> items = Unlocks.At(_sim, next.level);
+                    _goalIcon.Icon = items.Count > 0 ? items[0].Icon : "shop";
+                    _goalName = items.Count > 0 ? items[0].Name : "";
+                }
+                _goalTitle.Text = ready ? L.Get("ui.goal_ready", next.level) : _goalName.Length > 0 ? L.Get("ui.goal_next", next.level, _goalName) : L.Get("ui.goal", next.level);
                 _goalBar.Value = (float)Math.Min(1d, _sim.Wallet.Coins.ToDouble() / next.cost);
                 _goalCost.Text = "<coin> " + L.Num(cost);
                 if (ready != _goalReady)
@@ -750,7 +798,7 @@ namespace MonsterMart.Game
         {
             _down = true;
             _repeat = 0.35f;
-            _game.TapRegister(null);
+            _game.TapAction();
         }
 
         public void OnPointerUp(PointerEventData e) { _down = false; }
@@ -760,6 +808,9 @@ namespace MonsterMart.Game
 
         public void Pulse() { _punch = 1f; }
 
+        /// <summary>Сменить цвет: зелёная кнопка сканирует, синяя пополняет полку, золотая зовёт покупателей.</summary>
+        public void Paint(ShapeStyle style) { _shape.Style = style; }
+
         public void Tick(float dt)
         {
             if (_down)
@@ -768,7 +819,7 @@ namespace MonsterMart.Game
                 if (_repeat <= 0f)
                 {
                     _repeat = 1f / _game.Sim.Config.clicker.holdTapsPerSecond;
-                    _game.TapRegister(null);
+                    _game.TapAction();
                 }
             }
             float press = Mathf.MoveTowards(_press, _down ? 1f : 0f, dt * (_down ? 18f : 9f));

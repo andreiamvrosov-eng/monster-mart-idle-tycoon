@@ -173,13 +173,15 @@ namespace MonsterMart.Game
         private void Arrive(float k, float dt)
         {
             // Сначала над залом смыкается крыша, потом слышны шаги, и крыша распахивается.
-            _roofIn = Mathf.Clamp01(k / 0.22f);
+            // В первую встречу он просто подходит и заглядывает через стену: магазин работает как обычно.
+            bool peek = _visit.Teaser;
+            _roofIn = peek ? 0f : Mathf.Clamp01(k / 0.22f);
             float walk = Mathf.Clamp01((k - 0.10f) / 0.60f);
             _rig.Transform.position = Vector3.Lerp(_far, _hold, walk);
             _rig.Speed = walk > 0f && walk < 1f ? 1.4f : 0f;
             if (_rig.Speed > 0f) Steps(dt, 0.4f + 0.6f * walk);
             else if (walk <= 0f) _step = 0f;
-            float open = Mathf.Clamp01((k - 0.72f) / 0.28f);
+            float open = peek ? 0f : Mathf.Clamp01((k - 0.72f) / 0.28f);
             if (open > 0f && _open <= 0f)
             {
                 AudioManager.Play("roof");
@@ -194,11 +196,12 @@ namespace MonsterMart.Game
 
         private void Look(float k)
         {
-            _open = 1f;
-            _roofIn = 1f;
+            bool peek = _visit.Teaser;
+            _open = peek ? 0f : 1f;
+            _roofIn = _open;
             _rig.Speed = 0f;
             _rig.Transform.position = _hold;
-            _rig.Pose = k > 0.7f ? Pose.Cheer : Pose.Idle;
+            _rig.Pose = peek ? (k > 0.45f ? Pose.Wave : Pose.Idle) : k > 0.7f ? Pose.Cheer : Pose.Idle;
             _rig.Look = new Vector2(Mathf.Sin(k * 9f) * 26f, -24f);
             _rig.SetFace(FaceFrame.RobotHappy, 0.4f);
             _handAt = Rest;
@@ -238,7 +241,7 @@ namespace MonsterMart.Game
         private void Leave(float k, float dt)
         {
             _open = 1f - Tween.Evaluate(Ease.InOut, Mathf.Clamp01(k / 0.35f));
-            _roofIn = 1f - Mathf.Clamp01((k - 0.5f) / 0.3f);
+            _roofIn = _visit.Teaser ? 0f : 1f - Mathf.Clamp01((k - 0.5f) / 0.3f);
             float walk = Mathf.Clamp01((k - 0.15f) / 0.85f);
             _rig.Transform.position = Vector3.Lerp(_hold, _far, walk);
             _rig.Speed = 1.4f;

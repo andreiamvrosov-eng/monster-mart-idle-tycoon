@@ -344,6 +344,19 @@ namespace MonsterMart.Core
             return best;
         }
 
+        /// <summary>Пустая полка, которую можно сразу пополнить со склада. Первой идёт та, где уже ждут покупатели.</summary>
+        public ShelfState EmptyShelf()
+        {
+            ShelfState best = null;
+            for (int i = 0; i < _shelves.Count; i++)
+            {
+                ShelfState s = _shelves[i];
+                if (!s.Built || s.Product == null || s.Stock > 0 || s.Incoming > 0 || s.Product.Stored <= 0) continue;
+                if (best == null || s.Waiting > best.Waiting) best = s;
+            }
+            return best;
+        }
+
         /// <summary>Пополнить полку со склада. Возвращает количество выложенных штук.</summary>
         public int Restock(ShelfState shelf)
         {

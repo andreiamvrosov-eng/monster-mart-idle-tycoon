@@ -42,13 +42,19 @@ namespace MonsterMart.Game
                 case 8: return P(0.64f, 0.68f, 0.92f, 0.29f, 0.31f, 0.52f, 0.68f, 0.66f, 0.68f, 0.55f, 0.60f, 1.00f, "#0A0C1C");
                 case 9: return P(0.82f, 0.62f, 0.96f, 0.45f, 0.27f, 0.58f, 0.66f, 0.56f, 0.64f, 1.00f, 0.45f, 0.85f, "#220E33");
                 case 10: return P(0.74f, 0.62f, 1.02f, 0.39f, 0.25f, 0.62f, 0.68f, 0.58f, 0.68f, 0.75f, 0.45f, 1.00f, "#120722");
-                default: return P(0.66f, 0.62f, 0.86f, 0.36f, 0.28f, 0.52f, 0.62f, 0.55f, 0.50f, 0.55f, 0.42f, 0.95f, "#171027");
+                default: return P(0.54f, 0.56f, 0.90f, 0.30f, 0.25f, 0.52f, 0.58f, 0.52f, 0.52f, 0.50f, 0.45f, 1.00f, "#171027");
             }
         }
 
         private static WorldPalette P(float sr, float sg, float sb, float gr, float gg, float gb, float kr, float kg, float kb, float rr, float rg, float rb, string back)
         {
             return new WorldPalette { Sky = new Color(sr, sg, sb), Ground = new Color(gr, gg, gb), Key = new Color(kr, kg, kb), Rim = new Color(rr, rg, rb), Back = UiTheme.Parse(back) };
+        }
+
+        /// <summary>Сила ламп магазина: на светлом полу льда и кристаллов полная яркость слепит.</summary>
+        public static float LampsOf(int world)
+        {
+            return world == 5 ? 0.45f : world == 7 || world == 9 ? 0.75f : 1f;
         }
 
         public static YardStyle YardOf(int world)

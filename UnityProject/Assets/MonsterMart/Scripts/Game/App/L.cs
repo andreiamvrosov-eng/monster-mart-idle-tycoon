@@ -7,9 +7,11 @@ namespace MonsterMart.Game
     /// <summary>Короткий доступ к переводам из интерфейса.</summary>
     public static class L
     {
-        /// <summary>Языки, встроенные в сборку. Остальные добавит этап локализации.</summary>
-        private static readonly string[,] Builtin = { { "ru", "Русский" }, { "en", "English" }, { "cs", "Čeština" } };
+        /// <summary>Язык первого запуска. Игрок меняет его в настройках, выбор запоминается.</summary>
+        public const string Default = "en";
 
+        /// <summary>Языки, встроенные в сборку. Остальные добавит этап локализации.</summary>
+        private static readonly string[,] Builtin = { { "en", "English" }, { "ru", "Русский" }, { "cs", "Čeština" } };
         public static LocalizationManager Manager { get; private set; }
 
         public static void Load(string preferred)
@@ -21,21 +23,31 @@ namespace MonsterMart.Game
                 if (table != null) Manager.AddLanguage(Builtin[i, 0], Builtin[i, 1], table.text);
                 else Debug.LogError("Нет файла перевода " + Builtin[i, 0]);
             }
-            if (string.IsNullOrEmpty(preferred) || !Manager.Has(preferred)) preferred = SystemCode();
-            if (!Manager.SetLanguage(preferred)) Manager.SetLanguage("en");
+            if (string.IsNullOrEmpty(preferred) || !Manager.SetLanguage(preferred)) Manager.SetLanguage(Default);
         }
 
-        private static string SystemCode()
+        /// <summary>Язык телефона, если он есть в игре и отличается от текущего; иначе null.</summary>
+        public static string Suggested
         {
-            switch (Application.systemLanguage)
+            get
             {
-                case SystemLanguage.Russian:
-                case SystemLanguage.Ukrainian:
-                case SystemLanguage.Belarusian: return "ru";
-                case SystemLanguage.Czech:
-                case SystemLanguage.Slovak: return "cs";
-                default: return "en";
+                string code = null;
+                switch (Application.systemLanguage)
+                {
+                    case SystemLanguage.Russian:
+                    case SystemLanguage.Ukrainian:
+                    case SystemLanguage.Belarusian: code = "ru"; break;
+                    case SystemLanguage.Czech:
+                    case SystemLanguage.Slovak: code = "cs"; break;
+                }
+                return code == null || code == Manager.Current || !Manager.Has(code) ? null : code;
             }
+        }
+        /// <summary>Название языка на нём самом.</summary>
+        public static string NameOf(string code)
+        {
+            for (int i = 0; i < Manager.Languages.Count; i++) if (Manager.Languages[i].Code == code) return Manager.Languages[i].NativeName;
+            return code;
         }
 
         public static string Get(string key) { return Manager.Get(key); }

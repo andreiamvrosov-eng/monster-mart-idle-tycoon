@@ -66,7 +66,7 @@ namespace MonsterMart.Preview
 
         private static int Main(string[] a)
         {
-            string root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../../UnityProject/Assets/MonsterMart/Resources")), script = null, data = null; var lang = SystemLanguage.Russian; float safeTop = 90, safeBottom = 48;
+            string root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../../UnityProject/Assets/MonsterMart/Resources")), script = null, data = null; var lang = SystemLanguage.English; string chosen = null; float safeTop = 90, safeBottom = 48;
             var lines = new List<string>(); bool quiet = true;
             for (int i = 0; i < a.Length; i++)
                 switch (a[i])
@@ -81,10 +81,12 @@ namespace MonsterMart.Preview
                     case "--shrink": s_Shrink = int.Parse(a[++i]); break;
                     case "--safe": { string[] s = a[++i].Split(','); safeTop = float.Parse(s[0]); safeBottom = float.Parse(s[1]); break; }
                     case "--verbose": quiet = false; break;
-                    case "--lang": lang = a[++i] switch { "ru" => SystemLanguage.Russian, "cs" => SystemLanguage.Czech, "de" => SystemLanguage.German, _ => SystemLanguage.English }; break;
+                    case "--phone": lang = a[++i] switch { "ru" => SystemLanguage.Russian, "cs" => SystemLanguage.Czech, "de" => SystemLanguage.German, _ => SystemLanguage.English }; break; // язык телефона
+                    case "--lang": chosen = a[++i]; break; // язык, который выбрал игрок; без ключа — английский
                 }
             Directory.CreateDirectory(s_Out); bool temp = data == null; if (temp) data = Path.Combine(Path.GetTempPath(), "mm-stand-" + Environment.ProcessId); Directory.CreateDirectory(data);
             s_Gfx = new GlesGfx(s_W, s_H); s_Host = new Host(root, s_Gfx, data, lang) { Quiet = quiet };
+            if (chosen != null && s_Host.LoadPrefs().Length == 0) s_Host.SavePrefs("set.language=" + chosen + "\n");
             if (script != null) lines.AddRange(File.ReadAllLines(script));
             var watch = Stopwatch.StartNew();
             PreviewEngine.Start(s_Host, new[] { typeof(MonsterMart.Game.GameManager).Assembly }, s_W, s_H, 420f * s_W / 1080f, new Rect(0, safeBottom, s_W, s_H - safeTop - safeBottom));
@@ -114,7 +116,7 @@ namespace MonsterMart.Preview
                 case "click": { Vector2 p = Find(c[1]); Tap(p.x, p.y); break; }
                 case "hold": { Vector2 p = Find(c[1]); Tap(p.x, p.y, F(c[2])); break; }
                 case "spam": { Vector2 p = Find(c[1]); int n = int.Parse(c[2]); for (int i = 0; i < n; i++) { UnityEngine.Input.PreviewTouch(0, 0, p.x, p.y); Step(s_Dt); UnityEngine.Input.PreviewTouch(0, 2, p.x, p.y); Step(s_Dt * 2); } break; }
-                case "world": { Vector3 p = Camera.main.WorldToScreenPoint(new Vector3(F(c[1]), F(c[2]), F(c[3]))); Tap(p.x, p.y); break; }
+                case "world": { Vector3 p = Camera.main.WorldToScreenPoint(new Vector3(F(c[1]), F(c[2]), F(c[3]))); Tap(p.x, p.y, c.Length > 4 ? F(c[4]) : 0f); break; }
                 case "drag":
                     {
                         float x0 = F(c[1]) * s_W, y0 = (1 - F(c[2])) * s_H, x1 = F(c[3]) * s_W, y1 = (1 - F(c[4])) * s_H; int n = Math.Max(2, (int)(F(c[5]) / s_Dt)); UnityEngine.Input.PreviewTouch(0, 0, x0, y0); Step(s_Dt);

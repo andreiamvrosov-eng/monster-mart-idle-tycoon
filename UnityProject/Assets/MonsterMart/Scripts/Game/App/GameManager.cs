@@ -224,6 +224,21 @@ namespace MonsterMart.Game
             if (station != null) Sim.Checkouts.Tap(station); else Sim.Checkouts.Tap();
         }
 
+        /// <summary>Большая кнопка: пробить товар, а если пробивать некому — пополнить пустую полку или позвать гостей.</summary>
+        public void TapAction()
+        {
+            ShelfState empty = InIntro || Sim.Tutorial.IsActive || Sim.Checkouts.HasWork ? null : Sim.Building.EmptyShelf();
+            if (empty == null)
+            {
+                TapRegister(null);
+                return;
+            }
+            World.Byte.NoticePlayer();
+            Sim.Building.Restock(empty);
+            Haptics.Medium();
+            AudioManager.Play("pop", 0.6f);
+        }
+
         /// <summary>Нажатие на полку: пополнить, если есть чем, иначе открыть её панель.</summary>
         public void TapShelf(ShelfController shelf, bool isLong)
         {

@@ -388,7 +388,21 @@ def nova(m):
     slab(m, star(5, .25, .52), .10, .04, '#F0ABFC', z=-.15, step=.018, tris=700, emit=.6)
 
 
-ALL = {k: v for k, v in dict(i_key=key, i_crown=crown, i_quests=quests, i_medal=medal, i_album=album, i_planet=planet, i_bag=bag, i_coins=coins, i_chest=chest, i_advert=advert, i_road=road,
+def callbell(m):
+    """Настольный звонок с кнопкой: золотой купол на тёмной подставке."""
+    m.add(lathe([(0, -.46), (.47, -.46), (.50, -.42), (.50, -.34), (.46, -.29), (.30, -.27), (0, -.27)], 44).color('#5B2FC4').shade(1.2, .8).gloss(.75).emit(.06))
+    m.add(lathe([(.475, -.345), (.512, -.345), (.512, -.375), (.475, -.375)], 44).color('#C9A7FF').gloss(.9).emit(.15))
+    m.add(lathe([(.43, -.235), (.455, -.205), (.435, -.14), (.395, .0), (.30, .135), (.16, .215), (.06, .235), (0, .235)], 48).color(GOLD).shade(1.18, .74).gloss(1).emit(.09))
+    m.add(lathe([(.43, -.235), (.40, -.245), (0, -.245)], 48).color('#B9771A').gloss(.6))
+    m.add(cyl(.05, .13, .015, 20).move(0, .28, 0).color('#FFE98A').gloss(.95), ball(.105, 22, 16).scale(1, .72, 1).move(0, .36, 0).color(RED).shade(1.15, .8).gloss(1).emit(.14))
+    # Звон: две дуги по бокам.
+    for s in (1, -1):
+        for r, w in ((.60, .030), (.74, .024)):
+            a = np.linspace(-.42, .42, 9) + .16
+            m.add(tube(np.stack([s * r * np.cos(a), r * np.sin(a) * .95 + .10, np.full(9, -.05)], 1), w, 8).color('#FFF3C4').gloss(.6).emit(.45).noao())
+
+
+ALL = {k: v for k, v in dict(i_callbell=callbell, i_key=key, i_crown=crown, i_quests=quests, i_medal=medal, i_album=album, i_planet=planet, i_bag=bag, i_coins=coins, i_chest=chest, i_advert=advert, i_road=road,
                              i_core=core, i_ticket=ticket, i_car=car, i_pad=pad, i_cog=cog, i_chip=chip, i_chart=chart, i_moon=moon, i_party=party, i_crystals2=crystals2, i_crystals3=crystals3,
                              i_bucket=bucket, i_nova=nova, i_loop=loop, i_scanner=scanner, i_calendar=calendar, i_bulb=bulb, i_register=register, i_logo=logo, i_star=star3, i_heart=heart, i_bolt=bolt, i_flame=flame, i_arrow=arrow, i_hammer=hammer, i_gift=gift, i_hand=hand, i_trophy=trophy, i_shop=shop).items()}
 

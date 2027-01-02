@@ -249,11 +249,7 @@ namespace MonsterMart.Game
         {
             GameSimulation sim = Game.Sim;
             var p = new Page { Icon = "shop", Title = L.Get("ui.shop_title"), Name = L.Get(sim.Database.ShopTitleKey(level)), Text = L.Get("ui.shop_text", level), Color = UiTheme.Gold, Sound = "build" };
-            foreach (ProductDefinition d in sim.Database.products) if (d.requiredShopLevel == level) Add(p, "product_" + d.id, L.Get(d.NameKey));
-            foreach (CustomerDefinition d in sim.Database.customers) if (d.requiredShopLevel == level) Add(p, "customer_" + d.id, L.Get("ui.new_guest"));
-            foreach (ShelfState s in sim.Building.Shelves) if (sim.Building.SlotOf(s).requiredShopLevel == level) Add(p, "shelf_1", L.Get("ui.new_place"));
-            foreach (UpgradeDefinition d in sim.Database.upgrades)
-                if (d.requiredShopLevel == level) { Add(p, d.id == "delivery" ? "drone" : d.id == "turbo" ? "bolt" : "arrow", L.Get("ui.new_upgrades")); break; }
+            foreach (Unlocks.Item item in Unlocks.At(sim, level)) Add(p, item.Icon, item.Name);
             Enqueue(p);
         }
 

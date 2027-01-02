@@ -494,6 +494,44 @@ def events():
 
 # ---------------------------------------------------------------- музыка
 
+# ---------------------------------------------------------------- улица, звонок, удача
+
+def street_sounds():
+    # Легковой гудок: два коротких «би-бип» в два тона.
+    beep = lambda d: filt(saw(370, d, 20) + saw(466, d, 20) * .8, 260, 2600) * adsr(d, .008, .03, .85, .05)
+    save('horn', room(mix((beep(.11), 0, 1), (beep(.24), .17, 1)), .35, .14), .46)
+    # Клаксон-груша: высота ныряет, звук гнусавый.
+    def honk(f0, f1, d):
+        t = t_(d)
+        f = f0 + (f1 - f0) * (t / d) ** .7 + 7 * np.sin(PI2 * 31 * t)
+        return vowel(f, d, ((640, 1), (1150, .8), (2500, .3)), 26) * adsr(d, .012, .03, .8, .06)
+    save('horn_toy', room(mix((honk(330, 410, .13), 0, .9), (honk(410, 250, .24), .15, 1)), .3, .12), .46)
+    # Автобус-дракон: низкий добродушный аккорд с рыком.
+    d = .62
+    low = mix(*[(horn(note(n), d, 1900, .2), .012 * k, .6) for k, n in enumerate((50, 57, 62, 66))])
+    growl = filt(saw(73 + 6 * np.sin(PI2 * 23 * t_(d)), d, 20), 90, 900) * adsr(d, .03, .1, .5, .25)
+    save('horn_bus', room(mix((low, 0, 1), (growl, .02, .5)), .6, .2), .56)
+    # Остановка: шипят тормоза, открывается дверь.
+    hiss = filt(noise(.7), 2200, 9500) * np.exp(-t_(.7) * 6) * np.minimum(t_(.7) / .03, 1)
+    sigh = filt(noise(.28), 1500, 7000) * decay(.28, 15, .01)
+    save('bus', room(mix((hiss, 0, .55), (sigh, .52, .35), (sine(95 * np.exp(-t_(.2) * 6) + 45, .2) * decay(.2, 16), .5, .5), (bell(note(83), .8, 1.1), .62, .32), (bell(note(88), .9, 1.1), .78, .36)), .5, .18), .5)
+
+
+def counter_bell():
+    # Настольный звонок: щелчок кнопки и чистое «дзинь».
+    click = filt(noise(.02), 1800, 9000) * decay(.02, 220, .0005)
+    ding = additive(note(95), .8, [(1, 1, 5.5), (2.76, .5, 9), (5.4, .28, 14), (8.9, .14, 22)]) * decay(.8, 1.2, .001)
+    save('bell', room(mix((click, 0, .5), (ding, .004, 1)), .4, .14), .5)
+
+
+def lucky():
+    run = mix(*[(bell(note(n), .6, 1.5), k * .052, .5 + k * .05) for k, n in enumerate((76, 79, 83, 88, 91, 95, 100, 103))])
+    brass = mix(*[(horn(note(n), .75, 3200, .35), 0, .42) for n in (64, 68, 71, 76)], (horn(note(83), .6, 3600, .3), .09, .3))
+    jing = mix(*[(additive(rng.uniform(3800, 7600), .2, [(1, 1, 18)]) * decay(.2, 6, .001), .40 + k * .034, .2) for k in range(20)])
+    boom = sine(115 * np.exp(-t_(.45) * 6) + 44, .45) * decay(.45, 8)
+    save('lucky', room(soft(mix((run, 0, .8), (brass, .40, .8), (jing, 0, .8), (boom, .40, .9))), .8, .2), .8)
+
+
 def loop_add(buf, x, s, g, pan=0.):
     """Добавляет звук в кольцевой стереобуфер: хвосты переходят в начало, петля без щелчка."""
     n = len(buf)
@@ -617,7 +655,7 @@ ALL = dict(tap=tap, scan=scan, coin=coin, register=register, crystal=crystal, up
            panel=lambda: (whoosh('panel_open', True), whoosh('panel_close', False)), pop=pop, combo=combo, turbo_start=turbo_start, turbo_end=turbo_end, lamp=lamp, box=box, build=build,
            reward=reward, star=star, step=step, drone=drone, angry=angry, voices=voices, byte=byte, music=music, ambience=ambience,
            quest=quest, secret=secret, breakdown=breakdown, repair=repair, sweep=sweep_floor, travel=travel, gift=gift, shutter=shutter, giant_step=giant_step, roof=roof, ufo=ufo,
-           events=events)
+           events=events, street_sounds=street_sounds, counter_bell=counter_bell, lucky=lucky)
 def run(n):
     ALL[n]()
 

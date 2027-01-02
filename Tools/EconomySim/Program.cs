@@ -33,9 +33,12 @@ internal sealed class RunResult
 
 internal static class Program
 {
+    /// <summary>Насколько звонок ускоряет приход гостей; 0 — как в настройках игры.</summary>
+    internal static float BellFlow;
+
     /// <summary>
-    /// Аргументы: минуты игры, число партий, [дней], [высота и плавность роста цены уровня]. С третьим аргументом бот играет
-    /// «как в жизни»: несколько коротких заходов в день, между ними магазин работает без игрока. Два последних нужны
+    /// Аргументы: минуты игры, число партий, [дней], [высота и плавность роста цены уровня], [сила звонка]. С третьим аргументом бот играет
+    /// «как в жизни»: несколько коротких заходов в день, между ними магазин работает без игрока. Последние нужны
     /// для подбора темпа, их смысл — в DefaultContent.UnitsFor.
     /// </summary>
     private static int Main(string[] args)
@@ -49,6 +52,7 @@ internal static class Program
         {
             DefaultContent.UnitsHeight = double.Parse(args[3]);
             DefaultContent.UnitsLength = double.Parse(args[4]);
+            if (args.Length > 5) BellFlow = float.Parse(args[5]);
         }
         var bots = new[]
         {
@@ -162,6 +166,7 @@ internal sealed class Player
     private GameSimulation Create(ulong seed)
     {
         var g = new GameSimulation(GameDatabase.CreateDefault(), seed);
+        if (Program.BellFlow > 0f) g.Config.clicker.bellFlow = Program.BellFlow;
         g.Clock.LocalSource = () => _clock;
         g.Clock.SteadySource = () => _clock;
         g.Clock.SetServerTime(_clock);
@@ -258,7 +263,8 @@ internal sealed class Player
                 if (rate > 0f && _tap >= 1f / rate)
                 {
                     _tap = 0f;
-                    if (g.Checkouts.HasWork) g.Checkouts.Tap();
+                    // У пустой кассы то же нажатие звонит в колокольчик: активный игрок звонит всегда, обычный — через раз.
+                    if (g.Checkouts.HasWork || _rng.Chance(_bot.Attention * _bot.Attention)) g.Checkouts.Tap();
                 }
 
                 _think += Dt;

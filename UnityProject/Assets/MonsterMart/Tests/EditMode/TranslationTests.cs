@@ -48,7 +48,7 @@ namespace MonsterMart.Tests
                 if (key.EndsWith("boost") || key == "reward.freedelivery") yield return key + ".about";
             }
             foreach (CosmeticDefinition d in db.cosmetics)
-                if (d.kind != CosmeticKind.ByteLook && d.kind != CosmeticKind.Checkout) yield return "ui.store.kind." + d.kind.ToString().ToLowerInvariant();
+                if (d.kind != CosmeticKind.ByteLook) yield return "ui.store.kind." + d.kind.ToString().ToLowerInvariant();
             foreach (UpgradeDefinition d in db.upgrades) yield return "ui.upgrades." + d.category;
             foreach (string id in new[] { "vip", "double_money", "double_xp", "prestige", "worlds", "collection", "boost" }) yield return "bonus." + id;
             foreach (string state in new[] { "online", "offline", "connecting", "limited", "server" }) yield return "ui.net." + state;
@@ -60,7 +60,7 @@ namespace MonsterMart.Tests
                 if (d.number > 1) yield return "byte.world." + d.number;
             }
             foreach (EventDefinition d in db.events) yield return "byte.event." + d.id;
-            foreach (string n in Numbers(1, 3, "")) yield return "byte.team." + n;
+            foreach (string n in Numbers(1, 3, "")) { yield return "byte.team." + n; yield return "byte.bell." + n; }
             string window = File.ReadAllText(Path.Combine(Root, "Scripts/Game/UI/Screens/UIManager.cs"));
             foreach (string page in Regex.Match(window, "enum StorePage \\{([^}]*)\\}").Groups[1].Value.Split(',')) yield return "ui.store.page." + page.Trim().ToLowerInvariant();
         }

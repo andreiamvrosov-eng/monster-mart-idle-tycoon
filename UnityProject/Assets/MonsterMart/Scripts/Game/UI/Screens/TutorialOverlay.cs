@@ -11,12 +11,14 @@ namespace MonsterMart.Game
         private readonly UiShape _plate;
         private readonly UiIcon _icon, _hand;
         private readonly GameText _text, _step;
-        private readonly UiButton _skip;
+        private readonly UiButton _skip, _language;
+        private readonly GameText _languageName;
         private readonly RectTransform _pointer;
         private readonly UiRing _ring, _wave;
         private readonly CanvasGroup _plateGroup, _pointerGroup;
 
         private string _key;
+        private int _number;
         private object _argument;
         private RectTransform _rect;
         private Vector3 _world;
@@ -61,20 +63,45 @@ namespace MonsterMart.Game
             _skip.Place(Ui.TopRight, -34f, -184f, 212f, 84f);
             _skip.Label.Shrink = true;
             Ui.Show(_skip, false);
+
+            // Игра открывается на английском. Если язык телефона есть в игре, его можно включить одним касанием.
+            _language = Ui.Button("Language", top.Safe, UiTheme.Radius(UiTheme.ButtonGrey(), 32f), SwitchLanguage);
+            _language.Place(Ui.TopLeft, 30f, -304f, 236f, 76f);
+            Ui.Icon("Globe", _language.Content, "globe").Place(Ui.Left, Ui.Centre, 40f, 4f, 42f, 42f);
+            _languageName = Ui.Label("Name", _language.Content, "", 29f, UiTheme.White, TextAnchor.MiddleLeft).Stretch(70f, 0f, 14f, 9f);
+            _languageName.Shrink = true;
+            Ui.Show(_language, false);
             Relocalize();
         }
 
-        public void ShowSkip(bool visible) { Ui.Show(_skip, visible); }
+        public void ShowSkip(bool visible)
+        {
+            Ui.Show(_skip, visible);
+            ShowLanguage(visible);
+        }
 
-        /// <summary>Задание. step — «2/5»; пустой ключ убирает табличку.</summary>
-        public void SetTask(string key, string icon, string step, object argument = null)
+        private void ShowLanguage(bool visible)
+        {
+            string code = visible ? L.Suggested : null;
+            Ui.Show(_language, code != null);
+            if (code != null) _languageName.Text = L.NameOf(code);
+        }
+
+        private void SwitchLanguage()
+        {
+            string code = L.Suggested;
+            ShowLanguage(false);
+            if (code != null) _game.SetLanguage(code);
+        }
+        /// <summary>Задание и номер шага; пустой ключ убирает табличку.</summary>
+        public void SetTask(string key, string icon, int step, object argument = null)
         {
             _key = key;
+            _number = step;
             _argument = argument;
             _textVisible = key != null;
             if (key == null) return;
             _icon.Icon = icon;
-            _step.Text = step;
             Relocalize();
             Tween.Punch(_plate.transform, 0.07f, 0.4f);
         }
@@ -82,7 +109,9 @@ namespace MonsterMart.Game
         public void Relocalize()
         {
             _skip.Label.Text = L.Get("ui.skip");
-            if (_key != null) _text.Text = _argument != null ? L.Get(_key, _argument) : L.Get(_key);
+            if (_key == null) return;
+            _step.Text = L.Get("tutorial.step", _number, TutorialDirector.StepCount);
+            _text.Text = _argument != null ? L.Get(_key, _argument) : L.Get(_key);
         }
 
         public void PointAt(RectTransform rect)

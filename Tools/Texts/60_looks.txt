@@ -83,13 +83,13 @@ look.shelves_robot | Роботизированные полки | Robotic Shelv
 look.shelves_dragon | Драконья мебель | Dragon Furniture | Dračí nábytek | 巨龙家具
 look.shelves_void | Мебель пустоты | Void Furniture | Nábytek prázdnoty | 虚空家具
 look.sale_standard | Обычные монетки | Standard Coins | Obyčejné mince | 普通金币
-look.sale_hearts | Продажа с сердечками | Hearts on Sale | Srdíčka při prodeji | 爱心特效
-look.sale_stars | Звёздная продажа | Starry Sale | Hvězdný prodej | 星星特效
-look.sale_snow | Снежная продажа | Snowy Sale | Sněhový prodej | 飘雪特效
-look.sale_confetti | Продажа с конфетти | Confetti Sale | Konfety při prodeji | 彩纸特效
-look.sale_gold | Золотой дождь | Golden Rain | Zlatý déšť | 黄金雨特效
-look.sale_galaxy | Анимация галактики | Galaxy Animation | Animace galaxie | 银河动画
-look.sale_fire | Огненная продажа | Fire Sale Effect | Ohnivý prodej | 火焰特效
+look.sale_hearts | Продажа с сердечками | Flying Hearts | Srdíčka při prodeji | 爱心特效
+look.sale_stars | Звёздная продажа | Shooting Stars | Hvězdný prodej | 星星特效
+look.sale_snow | Снежная продажа | Snowfall | Sněhový prodej | 飘雪特效
+look.sale_confetti | Продажа с конфетти | Confetti | Konfety při prodeji | 彩纸特效
+look.sale_gold | Золотой дождь | Gold Rain | Zlatý déšť | 黄金雨特效
+look.sale_galaxy | Анимация галактики | Galaxy Burst | Animace galaxie | 银河动画
+look.sale_fire | Огненная продажа | Fire Sale | Ohnivý prodej | 火焰特效
 look.sale_void | Эффект портала | Portal Effect | Efekt portálu | 传送门特效
 look.frame_standard | Обычная рамка | Standard Frame | Obyčejný rámeček | 普通边框
 look.frame_neon | Неоновая рамка | Neon Frame | Neonový rámeček | 霓虹边框
@@ -119,7 +119,7 @@ decor.jukebox | Музыкальный автомат | Jukebox | Jukebox | 点�
 decor.neon_flamingo | Неоновый фламинго | Neon Flamingo | Neonový plameňák | 霓虹火烈鸟
 decor.fountain | Фонтан желаний | Wishing Fountain | Fontána přání | 许愿喷泉
 decor.byte_statue | Статуя Байта | Byte Statue | Socha Bytea | 拜特雕像
-decor.robot_dog | Робопёс | Robo Dog | Robopes | 机器狗
+decor.robot_dog | Робопёс | Robot Dog | Robopes | 机器狗
 decor.rocket | Ракета | Rocket | Raketa | 火箭
 decor.crystals | Парящие кристаллы | Floating Crystals | Vznášející se krystaly | 漂浮水晶
 decor.dragon_egg | Яйцо дракона | Dragon Egg | Dračí vejce | 龙蛋

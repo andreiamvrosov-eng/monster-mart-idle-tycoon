@@ -61,6 +61,10 @@ namespace MonsterMart.Preview
                 case "travel": Expect(Sim.Worlds.Travel((int)N(c[1])), "мир " + c[1] + " не открылся"); break;
                 case "event": Expect(Sim.Events.Start(c[1]) != null, "событие " + c[1] + " не началось"); break;
                 case "noevents": Sim.Events.StopAll(); Sim.Events.Auto = false; break;
+                case "bus": Expect(Sim.Street.Call(), "автобус не приехал"); break;
+                case "peek": typeof(EventManager).GetField("_calm", Hidden).SetValue(Sim.Events, 1000f); Expect(Sim.Events.StartTeaser(), "великан не заглянул"); break;
+                case "car": Expect(Game.World.Street.Traffic.Launch(c[1], c.Length < 3 || c[2] != "far"), "машина " + c[1] + " не выехала"); break;
+                case "lucky": Sim.Stats.SinceLucky = 1000; break;
                 case "giant": Expect(Sim.Events.StartGiant(Sim.Database.Customer(c[1]), false) != null, "великан не пришёл"); break;
                 case "look": Give(RewardItem.Look(c[1])); Expect(Sim.Cosmetics.Select(c[1]), "облик " + c[1] + " не надет"); break;
                 case "decor":
