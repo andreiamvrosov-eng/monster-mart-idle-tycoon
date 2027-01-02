@@ -173,6 +173,11 @@ def components(apk, dex):
     lost = [name for _, name in names if b'L' + name.replace('.', '/').encode() + b';' not in dex]
     if lost:
         sys.exit('В коде нет частей приложения из манифеста: ' + ', '.join(lost))
+    shell = (SHELL / 'src/com/novagames/monstermart/MainActivity.java').read_text(encoding='utf-8')
+    calls = re.findall(r'@JavascriptInterface\s+public \w+ (\w+)\(', shell)
+    lost = [name for name in calls if bytes([len(name)]) + name.encode() + b'\0' not in dex]
+    if lost or len(calls) != shell.count('@JavascriptInterface\n'):
+        sys.exit('Страница не сможет вызвать у приложения: ' + (', '.join(lost) or 'список вызовов не разобран'))
     return [name.rsplit('.', 1)[1] for _, name in names]
 
 

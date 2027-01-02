@@ -28,6 +28,8 @@ public final class PhotoProvider extends ContentProvider {
 
     /** Кладёт снимок во временную папку игры и возвращает его адрес. Вчерашние снимки удаляются. */
     static Uri save(Context context, byte[] picture) throws IOException {
+        // Снимок в формате JPEG всегда начинается с этих двух байтов. Пустым или испорченным делиться нечем.
+        if (picture.length < 4 || (picture[0] & 0xFF) != 0xFF || (picture[1] & 0xFF) != 0xD8) throw new IOException("not a photo");
         File folder = folder(context);
         if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("no folder");
         long now = System.currentTimeMillis();
